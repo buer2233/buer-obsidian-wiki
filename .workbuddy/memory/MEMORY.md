@@ -4,6 +4,8 @@
 - 根目录：D:\AI\Hermes\claude-obsidian，既是 Obsidian vault，也是 claude-obsidian 插件项目。
 - 结构遵循 LLM Wiki 模式：`.raw/`（源文档，只读不可改）+ `wiki/`（生成的笔记）+ `_templates/`。
 - CLAUDE.md 约定：每次回复开头必须称用户为"主人"；回答优先简体中文。
+- **知识分层（2026-12-02 起成型）**：长笔记页（`AI相关学习资料/` 等，答"怎么做"）→ 实体页 `wiki/实体/`（答"谁/哪个产品"）→ 概念页 `wiki/概念/`（答"是什么/为什么"）→ 索引页。实体/概念页统一 `status: seed`，**只做定义与索引，深度内容外链长页、不复述**。
+- 建页判断标准：同一实体/术语在 ≥2 个页面出现且每次都要额外解释时，才值得单独建页；否则留在长页里。
 
 ## Vault 根目录与链接语法（关键，已实测）
 - vault 根 = 项目根（`.obsidian/` 与 `.vault-meta/transport.json` 均在根，`vault_root=/d/AI/Hermes/claude-obsidian`）。
@@ -22,7 +24,10 @@
 - ✅ **`scripts/rebuild_wiki_links.py` 已于 2026-12-02 修好，可整跑**（旧禁令解除）。修了 5 处根因：`wiki_target()` 改以 vault 根为基准（产 `wiki/…`）、`link_for()` 恒输出 `[[wiki/完整路径|别名]]`、`append_log()` 插到 `# 知识库日志` 之后（不再把 frontmatter 挤到中段）、存在性判断 `WIKI/`→`ROOT/`、`update_hot()` 默认不覆盖 `hot.md`（需 `--write-hot`）。新增 `normalize_basename_links()` 与 `--only links,catalog,related,graph,canvas,log,dashboard,lint` 分步开关。
 - **`userIgnoreFilters` 与 `wiki-linkcheck.py` 互不相关**：前者只影响 Obsidian 自身解析（已把 `.raw/` 加入），后者独立遍历文件系统、不读 app.json。要降脚本报数只能改链接写法（`--only links` 归一化）。
 - **Bash heredoc 内联 Python 会吃掉反斜杠**（`\n`→`/n`、`\s`→`/s`）：曾写出 `related:/n` 畸形行、让 `^source:\s*` 正则静默不匹配并误判 schema。含反斜杠的脚本一律先 Write 成 `.py` 再执行。
+- **`relation_reason()` 的判定顺序决定关联段信息量**：原实现优先用共享 topic，而 `TOPIC_KEYWORDS` 里「AI」几乎命中一切页面 → 全库清一色「AI测试主题关联」。现按「特征标签（排除 概念/实体/AI 等泛化标签）> 同目录 > 非泛化 topic > 兜底」排序，原因才可区分（实测分布：标签关联 309 / 同目录 273 / Claude Code 201 …）。
+- **`sources:` 只写 `.raw/` 纯字符串**：子代理常误写成 `wiki/...`。归一化四级解析：该页自身 `source:` → 同路径孪生 → `.md` 回退 `.html` → **语雀在磁盘上是 `.raw/yuque/`（不是 `.raw/语雀/`）**。
 - **子代理交付后可能继续自改文件**：写入完成≠停止，提交前必须 `git status` 复核；发现被动过的页面立即发消息制止并校验 frontmatter 是否被删字段。
+- **本机有自动化会在我提交后再改 `log.md` / `hot.md` 并自动 commit+push**（表现为 HEAD 频繁前移、日志条目被合并重写）。收尾前务必 `git log --oneline -4` 与 `git status` 复核，不要假设自己写的日志一定还在。
 
 ## 数据质量
 - 2026-08-13 扫描：全库断链 68 / basename 歧义 72（去重）。已修复 `wiki/语雀/关联分析.md`（eb5cc77）。
