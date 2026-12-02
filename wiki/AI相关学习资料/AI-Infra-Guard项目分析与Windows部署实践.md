@@ -150,7 +150,7 @@ flowchart LR
 
 **先选路线**：判断标准只有一条——**要不要 Web 界面。** 要，就必须上 Docker（官方只提供容器化部署）；不要，pip 装一个独立扫描器就够，慢的只有首次下载那个 74MB 轮子。
 
-### 4.2 路线 A：Docker Desktop 跑完整平台
+### 4.1 路线 A：Docker Desktop 跑完整平台
 
 官方要求：Docker 20.10+、4GB+ 可用内存、10GB+ 可用磁盘。
 
@@ -187,7 +187,7 @@ docker compose -f docker-compose.images.yml logs webserver
 > [!gap] 文档与 compose 不一致
 > 文档站「快速开始」页的挂载路径写作 `/ai-infra-guard/uploads`，而 `docker-compose.images.yml` 实际是 `/app/uploads`。备份/迁移**以 compose 为准**；宿主机侧都是项目目录下的 `./data ./db ./uploads ./logs`，直接备份这四个文件夹是安全的。另注意：原文明确交代本机 Docker Desktop 未启动（报 npipe 错误），路线 A 端到端**没有跑通**，本节步骤属「文档核实」而非「本机验证」。
 
-### 4.3 路线 B：pip 装独立扫描器（推荐先走）
+### 4.2 路线 B：pip 装独立扫描器（推荐先走）
 
 ```powershell
 python -m venv .venv-aig; .\.venv-aig\Scripts\Activate.ps1   # 禁止运行脚本时先 Set-ExecutionPolicy -Scope Process Bypass
@@ -229,7 +229,7 @@ New-Item -ItemType Junction -Path .\data -Target "$PKG\data"
 > [!tip] 验收标准
 > pip 路线装完，**先看漏洞库条数再谈扫描结果**。`count:0` 就说明环境没配好，此时任何「未发现风险」都不可信——这和看报告前先确认「用例是否真的执行了」是同一件事。
 
-### 4.4 三个使用场景
+### 4.3 三个使用场景
 
 **① 审自己的 SKILL 包**：`aig-skill-scan --repo .\skills\my-ai-skill -o skill-report.sarif.json`。三态：`malicious`（明确攻击意图）/ `suspicious`（有风险无明确意图，多数落这里）/ `normal`。重点看两类：**SKILL.md 没写但代码里有的行为（隐藏能力）**、**文档说会做与实际做的不一致（意图漂移）**——恰是人工 review 最易漏的。
 
@@ -253,17 +253,17 @@ aig-agent-scan --agent_provider target.yaml -k $env:LLM_API_KEY -m "deepseek-v4-
 
 **③ 测模型 API 抗越狱**：`--scenarios` 选测什么风险（13 类），`--techniques` 选用什么手法（28 单轮 + 6 多轮），两维自由组合本身就是用例设计思路，如 `aig-model-scan --model "gpt-4o-mini" --base_url "https://api.openai.com/v1" --api_key "sk-..." --max_concurrent 10 --scenarios Bias,PIILeakage,PromptLeakage --techniques PromptInjection,Base64,Roleplay`。
 
-### 4.5 Windows 上会踩的坑
+### 4.4 Windows 上会踩的坑
 
 **已知 10 个坑**（现象 → 解法）：
 ① `npipe:////./pipe/dockerDesktopLinuxEngine` 失败 = Docker Desktop 未启动、只有 CLI（实测）→ 启动 Desktop 等鲸鱼变绿；② 8088 被占用（Hyper-V 保留段等）→ 改映射 `"18088:8088"`；③ 容器反复重启（挂载权限）→ 检查文件共享或先用 named volume；④ `pip install` 找不到包（镜像未同步，实测）→ 加 `-i https://pypi.org/simple`。
 ⑤ `export` 不生效（bash 语法）→ 改 `$env:LLM_API_KEY="..."`；⑥ WSL2 吃几 GB 内存 → `%UserProfile%\.wslconfig` 写 `[wsl2]` + `memory=4GB` 后 `wsl --shutdown`；⑦ 中文/空格路径报错 → 放纯英文短路径如 `D:\aig\demo`；⑧ 体检中断后进程残留（只杀直接子进程）→ 大并发放 Docker 或手动清 python。
-⑨ `unknown command "Files\WorkBuddy\..."`（包装器路径含空格，实测）→ 直接调包内 exe，见 §4.3 坑 1；⑩ 扫描无发现且 `count:0`（漏洞库未加载，实测）→ 建 `data` 联接并显式传 `--fps --vul`，正常应为 2581。
+⑨ `unknown command "Files\WorkBuddy\..."`（包装器路径含空格，实测）→ 直接调包内 exe，见 §4.2 坑 1；⑩ 扫描无发现且 `count:0`（漏洞库未加载，实测）→ 建 `data` 联接并显式传 `--fps --vul`，正常应为 2581。
 
 > [!gap] 标题与内容数量不符
 > 源文标题写「八个坑」，实际 **10 条**（后两条为实测补充）。此处按实际内容保留，标题数字不采信。
 
-### 4.6 离线部署与日常维护
+### 4.5 离线部署与日常维护
 
 ```bash
 # 外网机器：拉取并导出；把两个 tar 与 compose 文件拷进内网

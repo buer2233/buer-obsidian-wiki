@@ -19,12 +19,16 @@
 ## 脚本与托管段落（重要限制）
 - `scripts/check_raw_updates.py`：raw↔wiki 同步检查（非 yuque 文件走同路径映射）。`有待更新` 应为 0。
 - `scripts/wiki-linkcheck.py`：`scan` 全库 / `file <相对路径>` 单文件。输出末行为「解析成功 N / 断链 N / 歧义 N」。
-- ⚠️ **`scripts/rebuild_wiki_links.py` 实时模式不可用**：其 `WIKI='wiki'`、`wiki_target()` 去掉 `wiki/` 前缀、`link_for()` 在 stem 唯一时输出 basename → 会把正确的 `[[wiki/...]]` 改回断链形式。`AUTO-CATALOG` / `AUTO-LINK-INDEX` 托管段因此需手工维护。
+- ✅ **`scripts/rebuild_wiki_links.py` 已于 2026-12-02 修好，可整跑**（旧禁令解除）。修了 5 处根因：`wiki_target()` 改以 vault 根为基准（产 `wiki/…`）、`link_for()` 恒输出 `[[wiki/完整路径|别名]]`、`append_log()` 插到 `# 知识库日志` 之后（不再把 frontmatter 挤到中段）、存在性判断 `WIKI/`→`ROOT/`、`update_hot()` 默认不覆盖 `hot.md`（需 `--write-hot`）。新增 `normalize_basename_links()` 与 `--only links,catalog,related,graph,canvas,log,dashboard,lint` 分步开关。
+- **`userIgnoreFilters` 与 `wiki-linkcheck.py` 互不相关**：前者只影响 Obsidian 自身解析（已把 `.raw/` 加入），后者独立遍历文件系统、不读 app.json。要降脚本报数只能改链接写法（`--only links` 归一化）。
+- **Bash heredoc 内联 Python 会吃掉反斜杠**（`\n`→`/n`、`\s`→`/s`）：曾写出 `related:/n` 畸形行、让 `^source:\s*` 正则静默不匹配并误判 schema。含反斜杠的脚本一律先 Write 成 `.py` 再执行。
+- **子代理交付后可能继续自改文件**：写入完成≠停止，提交前必须 `git status` 复核；发现被动过的页面立即发消息制止并校验 frontmatter 是否被删字段。
 
 ## 数据质量
 - 2026-08-13 扫描：全库断链 68 / basename 歧义 72（去重）。已修复 `wiki/语雀/关联分析.md`（eb5cc77）。
 - 2026-09-10：新增 11 页 + 4 个索引更新，检查结果断链 0、歧义 0。
-- 遗留：全库仍约 70 处 basename 歧义。根治方案 = 把 `.raw/` 加入 `.obsidian/app.json` 的 `userIgnoreFilters`。
+- **2026-12-02 大治理：断链 81 → 19、歧义 73 → 7**。手段 = `.raw/` 加入 `userIgnoreFilters` + `--only links` 归一化 105 文件 + `--only catalog` 重建索引 + 手工修 overview/个人档案/lint-report 共 9 处。
+- **残留 19 死链 / 7 歧义基本都是误报**：检查器不剥离代码围栏与行内代码，语法教学页的 `[[X]]`、`[[...]]`、目录树示意、`.raw` 自身文件都会被计入。看数字前先看明细。
 - `.obsidian/graph.json` 每次提交都带 `scale` 浮点噪声 diff，无实际意义。
 
 ## Git 环境
