@@ -704,9 +704,9 @@ updated: {TODAY}
 - Obsidian 图谱配置已保持 `path:wiki` 视图，并补齐顶层目录颜色分组。
 
 ## 最近变更
-- 更新：[[index|索引]]、[[元数据/dashboard]]、[[元数据/lint-report-{TODAY}]]
+- 更新：[[wiki/index|索引]]、[[wiki/元数据/dashboard|仪表盘]]、[[wiki/元数据/lint-report-{TODAY}|链接健康报告]]
 - 更新：各目录 `index.md` / `_index.md` 自动页面目录
-- 创建/更新：[[元数据/overview.canvas]]
+- 创建/更新：[[wiki/元数据/overview.canvas|overview canvas]]
 
 ## 活跃线程
 - 当前任务：Wiki 关系图谱维护与链接健康检查。
