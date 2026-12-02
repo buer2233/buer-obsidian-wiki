@@ -7,37 +7,6 @@ updated: 2026-12-02
 
 # 知识库日志
 
-## [2026-12-02] build | 补齐 31 个实体/概念页，重生自动关联段与图谱配色
-
-主人指令：处理 `wiki/实体/`、`wiki/概念/` 的空置，再重生自动关联段与图谱配色，最后提交推送。
-
-### ① 实体层（15 个新页 + 既有 1 页）
-- **组织**：[[wiki/实体/Anthropic|Anthropic]]、[[wiki/实体/DeepSeek|DeepSeek]]、[[wiki/实体/腾讯朱雀实验室|腾讯朱雀实验室]]、[[wiki/实体/Cloudflare|Cloudflare]]
-- **人物**：[[wiki/实体/Andrej Karpathy|Andrej Karpathy]]（+ 既有 [[wiki/实体/Ward Cunningham|Ward Cunningham]]）
-- **产品**：[[wiki/实体/Claude Code|Claude Code]]、[[wiki/实体/Codex|Codex]]、[[wiki/实体/Pi|Pi]]、[[wiki/实体/OMP|OMP]]、[[wiki/实体/Jev|Jev]]、[[wiki/实体/Langfuse|Langfuse]]、[[wiki/实体/browser-use|browser-use]]、[[wiki/实体/Faiss|Faiss]]
-- **工具**：[[wiki/实体/JaCoCo|JaCoCo]]、[[wiki/实体/Playwright|Playwright]]
-
-### ② 概念层（16 个新页 + 既有 1 页）
-- **大模型原理**：[[wiki/概念/Transformer架构|Transformer 架构]]、[[wiki/概念/注意力机制|注意力机制]]、[[wiki/概念/Token与分词|Token 与分词]]、[[wiki/概念/词嵌入|词嵌入]]、[[wiki/概念/大模型训练三阶段|大模型训练三阶段]]、[[wiki/概念/幻觉|幻觉]]
-- **生成控制**：[[wiki/概念/Top-k与Top-p采样|Top-k 与 Top-p 采样]]、[[wiki/概念/提示词工程与上下文工程|提示词工程与上下文工程]]
-- **检索**：[[wiki/概念/RAG|RAG]]、[[wiki/概念/HNSW|HNSW]]
-- **Agent**：[[wiki/概念/Agentic Loop|Agentic Loop]]、[[wiki/概念/MCP|MCP]]、[[wiki/概念/Agent Skill|Agent Skill]]
-- **评测与风险**：[[wiki/概念/LLM评测|LLM 评测]]、[[wiki/概念/LLM-as-a-Judge|LLM-as-a-Judge]]、[[wiki/概念/Reward Hacking|Reward Hacking]]
-
-统一约定：`status: seed`（只沉淀当前语料能确证的部分）、正文固定「一句话结论 → 定义 → 原理 → 常见误区 → 在本库中的位置 → 关联」，深度内容一律外链到既有长页，不在概念页复述。
-
-### ③ 工序与两处修正
-- **`sources:` 归一化**：子代理普遍把 `sources` 写成 `wiki/...` 路径，违反本库「`.raw/` 纯字符串、不用 wikilink」的约定。写了归一化脚本，按「该页自身 source → 同路径孪生 → `.md` 回退 `.html` → 语雀目录实为 `.raw/yuque/`」四级解析，共改写 **12 个文件**，全部落到真实存在的 `.raw` 文件。
-- **关联原因逻辑重写**：原 `relation_reason()` 优先用共享 topic，而 `TOPIC_KEYWORDS` 里「AI」几乎命中一切页面 → 全库清一色「AI测试主题关联」，等于零信息。改为按证据具体度排序（特征标签 > 同目录 > 非泛化 topic > 兜底），重生后原因分布为：标签关联 309、同目录知识群 273、Claude Code 主题关联 201、UI 自动化 37、接口自动化 22……可读性明显提升。
-- **图谱配色**：`实体` 与 `概念` 原本都是红系（`ff0000` / `b82e2e`），在新页大量入库后两块会糊成一片；把 `概念` 调为青色 `0099c6`，与实体红形成对比。
-
-### ④ 执行与验证
-- 子代理分 6 组并行（3 组实体 + 3 组概念）；其中 `con-sampling` 因网络超时中断，已交付 Top-k 与 RAG 两页，唤醒后续写 HNSW 与提示词工程两页补齐。
-- 31 页全部通过校验：frontmatter 字段齐、`sources` 均为存在的 `.raw` 路径、无裸 basename、无失效链接、尾段齐全。
-- `rebuild_wiki_links.py --only catalog,related,graph,canvas,dashboard,lint` + `--only related`（改逻辑后重生）：关联段改动 **129 个文件**，`hot.md` 未被动（保护生效）。
-- 全库 `wiki-linkcheck.py scan`：**断链 19 / 歧义 7**，与治理前基线一致（新增 31 页未引入任何新问题）。
-- 更新：[[wiki/实体/_index|实体索引]]、[[wiki/概念/_index|概念索引]]、`wiki/hot.md`。
-
 ## [2026-12-02] 补全概念层 | 新建 32 页实体/概念 + 全库自动关联段与图谱配色重建
 
 主人指令：处理空置的 `wiki/实体/`、`wiki/概念/`，并重建自动关联段与图谱配色，完成后提交推送。
@@ -63,9 +32,12 @@ updated: 2026-12-02
 - `--only graph` → 图谱 `colorGroups` **27 组**，新增 `path:wiki/实体`、`path:wiki/概念` 配色
 - `--only canvas,dashboard,lint` → overview canvas、仪表盘、`lint-report-2026-12-02` 一并重生
 - `--only catalog` → 2 个目录索引 + 主索引 AUTO 段重排，32 个新页全部纳入
+- **`relation_reason()` 重写**：旧逻辑优先用共享 topic，而 `TOPIC_KEYWORDS` 里「AI」几乎命中一切页面 → 全库清一色「AI测试主题关联」，等于零信息。改为按证据具体度排序（特征标签 → 同目录 → 非泛化 topic → 兜底）并引入 `GENERIC_TAGS`。重生后原因分布：同目录知识群 413、标签关联 353、内容关键词关联 13，可读性明显提升。
+- **概念配色调整**：`实体`(#FF0000) 与 `概念`(#B82E2E) 原本都是红系，两页群同时扩容后会糊成一片，已把 `概念` 调为青色 #0099C6。
+- **`sources:` 归一化**：子代理普遍把 `sources` 写成 `wiki/...`（违反「`.raw/` 纯字符串」约定），写了四级解析脚本（该页自身 source → 同路径孪生 → `.md` 回退 `.html` → `.raw/语雀` 实为 `.raw/yuque`），共改写 12 个文件。
 
 ### ④ 顺带修掉两处脚本根因
-`write_dashboard()` 与 `write_lint_report()` 里**硬编码了 8 条缺 `wiki/` 前缀的链接**（`[[index|索引]]`、`[[语雀/index|…]]`、`[[元数据/dashboard]]` 等），每次生成都会往全库注入 6 条断链。已改为全路径写法，重生后断链回到基线。
+`write_dashboard()` 与 `write_lint_report()` 里**硬编码了 8 条缺 `wiki/` 前缀的链接**（形如 index、语雀/index、元数据/dashboard 这类只写相对名、缺 `wiki/` 前缀的写法），每次生成都会往全库注入 6 条断链。已改为全路径写法，重生后断链回到基线。
 
 - 验证：`wiki-linkcheck.py scan` **断链 19 / 歧义 7**（均为代码围栏示例与规划目录，非真实故障）；`check_raw_updates.py` 待更新 0 / 未映射 0；32 页逐篇校验 frontmatter + 链接 + sources 全部通过。
 - 关键洞察：**概念层不是「再写一遍长笔记」**，而是把散落在多处、每次都要临时解释的术语，收敛成可被引用一次的最小定义单元。判断标准不是「有多少内容可写」，而是「有没有 ≥2 个页面在重复解释它」。
