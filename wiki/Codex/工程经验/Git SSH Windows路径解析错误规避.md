@@ -119,18 +119,18 @@ git push
 
 ## 🔗 关联文档
 
-- [[Docker]] — Docker使用经验
-- [[Jenkins全攻略]] — Jenkins配置经验
+- [[wiki/语雀/云原生/Docker]] — Docker使用经验
+- [[wiki/语雀/云原生/Jenkins全攻略]] — Jenkins配置经验
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[Docker]] — AI测试主题关联
-- [[Jenkins全攻略]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[安卓移动端appium环境搭建流程]] — AI测试主题关联
-- [[SKILL发布L站的说明]] — AI测试主题关联
-- [[常用SKILL总结]] — AI测试主题关联
-- [[AI产品测试]] — AI测试主题关联
+- [[wiki/语雀/云原生/Docker]] — AI测试主题关联
+- [[wiki/语雀/云原生/Jenkins全攻略]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/UI自动化测试/安卓移动端appium环境搭建流程]] — AI测试主题关联
+- [[wiki/语雀/claude-code/SKILL发布L站的说明]] — AI测试主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
+- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

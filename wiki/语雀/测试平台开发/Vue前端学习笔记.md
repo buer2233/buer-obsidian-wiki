@@ -13,9 +13,9 @@ tags:
   - web开发
 status: mature
 related:
-  - "[[TypeScript学习笔记]]"
-  - "[[Django 学习笔记]]"
-  - "[[测试平台基础]]"
+  - "[[wiki/语雀/测试平台开发/TypeScript学习笔记]]"
+  - "[[wiki/语雀/测试平台开发/Django 学习笔记]]"
+  - "[[wiki/语雀/测试平台开发/测试平台基础]]"
 ---
 
 # Vue前端学习笔记
@@ -388,12 +388,12 @@ console.log(projectStore.activeProjects)
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[测试平台基础]] — AI测试主题关联
-- [[TypeScript学习笔记]] — AI测试主题关联
-- [[Django 学习笔记]] — AI测试主题关联
-- [[Flask学习笔记]] — AI测试主题关联
-- [[flask平台代码简介]] — AI测试主题关联
-- [[Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/测试平台基础]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/TypeScript学习笔记]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/Django 学习笔记]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/Flask学习笔记]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/flask平台代码简介]] — AI测试主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

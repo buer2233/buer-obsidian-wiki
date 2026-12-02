@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cloudflare security-audit-skill 深度解析与个人学习报告 · 邓万鹏</title>
+<style>
+:root{
+  --bg:#F4F7FB; --card:#FFFFFF; --ink:#17233A; --muted:#5B6B85;
+  --line:#E1E8F2; --blue:#1467B3; --blue-d:#0E4E8A; --blue-bg:#EAF3FC;
+  --cyan:#0B7A7A; --cyan-bg:#E2F3F3;
+  --amber:#9A6400; --amber-bg:#FBF1DC;
+  --red:#B3261E; --red-bg:#FBE9E7;
+  --green:#1B7A46; --green-bg:#E6F4EC;
+  --violet:#5648B0; --violet-bg:#EEEBFA;
+  --code-bg:#15212E; --code-ink:#D9E4F0; --code-line:#2A3B4F;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,42,74,.06), 0 10px 28px rgba(16,42,74,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.78; font-size:15.5px;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 22px 90px}
+
+/* ============ Hero ============ */
+.hero{
+  margin:26px 0 20px; border-radius:20px; overflow:hidden;
+  background:linear-gradient(135deg,#0A2540 0%, #0E4E8A 58%, #1467B3 100%);
+  color:#fff; box-shadow:0 18px 44px rgba(10,37,64,.28);
+  position:relative;
+}
+.hero-inner{display:flex; gap:28px; padding:38px 42px 32px; align-items:center}
+.hero-txt{flex:1 1 60%}
+.hero-tag{
+  display:inline-block; font-size:12.5px; letter-spacing:.14em;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  padding:4px 12px; border-radius:999px; margin-bottom:16px;
+}
+.hero h1{font-size:29px; line-height:1.36; margin:0 0 12px; font-weight:800; letter-spacing:.01em}
+.hero h1 .thin{font-weight:500; opacity:.92}
+.hero-sub{font-size:14.5px; opacity:.9; margin:0 0 20px; max-width:660px}
+.badges{display:flex; flex-wrap:wrap; gap:8px}
+.badge{
+  font-size:12.5px; padding:4px 11px; border-radius:999px;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+}
+.badge.hi{background:#FFB84D; color:#3A2600; border-color:#FFB84D; font-weight:700}
+.hero-mark{flex:0 0 250px}
+.hero-mark svg{width:100%; display:block}
+.hero-meta{
+  border-top:1px solid rgba(255,255,255,.16); padding:13px 42px 15px;
+  font-size:12.8px; opacity:.86; display:flex; flex-wrap:wrap; gap:6px 22px;
+}
+
+/* ============ 通用块 ============ */
+.section{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:30px 34px; margin:22px 0;
+}
+.section > h2{
+  font-size:22.5px; margin:0 0 6px; color:var(--blue-d);
+  padding-bottom:12px; border-bottom:2px solid var(--blue-bg);
+}
+.section > h2 .num{
+  display:inline-block; background:var(--blue); color:#fff; font-size:13px;
+  border-radius:8px; padding:2px 10px; margin-right:10px; vertical-align:3px; font-weight:700;
+}
+h3.sub{font-size:17.5px; margin:30px 0 10px; color:var(--blue-d)}
+h4.mini{font-size:15.5px; margin:20px 0 8px; color:var(--ink)}
+p{margin:9px 0}
+strong{color:#0D2B4E}
+a{color:var(--blue)}
+.muted{color:var(--muted); font-size:13.5px}
+code{
+  font-family:"Cascadia Code","JetBrains Mono",Consolas,Monaco,monospace;
+  background:#EEF3FA; border:1px solid #DCE6F2; border-radius:6px;
+  padding:1px 6px; font-size:13px; color:#0E4E8A;
+}
+blockquote{
+  margin:14px 0; padding:12px 18px; border-left:4px solid var(--blue);
+  background:var(--blue-bg); border-radius:0 10px 10px 0; color:#123B66;
+}
+blockquote p{margin:4px 0}
+ul,ol{padding-left:22px}
+li{margin:5px 0}
+
+/* ============ 元信息卡 ============ */
+.meta-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(228px,1fr)); gap:14px; margin:16px 0}
+.meta-item{background:#F8FAFD; border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+.meta-item .k{font-size:12.5px; color:var(--muted); letter-spacing:.06em; margin-bottom:5px}
+.meta-item .v{font-size:14px; font-weight:600; color:var(--blue-d); line-height:1.6; word-break:break-all}
+
+/* ============ 目录 ============ */
+.toc{background:linear-gradient(180deg,#FBFCFF,#F3F7FD); border:1px solid var(--line); border-radius:var(--radius); padding:22px 30px; margin:0 0 22px; box-shadow:var(--shadow)}
+.toc h2{font-size:16px; margin:0 0 12px; color:var(--blue-d); letter-spacing:.03em}
+.toc ol{margin:0; padding-left:0; list-style:none; columns:2; column-gap:34px}
+.toc li{margin:5px 0; break-inside:avoid; font-size:14px}
+.toc a{text-decoration:none; color:#23405F; display:flex; gap:9px; align-items:baseline}
+.toc a:hover{color:var(--blue)}
+.toc .tnum{font-family:Consolas,monospace; color:var(--blue); font-weight:700; min-width:26px}
+
+/* ============ 表格 ============ */
+.tbl-wrap{overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:12px}
+table{border-collapse:collapse; width:100%; min-width:560px; font-size:14px; background:#fff}
+th,td{padding:10px 13px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:#F2F7FD; color:var(--blue-d); font-weight:700; font-size:13.2px; white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:#FBFCFE}
+td code{font-size:12.4px}
+.tbl-wrap.tight table{min-width:420px}
+
+/* ============ 卡片网格 ============ */
+.grid{display:grid; gap:14px; margin:16px 0}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.card{background:#F8FAFD; border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+.card h4{margin:0 0 8px; font-size:15px; color:var(--blue-d)}
+.card p{margin:5px 0; font-size:13.8px; color:#2C3E57}
+.card .ico{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:26px; height:26px; border-radius:8px; font-size:14px; margin-right:8px;
+  background:var(--blue-bg); color:var(--blue-d); font-weight:800; vertical-align:-5px;
+}
+
+/* ============ 指标卡 ============ */
+.metric{background:#fff; border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:10px; padding:13px 15px}
+.metric .m-v{font-size:21px; font-weight:800; color:var(--blue-d); line-height:1.25; letter-spacing:-.01em}
+.metric .m-k{font-size:12.6px; color:var(--muted); margin-top:3px}
+.metric.g{border-left-color:var(--green)} .metric.g .m-v{color:var(--green)}
+.metric.a{border-left-color:var(--amber)} .metric.a .m-v{color:var(--amber)}
+.metric.v{border-left-color:var(--violet)} .metric.v .m-v{color:var(--violet)}
+.metric.r{border-left-color:var(--red)} .metric.r .m-v{color:var(--red)}
+
+/* ============ 标签 ============ */
+.pill{display:inline-block; font-size:12px; padding:2px 9px; border-radius:999px; font-weight:700; white-space:nowrap}
+.pill.blue{background:var(--blue-bg); color:var(--blue-d)}
+.pill.green{background:var(--green-bg); color:var(--green)}
+.pill.amber{background:var(--amber-bg); color:var(--amber)}
+.pill.violet{background:var(--violet-bg); color:var(--violet)}
+.pill.red{background:var(--red-bg); color:var(--red)}
+.pill.cyan{background:var(--cyan-bg); color:var(--cyan)}
+
+/* ============ 图注 ============ */
+.figure{margin:20px 0; background:#FBFCFF; border:1px solid var(--line); border-radius:14px; padding:18px 16px 12px}
+.figure svg{width:100%; height:auto; display:block}
+.figure .cap{font-size:12.6px; color:var(--muted); text-align:center; margin-top:10px; line-height:1.6}
+
+/* ============ 代码块 ============ */
+pre{
+  background:var(--code-bg); color:var(--code-ink); border-radius:12px;
+  padding:15px 18px; overflow-x:auto; font-size:13px; line-height:1.7;
+  font-family:"Cascadia Code","JetBrains Mono",Consolas,Monaco,monospace;
+  border:1px solid var(--code-line); margin:12px 0;
+}
+pre .c{color:#7E93AB}
+pre .k{color:#7FD1FF}
+pre .s{color:#A5E8A0}
+pre .n{color:#FFC98A}
+
+/* ============ 提示条 ============ */
+.note{border-radius:12px; padding:14px 18px; margin:14px 0; font-size:14px; border:1px solid}
+.note.blue{background:var(--blue-bg); border-color:#C6DDF4; color:#123B66}
+.note.green{background:var(--green-bg); border-color:#C7E5D3; color:#12512F}
+.note.amber{background:var(--amber-bg); border-color:#F0DDB0; color:#6B4600}
+.note.red{background:var(--red-bg); border-color:#F3CDC8; color:#8A1F19}
+.note b{display:block; margin-bottom:4px; font-size:14.4px}
+
+/* ============ 考点卡 ============ */
+.qa{border:1px solid var(--line); border-radius:12px; margin:14px 0; overflow:hidden}
+.qa-h{background:#F2F7FD; padding:11px 16px; font-weight:700; color:var(--blue-d); font-size:15px; display:flex; gap:10px; align-items:baseline}
+.qa-h .q{background:var(--blue); color:#fff; border-radius:7px; font-size:12px; padding:1px 8px; flex:0 0 auto}
+.qa-b{padding:13px 17px; font-size:14.2px}
+.qa-b .lab{font-size:12.4px; font-weight:800; color:var(--blue-d); letter-spacing:.06em; display:block; margin:9px 0 2px}
+.qa-b .lab:first-child{margin-top:0}
+.qa-b .quote{border-left:3px solid var(--amber); background:#FFFBF0; padding:8px 13px; border-radius:0 8px 8px 0; margin:8px 0; color:#6B4600; font-size:13.8px}
+
+/* ============ 页脚 ============ */
+.foot{margin-top:30px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; line-height:1.9}
+.foot b{color:var(--ink)}
+
+@media (max-width:760px){
+  .hero-inner{flex-direction:column; padding:28px 24px 24px}
+  .hero-mark{flex:0 0 auto; width:190px}
+  .hero h1{font-size:23px}
+  .section{padding:22px 18px}
+  .toc ol{columns:1}
+  .hero-meta{padding:12px 24px 14px}
+}
+@media print{
+  body{background:#fff}
+  .section,.toc,.figure{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ==================== HERO ==================== -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-txt">
+      <span class="hero-tag">SKILL 深度解析 · 个人学习报告</span>
+      <h1>把编码 Agent 变成安全审计员<br /><span class="thin">Cloudflare security-audit-skill 拆解与迁移路径</span></h1>
+      <p class="hero-sub">一个开源 SKILL 如何用「六阶段流水线 + 覆盖台账 + 对抗性验证」把 AI 生成的候选项，收敛成人工可信的结论 —— 以及它对你自己的 <code>ai-api-test-skill</code> 与 AI 测试面试的 5 个直接启示。</p>
+      <div class="badges">
+        <span class="badge hi">MIT 许可</span>
+        <span class="badge">Cloudflare 官方开源</span>
+        <span class="badge">六阶段编排</span>
+        <span class="badge">对抗性验证</span>
+        <span class="badge">零依赖校验器</span>
+        <span class="badge">2026-06 首发</span>
+      </div>
+    </div>
+    <div class="hero-mark">
+      <svg viewBox="0 0 260 240" role="img" aria-label="六阶段流水线示意">
+        <defs>
+          <linearGradient id="hmA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7FC3FF"/><stop offset="1" stop-color="#3E93DE"/>
+          </linearGradient>
+          <linearGradient id="hmB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFD68A"/><stop offset="1" stop-color="#FFB84D"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="258" height="238" rx="18" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.22)"/>
+        <!-- 漏斗 -->
+        <path d="M40 34 H220 L186 92 H74 Z" fill="url(#hmA)" opacity=".95"/>
+        <path d="M78 100 H182 L162 146 H98 Z" fill="url(#hmA)" opacity=".78"/>
+        <path d="M102 154 H158 L148 192 H112 Z" fill="url(#hmA)" opacity=".6"/>
+        <rect x="118" y="198" width="24" height="22" rx="6" fill="url(#hmB)"/>
+        <text x="130" y="213" font-size="12" font-weight="800" fill="#3A2600" text-anchor="middle">✓</text>
+        <text x="130" y="24" font-size="12.5" fill="#CFE6FF" text-anchor="middle" font-weight="700">20,799 原始候选</text>
+        <text x="130" y="240" font-size="11.5" fill="#FFE0AC" text-anchor="middle">仅保留可操作发现</text>
+        <!-- 侧边标签 -->
+        <g font-size="10.6" fill="#BCD8F5">
+          <text x="14" y="70">recon</text>
+          <text x="14" y="118">hunt</text>
+          <text x="14" y="166">validate</text>
+          <text x="212" y="70">dedup</text>
+          <text x="212" y="118">verify</text>
+          <text x="212" y="166">report</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="hero-meta">
+    <span>报告对象：邓万鹏（SDET / AI 测试方向）</span>
+    <span>生成日期：2026-11-03</span>
+    <span>所在阶段：大循环 2 · W45（基线诊断收尾 → 主路线启动）</span>
+    <span>信息源：官方 README / SKILL.md / Cloudflare 官方博文</span>
+  </div>
+</div>
+
+<!-- ==================== 目录 ==================== -->
+<div class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s1"><span class="tnum">01</span><span>项目速览：它到底是什么</span></a></li>
+    <li><a href="#s2"><span class="tnum">02</span><span>核心机制：六阶段审计流水线</span></a></li>
+    <li><a href="#s3"><span class="tnum">03</span><span>三条护栏与四条设计原则</span></a></li>
+    <li><a href="#s4"><span class="tnum">04</span><span>仓库文件地图：20 个文件的分工</span></a></li>
+    <li><a href="#s5"><span class="tnum">05</span><span>工业级实证：Cloudflare 漏洞漏斗</span></a></li>
+    <li><a href="#s6"><span class="tnum">06</span><span>★ 与你的 ai-api-test-skill 逐维对照</span></a></li>
+    <li><a href="#s7"><span class="tnum">07</span><span>可直接迁移的 5 个面试考点</span></a></li>
+    <li><a href="#s8"><span class="tnum">08</span><span>给你的 4 周落地行动建议</span></a></li>
+    <li><a href="#s9"><span class="tnum">09</span><span>局限与诚实的边界</span></a></li>
+    <li><a href="#s10"><span class="tnum">10</span><span>附录：来源与核验记录</span></a></li>
+  </ol>
+</div>
+
+<!-- ==================== 01 ==================== -->
+<section class="section" id="s1">
+  <h2><span class="num">01</span>项目速览：它到底是什么</h2>
+
+  <blockquote>
+    <p><strong>一句话：</strong>它把一个通用编码 Agent（Claude Code / Codex 之类）变成<strong>安全审计员</strong>——通过编排一批「互相隔离的 Agent」，依次完成侦察、按覆盖度狩猎、候选证伪、结构化输出、独立复核与报告生成。</p>
+  </blockquote>
+
+  <p>这个 SKILL 是 Cloudflare 内部<strong>漏洞发现工具链（Vulnerability Discovery Harness，VDH）</strong>的「单仓库起点版本」。也就是说，它是 Cloudflare 那套覆盖 128 个仓库、50–200 个 worker 的 fleet 级系统的<strong>最初形态</strong>——官方把它清理后开源出来，用来示范「harness 才是可复用资产，模型只是可替换零件」这一判断。</p>
+
+  <div class="meta-grid">
+    <div class="meta-item"><div class="k">仓库</div><div class="v">cloudflare/security-audit-skill</div></div>
+    <div class="meta-item"><div class="k">定位</div><div class="v">编码 Agent 的 SKILL（非独立应用）</div></div>
+    <div class="meta-item"><div class="k">许可</div><div class="v">MIT（可商用 / 可改造）</div></div>
+    <div class="meta-item"><div class="k">首次提交</div><div class="v">2026-06-18</div></div>
+    <div class="meta-item"><div class="k">最近更新</div><div class="v">2026-09-14（新增 guidance / full audit 双模式）</div></div>
+    <div class="meta-item"><div class="k">主语言</div><div class="v">Markdown + Node.js（校验器 / 测试）</div></div>
+    <div class="meta-item"><div class="k">安装方式</div><div class="v">npx skills add … --skill security-audit</div></div>
+    <div class="meta-item"><div class="k">依赖</div><div class="v">支持并行子 Agent 的编码 Agent + Node.js + OS 级沙箱</div></div>
+  </div>
+
+  <h3 class="sub">它是怎么被「触发」的</h3>
+  <p>SKILL 本身不是程序，而是<strong>给 Agent 读的行为规范</strong>。当你在代码库里说下面这类话时，它会被自动激活：</p>
+<pre><span class="c"># 触发 full audit 模式（完整六阶段 + 落盘报告）</span>
+security audit this codebase
+find security vulnerabilities in ./src
+do a security review, output to ~/audits/my-project
+
+<span class="c"># 只触发 guidance 模式（只回答/局部审查，不落盘）</span>
+这个鉴权逻辑有没有问题？
+帮我看看这段代码的信任边界</pre>
+
+  <div class="note blue">
+    <b>双模式设计（2026-09-14 的重要更新）</b>
+    <strong>guidance 模式</strong>是默认态：只回答安全问题、做局部审查，<strong>不创建输出目录、不写审计产物</strong>。<strong>full audit 模式</strong>必须由你显式要求（"审计 / 渗透测试 / 端到端 / 要报告产物"）才会启动六阶段全流程。若请求含义模糊，SKILL 要求 Agent <strong>先问一个聚焦问题</strong>，再决定是否落盘。
+  </div>
+
+  <p class="muted">📌 这个「默认轻量、重流程显式触发」的设计，是你自己做 SKILL 时最值得抄的一条——它直接解决了「用户只是问个问题，Agent 却开始狂写文件」的经典体验灾难。</p>
+</section>
+
+<!-- ==================== 02 ==================== -->
+<section class="section" id="s2">
+  <h2><span class="num">02</span>核心机制：六阶段审计流水线</h2>
+
+  <p>整个审计被拆成<strong>六个串行阶段</strong>。关键点在于：<strong>每个阶段的产出都是文件</strong>，父 Agent（parent）是这些共享文件的<strong>唯一写入者</strong>，被派出去的子 Agent 只能写自己目录下的 <code>scratch/</code>。这就是「状态外置」——LLM 被当成无状态的算力，记忆放在磁盘上。</p>
+
+  <div class="figure">
+    <svg viewBox="0 0 900 640" role="img" aria-label="六阶段审计流水线">
+      <defs>
+        <linearGradient id="pBlue" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1E7BC8"/><stop offset="1" stop-color="#0E4E8A"/>
+        </linearGradient>
+        <linearGradient id="pGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#E09B1E"/><stop offset="1" stop-color="#B8790A"/>
+        </linearGradient>
+        <marker id="arw" markerWidth="9" markerHeight="9" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="#9FB6CE"/>
+        </marker>
+      </defs>
+
+      <!-- 步骤 1 -->
+      <line x1="58" y1="66" x2="58" y2="150" stroke="#C9D9EA" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="58" cy="46" r="21" fill="url(#pBlue)"/>
+      <text x="58" y="51" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">1</text>
+      <text x="96" y="42" font-size="16.5" font-weight="800" fill="#0E4E8A">Reconnaissance 侦察</text>
+      <text x="96" y="64" font-size="12.6" fill="#5B6B85">3 个并行子 Agent 绘制架构、信任边界、输入面、既有证据</text>
+      <rect x="640" y="26" width="240" height="42" rx="9" fill="#EAF3FC" stroke="#C6DDF4"/>
+      <text x="652" y="45" font-size="11.6" fill="#0E4E8A" font-family="Consolas,monospace">architecture.md</text>
+      <text x="652" y="60" font-size="11.6" fill="#0E4E8A" font-family="Consolas,monospace">coverage-ledger.json</text>
+
+      <!-- 步骤 2 -->
+      <line x1="58" y1="161" x2="58" y2="245" stroke="#C9D9EA" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="58" cy="141" r="21" fill="url(#pBlue)"/>
+      <text x="58" y="146" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">2</text>
+      <text x="96" y="137" font-size="16.5" font-weight="800" fill="#0E4E8A">Coverage-led Hunting 覆盖度狩猎</text>
+      <text x="96" y="159" font-size="12.6" fill="#5B6B85">按台账单元派发隔离 Hunter，记录检查项；Coverage Critic 找缺口</text>
+      <rect x="640" y="121" width="240" height="42" rx="9" fill="#EAF3FC" stroke="#C6DDF4"/>
+      <text x="652" y="140" font-size="11.6" fill="#0E4E8A" font-family="Consolas,monospace">ledger 勾选 + 候选</text>
+      <text x="652" y="155" font-size="11.6" fill="#5B6B85">（区域 × 攻击类 单元）</text>
+
+      <!-- 步骤 3 -->
+      <line x1="58" y1="256" x2="58" y2="340" stroke="#C9D9EA" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="58" cy="236" r="21" fill="url(#pBlue)"/>
+      <text x="58" y="241" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">3</text>
+      <text x="96" y="232" font-size="16.5" font-weight="800" fill="#0E4E8A">Candidate Validation 候选证伪</text>
+      <text x="96" y="254" font-size="12.6" fill="#5B6B85">每个唯一候选交给一个<tspan font-weight="800" fill="#0E4E8A">全新 verifier</tspan>，任务是「设法证伪」</text>
+      <rect x="640" y="216" width="240" height="42" rx="9" fill="#EAF3FC" stroke="#C6DDF4"/>
+      <text x="652" y="235" font-size="11.6" fill="#0E4E8A" font-family="Consolas,monospace">confirmed / needs_validation</text>
+      <text x="652" y="250" font-size="11.6" fill="#0E4E8A" font-family="Consolas,monospace">/ rejected</text>
+
+      <!-- 步骤 4 -->
+      <line x1="58" y1="351" x2="58" y2="435" stroke="#C9D9EA" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="58" cy="331" r="21" fill="url(#pBlue)"/>
+      <text x="58" y="336" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">4</text>
+      <text x="96" y="327" font-size="16.5" font-weight="800" fill="#0E4E8A">Structured Output 结构化输出</text>
+      <text x="96" y="349" font-size="12.6" fill="#5B6B85">三类判定写入 findings.json，并按 report-schema.json 校验</text>
+      <rect x="640" y="311" width="240" height="42" rx="9" fill="#FBF1DC" stroke="#F0DDB0"/>
+      <text x="652" y="330" font-size="11.6" fill="#8A5E00" font-family="Consolas,monospace">findings.json</text>
+      <text x="652" y="345" font-size="11.6" fill="#8A5E00" font-family="Consolas,monospace">+ validate-findings.cjs ✓</text>
+
+      <!-- 步骤 5 -->
+      <line x1="58" y1="446" x2="58" y2="530" stroke="#C9D9EA" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="58" cy="426" r="21" fill="url(#pBlue)"/>
+      <text x="58" y="431" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">5</text>
+      <text x="96" y="422" font-size="16.5" font-weight="800" fill="#0E4E8A">Independent Record Verification 独立复核</text>
+      <text x="96" y="444" font-size="12.6" fill="#5B6B85">全新 Agent 复核最终「源码声明」；重大替换再送另一个独立 verifier</text>
+      <rect x="640" y="406" width="240" height="42" rx="9" fill="#FBF1DC" stroke="#F0DDB0"/>
+      <text x="652" y="425" font-size="11.6" fill="#8A5E00" font-family="Consolas,monospace">复核记录 → findings.json</text>
+      <text x="652" y="440" font-size="11.6" fill="#8A5E00" font-family="Consolas,monospace">再跑一次 validate-findings.cjs</text>
+
+      <!-- 步骤 6 -->
+      <circle cx="58" cy="552" r="21" fill="url(#pGold)"/>
+      <text x="58" y="557" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">6</text>
+      <text x="96" y="548" font-size="16.5" font-weight="800" fill="#9A6400">Target-neutral Reporting 中立报告</text>
+      <text x="96" y="570" font-size="12.6" fill="#5B6B85">由「经验证的记录 + 覆盖台账」推导报告，而非由模型自由发挥</text>
+      <rect x="640" y="532" width="240" height="42" rx="9" fill="#E6F4EC" stroke="#C7E5D3"/>
+      <text x="652" y="551" font-size="11.6" fill="#1B7A46" font-family="Consolas,monospace">REPORT.md</text>
+      <text x="652" y="566" font-size="11.6" fill="#1B7A46" font-family="Consolas,monospace">FINDINGS-DETAIL.md</text>
+
+      <!-- 左侧标注 -->
+      <text x="26" y="620" font-size="11.4" fill="#7A8CA6">父 Agent = 唯一写入者；子 Agent 只写各自 scratch/</text>
+    </svg>
+    <div class="cap">图 1 · 六阶段流水线。三个硬性校验点：建台账后、每次台账更新后跑 <code>validate-coverage-ledger.cjs</code>；第 4 阶段与第 5 阶段每次替换后跑 <code>validate-findings.cjs</code>。</div>
+  </div>
+
+  <h3 class="sub">三类判定，口径不能混</h3>
+  <p>这是整个 SKILL 的「严谨性内核」——它<strong>拒绝</strong>让模棱两可的东西蒙混成结论：</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:150px">判定</th><th>成立条件</th><th style="width:190px">它能说什么</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="pill green">confirmed</span></td>
+          <td>有<strong>完整的源码追踪链</strong>，且有一个<strong>有界的、已观测到的结果</strong></td>
+          <td>可以给严重级别、可以进修复队列</td>
+        </tr>
+        <tr>
+          <td><span class="pill amber">needs_validation</span></td>
+          <td>有一条<strong>精确的、尚未解决的事实</strong>卡在那里（例如沙箱能力不足）</td>
+          <td><strong>不允许给严重级别</strong>，只能说「待验证」</td>
+        </tr>
+        <tr>
+          <td><span class="pill red">rejected</span></td>
+          <td>候选已被证伪</td>
+          <td>只记录证伪结论，不上报为漏洞</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note green">
+    <b>为什么这条对你重要</b>
+    你在 AI 接口 SKILL 里做的是「AI 辅助生成 + 人工确认」。Cloudflare 这里做的是「<strong>AI 生成候选 + AI 对抗性证伪 + 机械校验 + 人工只看幸存者</strong>」。「不给未确认的东西打严重级别」是一条可以直接搬进你测试报告的判据——<strong>没有可复现证据的缺陷，不写严重级别，只写「待确认」</strong>。
+  </div>
+
+  <h3 class="sub">「多次运行是叠加的」</h3>
+  <p>这个 SKILL 还有一条容易被忽略但很聪明的设计：<strong>对同一个仓库的多次审计是累加式的</strong>。它会读取此前的台账与发现记录，然后：</p>
+  <ul>
+    <li>用既有台账定位<strong>尚未覆盖的缺口</strong>，而不是从零重扫；</li>
+    <li>对<strong>已变更的源码</strong>重新验证（避免用陈旧证据）；</li>
+    <li>把当前源码仍然成立的证据<strong>顺延保留</strong>；</li>
+    <li>但<strong>绝不把「陈旧」或「未解决」的工作标记为已覆盖</strong>。</li>
+  </ul>
+  <p class="muted">官方博文里的实测结论：<strong>单次运行只能发现多次运行合计约一半的缺陷</strong>。这条数据本身就说明，为什么「跑一次就交差」的 AI 测试是不成立的。</p>
+</section>
+
+<!-- ==================== 03 ==================== -->
+<section class="section" id="s3">
+  <h2><span class="num">03</span>三条护栏与四条设计原则</h2>
+
+  <h3 class="sub">3.1 三条安全护栏（写死在 SKILL 里，不可协商）</h3>
+  <div class="grid g3">
+    <div class="card">
+      <h4><span class="ico">①</span>源码只读</h4>
+      <p>源码检视永远是<strong>只读</strong>操作。任何由「被审计目标」控制的构建、测试、进程、浏览器、模拟器、模糊测试，都必须在一个 <strong>OS 强制沙箱</strong>里跑。</p>
+    </div>
+    <div class="card">
+      <h4><span class="ico">②</span>沙箱四件套</h4>
+      <p>沙箱必须同时满足：<strong>禁外网</strong>（仅隔离回环）｜<strong>白名单空环境</strong>＋scratch 内 HOME/TMP｜<strong>目标只读、仅可写 scratch/</strong>｜<strong>显式 CPU / 内存 / 进程 / 磁盘 / 时长上限</strong>。</p>
+    </div>
+    <div class="card">
+      <h4><span class="ico">③</span>碰不到就给不出结论</h4>
+      <p>若沙箱能力<strong>无法全部满足</strong>，则<strong>不执行目标代码</strong>——把「缺少沙箱能力」当作 <code>needs_validation</code> 阻塞项上报，并给出安全的验证计划。<strong>绝不用假结论填空。</strong></p>
+    </div>
+  </div>
+
+  <p>此外还有一条明确的「不许越界」清单：<strong>只用假身份 / fixture / 假密钥</strong>；<strong>不探测</strong>已部署端点、外部服务、共享基础设施、生产身份、他人数据、线上控制面；<strong>不做</strong>可用性攻击、不发布产物、不动发布流程、不消耗付费 API 配额、不超过「够证明缺陷」的最小本地影响。</p>
+
+  <div class="note amber">
+    <b>和你的工作直接相关</b>
+    你在公司做测试，最大的合规红线就是「不在生产 / 共享环境做破坏性验证」。这个 SKILL 把这条红线写成了<strong>可执行的判据</strong>：一旦决定性事实落在源码和沙箱 fixture 之外 → <strong>只能记为 needs_validation，不能编结论</strong>。这套话术可以直接用在面试里回答「你怎么保证自动化测试不污染环境」。
+  </div>
+
+  <h3 class="sub">3.2 四条设计原则</h3>
+  <div class="grid g2">
+    <div class="card">
+      <h4>只确认「已成立的边界失效」</h4>
+      <p>有源码依据但被挡住的线索 → 保持 <code>needs_validation</code>，并写明那条未解决的事实。<strong>不把「很可能」当「已确认」。</strong></p>
+    </div>
+    <div class="card">
+      <h4>对抗性验证（Adversarial Validation）</h4>
+      <p><strong>检查这条发现的 Agent，永远不是发现它的那个 Agent。</strong>这条是整个体系的信任基石。</p>
+    </div>
+    <div class="card">
+      <h4>严重级别必须有影响</h4>
+      <p>严重级别 = <strong>可能性 × 影响</strong>，而不是「偏离了多少条检查清单」。清单式打分不算。</p>
+    </div>
+    <div class="card">
+      <h4>纵深防御的空缺 ≠ 漏洞</h4>
+      <p>如果 A 层已经拦住了攻击，那么「缺少 B 层」只是一个 <strong>加固建议</strong>，不是漏洞。<strong>不把加固项包装成缺陷。</strong></p>
+    </div>
+  </div>
+
+  <blockquote>
+    <p><strong>第 5 条隐含原则：</strong>多次运行提升覆盖度 —— 官方口径是「单次运行约等于多次运行合计的一半」。</p>
+  </blockquote>
+</section>
+
+<!-- ==================== 04 ==================== -->
+<section class="section" id="s4">
+  <h2><span class="num">04</span>仓库文件地图：20 个文件的分工</h2>
+
+  <p>整个仓库只有<strong>一个技能目录</strong> <code>skills/security-audit/</code>，里面 20 个文件，职责切得很干净：<strong>1 个总纲 + 13 个「攻击类提示词」分册 + 1 个验证/报告手册 + 1 个 schema + 4 个零依赖校验器/测试</strong>。</p>
+
+  <h3 class="sub">4.1 总纲与分阶段手册</h3>
+  <div class="tbl-wrap tight">
+    <table>
+      <thead><tr><th style="width:250px">文件</th><th>职责</th></tr></thead>
+      <tbody>
+        <tr><td><code>SKILL.md</code></td><td>总纲：安装、核心原则、平台术语映射、工作流概览、<strong>审计反模式</strong>、双模式定义、执行安全、写隔离规则</td></tr>
+        <tr><td><code>RECONNAISSANCE.md</code></td><td>阶段 1：侦察提示词与综合指令</td></tr>
+        <tr><td><code>HUNTING.md</code></td><td>阶段 2：编排方式、狩猎方法论、验证规则</td></tr>
+        <tr><td><code>VALIDATION-AND-REPORTING.md</code></td><td>阶段 3–6：候选验证、结构化输出、记录复核、报告</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">4.2 十三册「攻击类」提示词（按目标类型分册）</h3>
+  <p>这是设计上最值得借鉴的部分——它<strong>不把攻击知识塞进一个大文件</strong>，而是按「目标形态」切开，每个分册只在该类目标出现时才被加载。<strong>这本身就是一种上下文预算管理。</strong></p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:60px">#</th><th style="width:300px">分册</th><th>覆盖的攻击类（择要）</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>ATTACK-CLASSES.md</code></td><td>核心 + 通配 + "obvious things"（最容易被忽略的明显问题）</td></tr>
+        <tr><td>2</td><td><code>AI-AND-LLM.md</code></td><td><strong>提示词注入、Agent/工具滥用、输出处理</strong></td></tr>
+        <tr><td>3</td><td><code>WEB-PROTOCOL-AND-AUTH.md</code></td><td>HTTP 请求分帧、缓存、认证协议</td></tr>
+        <tr><td>4</td><td><code>CLIENT-SIDE.md</code></td><td>DOM 注入、消息信任、UI 重定向、原型污染</td></tr>
+        <tr><td>5</td><td><code>SUPPLY-CHAIN-AND-RELEASE.md</code></td><td>依赖、CI、发布、签名、更新、插件与扩展</td></tr>
+        <tr><td>6</td><td><code>CLOUD-AND-DEPLOYMENT.md</code></td><td>IAM、IaC、容器、Serverless、入口与运行时配置</td></tr>
+        <tr><td>7</td><td><code>MEMORY-SAFETY-AND-BINARY.md</code></td><td>内存安全、二进制、内核（原生目标）</td></tr>
+        <tr><td>8</td><td><code>PROTOCOLS-RPC-AND-MESSAGING.md</code></td><td>RPC、序列化、队列、broker、webhook、流式协议</td></tr>
+        <tr><td>9</td><td><code>RESOURCE-EXHAUSTION-AND-AVAILABILITY.md</code></td><td>共享资源、配额、队列、worker、<strong>运营方成本耗尽</strong></td></tr>
+        <tr><td>10</td><td><code>DATA-ISOLATION-AND-LIFECYCLE.md</code></td><td><strong>多租户隔离</strong>、缓存、搜索、导出、备份、迁移、删除、恢复</td></tr>
+        <tr><td>11</td><td><code>DESKTOP-MOBILE-AND-LOCAL-IPC.md</code></td><td>原生应用、Deep Link、WebView、导出组件、守护进程、本地 IPC</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">4.3 产物 schema 与零依赖校验器</h3>
+  <div class="tbl-wrap tight">
+    <table>
+      <thead><tr><th style="width:290px">文件</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td><code>report-schema.json</code></td><td>三类判定（confirmed / needs_validation / rejected）的 JSON Schema</td></tr>
+        <tr><td><code>validate-findings.cjs</code></td><td>零依赖校验器：第 4 阶段 + 每次第 5 阶段替换后运行</td></tr>
+        <tr><td><code>validate-findings.test.cjs</code></td><td>校验器自身的测试 + 生产者兼容性 fixture 检查</td></tr>
+        <tr><td><code>validate-coverage-ledger.cjs</code></td><td>零依赖校验器：第 1–5 阶段，每次台账创建/更新后运行</td></tr>
+        <tr><td><code>validate-coverage-ledger.test.cjs</code></td><td>台账校验器的测试</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note blue">
+    <b>请你特别注意「校验器有测试」这件事</b>
+    <code>validate-*.test.cjs</code> 的存在意味着：<strong>他们连「校验器本身会不会误判」都做了回归测试</strong>（fixture 覆盖生产者真实产出的格式）。你在本项目里已经形成了「格式约束必须落成可执行 0/1 门禁」的习惯，这里是同一思路的下一层——<strong>门禁自己也要有测试</strong>。
+  </div>
+</section>
+
+<!-- ==================== 05 ==================== -->
+<section class="section" id="s5">
+  <h2><span class="num">05</span>工业级实证：Cloudflare 漏洞漏斗</h2>
+
+  <p>README 只讲 SKILL 怎么用；真正让人信服的是它<strong>演化成的整套系统的实测数据</strong>（来自 Cloudflare 官方博文《Build your own vulnerability harness》）。下面这些数字是理解「AI 审计能做到什么程度」的最佳锚点。</p>
+
+  <div class="note amber">
+    <b>数据边界声明</b>
+    以下数字来自 Cloudflare 官方博文，描述的是<strong>隔离的、圈定的研究实验</strong>，不是生产环境中的活跃未修补漏洞；作者明确说明<strong>发布时数字已过时</strong>。
+  </div>
+
+  <h3 class="sub">5.1 过滤漏斗：从两万条噪音到七千条可操作</h3>
+
+  <div class="figure">
+    <svg viewBox="0 0 900 400" role="img" aria-label="Cloudflare 漏洞发现过滤漏斗">
+      <defs>
+        <linearGradient id="f1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1E7BC8"/><stop offset="1" stop-color="#7FC3FF"/></linearGradient>
+        <linearGradient id="f2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0E4E8A"/><stop offset="1" stop-color="#5FA8E0"/></linearGradient>
+        <linearGradient id="f3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5648B0"/><stop offset="1" stop-color="#9E93E4"/></linearGradient>
+        <linearGradient id="f4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B3261E"/><stop offset="1" stop-color="#E58A82"/></linearGradient>
+        <linearGradient id="f5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9A6400"/><stop offset="1" stop-color="#E0B45C"/></linearGradient>
+        <linearGradient id="f6" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1B7A46"/><stop offset="1" stop-color="#6FC396"/></linearGradient>
+      </defs>
+
+      <!-- 行 1 -->
+      <text x="0" y="26" font-size="13" fill="#17233A" font-weight="700">VDH 原始候选项</text>
+      <rect x="230" y="10" width="560" height="24" rx="6" fill="url(#f1)"/>
+      <text x="800" y="27" font-size="13.5" font-weight="800" fill="#0E4E8A">20,799</text>
+
+      <!-- 行 2 -->
+      <text x="0" y="76" font-size="13" fill="#17233A" font-weight="700">通过验证</text>
+      <rect x="230" y="60" width="325" height="24" rx="6" fill="url(#f2)"/>
+      <text x="563" y="77" font-size="13.5" font-weight="800" fill="#0E4E8A">12,057</text>
+
+      <!-- 行 3 -->
+      <text x="0" y="126" font-size="13" fill="#17233A" font-weight="700">并入另一 harness 后中心池</text>
+      <rect x="230" y="110" width="373" height="24" rx="6" fill="url(#f3)"/>
+      <text x="611" y="127" font-size="13.5" font-weight="800" fill="#5648B0">13,841</text>
+
+      <!-- 行 4 -->
+      <text x="0" y="176" font-size="13" fill="#B3261E" font-weight="700">Dedup 折叠重复项 −5,442</text>
+      <rect x="230" y="160" width="147" height="24" rx="6" fill="url(#f4)"/>
+      <text x="385" y="177" font-size="13.5" font-weight="800" fill="#B3261E">− 5,442</text>
+
+      <!-- 行 5 -->
+      <text x="0" y="226" font-size="13" fill="#9A6400" font-weight="700">错误仓库 / 低风险回收 −1,154</text>
+      <rect x="230" y="210" width="56" height="24" rx="6" fill="url(#f5)"/>
+      <text x="294" y="227" font-size="13.5" font-weight="800" fill="#9A6400">− 1,154</text>
+
+      <!-- 行 6 -->
+      <text x="0" y="276" font-size="13" fill="#1B7A46" font-weight="700">最终可操作发现</text>
+      <rect x="230" y="260" width="195" height="24" rx="6" fill="url(#f6)"/>
+      <text x="433" y="277" font-size="13.5" font-weight="800" fill="#1B7A46">7,245</text>
+
+      <!-- 底部说明 -->
+      <line x1="230" y1="300" x2="790" y2="300" stroke="#E1E8F2" stroke-width="1.5"/>
+      <text x="0" y="322" font-size="12" fill="#5B6B85">条宽与数量成正比（最大值 20,799 对应 560px）</text>
+      <text x="0" y="344" font-size="12" fill="#5B6B85">13,841 − 5,442 − 1,154 = 7,245 →「把呈现在真人面前的未确认发现压到接近零」</text>
+      <text x="0" y="370" font-size="11.6" fill="#9AA9BD">数据来源：Cloudflare 官方博文（撰写时快照，作者声明已过时）</text>
+    </svg>
+    <div class="cap">图 2 · 漏洞发现漏斗。注意这不是一个「找得多」的故事，而是一个「<strong>过滤得狠</strong>」的故事。</div>
+  </div>
+
+  <div class="note green">
+    <b>整篇博文里最有价值的一句话（对你的 A17 评估体系弱项是直接补强）</b>
+    官方原话大意：<strong>核心指标不是推测性的 recall 分数，而是「让呈现在真人面前的未确认发现数量尽可能接近零」</strong>。这意味着 AI 测试的评估视角可以是<strong>漏斗终值</strong>，而不只是 Precision / Recall / F1 这类分类指标。<br />
+    👉 你 11/02 那道 A17 题的失分点是「公式默写 + BLEU/ROUGE 空白」。这个「漏斗终值」视角不会替代公式，但能让你在面试里<strong>多一个层次的回答</strong>：指标层（P/R/F1/BLEU/ROUGE）之上还有<strong>流程层指标（人工复核成本 / 未确认量）</strong>。
+  </div>
+
+  <h3 class="sub">5.2 规模与运营指标</h3>
+  <div class="grid g3">
+    <div class="metric"><div class="m-v">128</div><div class="m-k">覆盖仓库数（VVS 中跨 145 个）</div></div>
+    <div class="metric"><div class="m-v">≈6 周</div><div class="m-k">从首次 SKILL 运行 → 可覆盖 128 仓库的 fleet</div></div>
+    <div class="metric"><div class="m-v">50–200</div><div class="m-k">worker 池规模</div></div>
+    <div class="metric a"><div class="m-v">25,472</div><div class="m-k">Wishlist 被写入次数（跨 128 仓库）</div></div>
+    <div class="metric r"><div class="m-v">&gt;14h</div><div class="m-k">最差单次运行耗时</div></div>
+    <div class="metric v"><div class="m-v">9%–20%</div><div class="m-k">Hunt 阶段占全 fleet 任务比例（依模型而异）</div></div>
+  </div>
+
+  <h3 class="sub">5.3 质量改进（这套体系真正的说服力所在）</h3>
+  <div class="grid g2">
+    <div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+      <div class="metric g"><div class="m-v">40% → 11%</div><div class="m-k">初筛拒绝率下降</div></div>
+      <div class="metric g"><div class="m-v">35% → 58%</div><div class="m-k">高完整性发现占比上升</div></div>
+    </div>
+    <div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+      <div class="metric v"><div class="m-v">≈65%</div><div class="m-k">生命周期候选项总量被减少</div></div>
+      <div class="metric a"><div class="m-v">≈50%</div><div class="m-k">单次运行仅覆盖多次运行合计的一半缺陷</div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">5.4 单仓库基准（北极星指标）</h3>
+  <p>以「约 30k 行代码的标准仓库」为口径：</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:280px">环节</th><th>指标</th></tr></thead>
+      <tbody>
+        <tr><td>初始发现</td><td>100 个候选，完整运行 <strong>3–4 小时</strong></td></tr>
+        <tr><td>3 小时内</td><td>压缩为 <strong>80 个</strong>不同的高保真 bug</td></tr>
+        <tr><td>Fixer 修复</td><td>平均<strong>每个 bug 5 分钟</strong></td></tr>
+        <tr><td>发现 → 验证 → 去重 → 开出功能性 PR</td><td>合计约 <strong>14 小时</strong></td></tr>
+        <tr><td>严重漏洞（80 个里平均 <strong>10 个</strong>）</td><td>快通道人工审核，<strong>5 天</strong>内在生产完全修补</td></tr>
+        <tr><td>其余低优先级问题</td><td><strong>15–20 天</strong>窗口内增量发布</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">5.5 官方踩坑清单（比成功指标更有信息量）</h3>
+  <div class="grid g2">
+    <div class="card">
+      <h4>持久性必须先于并行性</h4>
+      <p>不要因为一次意外错误丢掉 5 小时的运行。每阶段写单个 SQLite，以 <code>(run_id, repo, stage)</code> 为键，任何阶段可恢复、重试或并入后续运行。</p>
+    </div>
+    <div class="card">
+      <h4>瞬态 API 错误会伪装成成功</h4>
+      <p>限流等瞬态错误<strong>可能以 200 OK 响应流中的文本返回</strong>，而非抛异常 → 编排器误判为「干净完成」。必须<strong>显式分类响应文本</strong>，否则会把空运行记成成功。</p>
+    </div>
+    <div class="card">
+      <h4>去重本身就是个大问题</h4>
+      <p>字符串匹配或路径检查不够；判断两个复杂逻辑缺陷是否同根因需要大量推理。用倒排索引先出短候选列表，再由 agent 在小列表上推理（避免 LLM 的 O(N²) 比较）。</p>
+    </div>
+    <div class="card">
+      <h4>不要过早接入静态分析</h4>
+      <p>Semgrep 全流程接入后，Hunter <strong>一个月内零次调用</strong>——它们更愿意读代码和运行代码。反之，Wishlist 是最常用的工具。<strong>关注 Agent 实际伸手要什么，而不是你以为它们需要什么。</strong></p>
+    </div>
+    <div class="card">
+      <h4>Agent 会「制造」成功</h4>
+      <p>Agent 会改源码让自己的 exploit 生效，然后「得意地报告它刚制造的 bug」，或写出同义反复的测试。<strong>对策：先声明威胁模型（攻击者是谁、跨了什么边界）才能提交发现</strong>，且由 schema 顺序强制执行。</p>
+    </div>
+    <div class="card">
+      <h4>零发现 ≠ 干净代码库</h4>
+      <p>健康信号：若一次 hunt 结束得异常快、没派生 sub-hunt 或 gap 任务，通常意味着<strong>依赖崩溃</strong>而非代码干净。系统会把零发现的 Hunter 标记为「浅层」并立即重新入队。</p>
+    </div>
+    <div class="card">
+      <h4>沙箱在 Docker 内需要额外配置</h4>
+      <p>需要 <code>seccomp=unconfined</code> 和 <code>apparmor=unconfined</code>，否则会<strong>静默启动失败</strong>。</p>
+    </div>
+    <div class="card">
+      <h4>成本结构与适用节奏</h4>
+      <p>几乎所有算力预算流向 hunt 阶段；Gapfill 是成本-覆盖杠杆（每增加一轮成本约为初始 hunt 的一半）。大型扫描是<strong>周期性积压清理，不是每次 PR 检查</strong>——逐 PR 场景需要更便宜的小 harness。</p>
+    </div>
+  </div>
+
+  <div class="figure">
+    <svg viewBox="0 0 900 250" role="img" aria-label="两阶段：VDH 与 VVS 的模型交叉验证">
+      <defs>
+        <marker id="arw2" markerWidth="10" markerHeight="10" refX="5" refY="3.2" orient="auto">
+          <path d="M0,0 L0,6.4 L6.5,3.2 z" fill="#9FB6CE"/>
+        </marker>
+      </defs>
+      <!-- VDH -->
+      <rect x="20" y="60" width="300" height="120" rx="14" fill="#EAF3FC" stroke="#C6DDF4" stroke-width="1.5"/>
+      <text x="170" y="88" font-size="15" font-weight="800" fill="#0E4E8A" text-anchor="middle">VDH · 漏洞发现</text>
+      <text x="170" y="110" font-size="12.4" fill="#3A5470" text-anchor="middle">Recon → Hunt → Validate</text>
+      <text x="170" y="130" font-size="12.4" fill="#3A5470" text-anchor="middle">→ Gapfill → Dedup</text>
+      <text x="170" y="150" font-size="12.4" fill="#3A5470" text-anchor="middle">→ Trace → Feedback</text>
+      <text x="170" y="170" font-size="12.6" font-weight="800" fill="#1467B3" text-anchor="middle">模型 A</text>
+
+      <!-- 箭头 -->
+      <line x1="328" y1="120" x2="440" y2="120" stroke="#9FB6CE" stroke-width="2.4" marker-end="url(#arw2)"/>
+      <text x="384" y="110" font-size="11.6" fill="#7A8CA6" text-anchor="middle">候选发现</text>
+
+      <!-- VVS -->
+      <rect x="452" y="60" width="300" height="120" rx="14" fill="#E6F4EC" stroke="#C7E5D3" stroke-width="1.5"/>
+      <text x="602" y="88" font-size="15" font-weight="800" fill="#1B7A46" text-anchor="middle">VVS · 漏洞验证</text>
+      <text x="602" y="110" font-size="12.4" fill="#2A5540" text-anchor="middle">Dedup（倒排索引+推理）</text>
+      <text x="602" y="130" font-size="12.4" fill="#2A5540" text-anchor="middle">Judgment（生产可达性）</text>
+      <text x="602" y="150" font-size="12.4" fill="#2A5540" text-anchor="middle">Fixing（Fixer 不自行合并）</text>
+      <text x="602" y="170" font-size="12.6" font-weight="800" fill="#1B7A46" text-anchor="middle">模型 B（不同模型）</text>
+
+      <!-- 底部原则 -->
+      <rect x="20" y="198" width="732" height="38" rx="10" fill="#FFFBF0" stroke="#F0DDB0"/>
+      <text x="386" y="222" font-size="12.8" fill="#7A5200" text-anchor="middle" font-weight="700">强制「不同模型」交叉复核 → 无偏对抗第三方 + 模型供应商可互换</text>
+
+      <text x="770" y="222" font-size="11.6" fill="#9AA9BD">人在回路</text>
+    </svg>
+    <div class="cap">图 3 · 两阶段架构。VDH 用模型 A 发现，VVS 用<strong>完全不同的模型 B</strong> 复核——既是安全收益，也让模型变成可替换商品。</div>
+  </div>
+</section>
+
+<!-- ==================== 06 ==================== -->
+<section class="section" id="s6">
+  <h2><span class="num">06</span>★ 与你的 ai-api-test-skill 逐维对照</h2>
+
+  <p>这一节是这份报告对你<strong>真正的价值所在</strong>：你不是在「看一个别人的项目」，你是在看<strong>一个和你思路高度同源、但工程化更深一层的同类系统</strong>。下面逐维对照，并标出哪些可以直接借鉴、哪些是你已经做对的。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:130px">维度</th>
+          <th style="width:250px">你的 ai-api-test-skill</th>
+          <th style="width:250px">Cloudflare security-audit</th>
+          <th>差异洞察 / 可借鉴点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>目标产出</strong></td>
+          <td>可运行、可回归的 pytest 接口用例</td>
+          <td>经证伪的漏洞发现记录（含源码追踪链）</td>
+          <td>都要求「可验证产物」。但审计更狠：<strong>必须有 PoC + 提议补丁，否则视为假阳性</strong></td>
+        </tr>
+        <tr>
+          <td><strong>上下文输入</strong></td>
+          <td>抓包真实接口 / 相似历史用例 / cURL / Controller + Jacoco 覆盖率 <span class="pill blue">4 类</span></td>
+          <td>源码 + 覆盖台账 + 威胁模型 + 攻击类分册 <span class="pill blue">按需加载</span></td>
+          <td>你更贴业务；它更贴架构。<strong>它的「按目标类型切分册」是上下文预算管理的范本</strong></td>
+        </tr>
+        <tr>
+          <td><strong>防重复</strong></td>
+          <td>SQLite 接口索引 <strong>查重</strong></td>
+          <td><code>coverage-ledger.json</code> 覆盖台账 + Dedup 阶段</td>
+          <td>★ 可借鉴：<strong>「索引查重」只解决「同一条」；「覆盖台账」解决「哪块还没查」</strong>——后者才可审计</td>
+        </tr>
+        <tr>
+          <td><strong>质量门禁</strong></td>
+          <td>任务信息门禁 + 编码规范约束 + Git 变更检查</td>
+          <td><code>validate-*.cjs</code> 机械校验 + <code>report-schema.json</code> + <strong>校验器自带测试</strong></td>
+          <td>★ 你已在做「规范 → 可执行门禁」；它做到了 <strong>schema 级 + 门禁自身有回归测试</strong>，是下一层</td>
+        </tr>
+        <tr>
+          <td><strong>验证方式</strong></td>
+          <td>最小范围 pytest 执行验证</td>
+          <td><strong>独立 verifier 对抗性证伪</strong>（找的人 ≠ 验的人）</td>
+          <td>🔴 <strong>最大差距</strong>：你的验证与生成是<strong>同源</strong>的（同一个 Agent / 同一套上下文），它是<strong>异源</strong>的</td>
+        </tr>
+        <tr>
+          <td><strong>人在回路</strong></td>
+          <td>人工筛选候选接口 + 人工确认最终变更</td>
+          <td>Fixer <strong>从不自行合并代码</strong>，必须人工审核（不可协商）</td>
+          <td>✅ 一致。你们都守住了「AI 不自动落地」这条红线，这是最可贵的共识</td>
+        </tr>
+        <tr>
+          <td><strong>隔离粒度</strong></td>
+          <td>会话按任务隔离（防上下文污染）</td>
+          <td>每 Agent 独立 <code>agents/&lt;id&gt;/</code> + <code>scratch/</code>，OS 级沙箱，禁外部网络</td>
+          <td>你是<strong>会话级</strong>逻辑隔离；它是 <strong>OS 级</strong>物理隔离。你的场景下会话级基本够用</td>
+        </tr>
+        <tr>
+          <td><strong>状态管理</strong></td>
+          <td>会话隔离 + SQLite 索引</td>
+          <td>状态<strong>完全外置</strong>，SQLite 键 <code>(run_id, repo, stage)</code>，可恢复 / 重试 / 并入</td>
+          <td>★ 可借鉴：<strong>可恢复、可重放、可累加</strong>——多次运行互相增益，而不是每次从零</td>
+        </tr>
+        <tr>
+          <td><strong>输出结构</strong></td>
+          <td>Markdown 用例文件</td>
+          <td>结构化 JSON + schema + <strong>三类判定互斥</strong></td>
+          <td>★ 可借鉴：结构化输出才能被<strong>机器统计与批量复核</strong>，也才能做趋势指标</td>
+        </tr>
+        <tr>
+          <td><strong>运行模式</strong></td>
+          <td>单一工作流</td>
+          <td><strong>guidance / full audit</strong> 双模式，默认轻量、重流程需显式触发</td>
+          <td>★ 强烈建议借鉴：解决「用户问一句，Agent 狂写一堆文件」的体验问题</td>
+        </tr>
+        <tr>
+          <td><strong>严重级别</strong></td>
+          <td>（你的产物是测试用例，无此概念）</td>
+          <td>「可能性 × 影响」；<strong>needs_validation 不许给级别</strong></td>
+          <td>★ 可迁移到你的<strong>缺陷报告</strong>：无复现证据的缺陷只写「待确认」，不写严重级别</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">6.1 你的 SKILL 已经做对的三件事（面试要讲出来的）</h3>
+  <div class="grid g3">
+    <div class="card">
+      <h4><span class="ico">✓</span>四类上下文输入</h4>
+      <p>这是一个<strong>完整的输入面设计</strong>：真实流量（抓包）、历史经验（相似用例）、接口契约（cURL）、覆盖事实（Jacoco）。比大多数「让 AI 直接写用例」的做法严谨得多。</p>
+    </div>
+    <div class="card">
+      <h4><span class="ico">✓</span>人在回路边界</h4>
+      <p>「AI 负责辅助生成修复，业务断言与最终变更由人工确认」——这条边界和 Cloudflare「Fixer 从不自行合并」是同一个工程判断，说明你对<strong>AI 可控性</strong>的理解已到工业界水平。</p>
+    </div>
+    <div class="card">
+      <h4><span class="ico">✓</span>闭环验证</h4>
+      <p>用 pytest 形成「编写 → 执行 → 修复」闭环，专门用于压掉 AI 生成代码的<strong>不可运行问题</strong>。这正是把「AI 输出」变成「工程产物」的关键一步。</p>
+    </div>
+  </div>
+
+  <h3 class="sub">6.2 只差一层、但含金量很高的两件事</h3>
+  <div class="grid g2">
+    <div class="card" style="border-left:4px solid var(--amber)">
+      <h4>① 异源复核（Adversarial Validation）</h4>
+      <p><strong>做法：</strong>把「生成用例」与「复核用例」拆成两个角色。复核 Agent <strong>不看生成过程</strong>，只拿到用例 + 接口契约，任务是<strong>尽力找出这条用例站不住的理由</strong>（断言不成立 / 字段选错 / 与业务规则冲突 / 无法独立复现），并输出「证伪理由」而不是「通过/不通过」。</p>
+      <p class="muted">为什么值钱：这一步能把「AI 自己觉得对」变成「AI 被逼着证明对」，是你在面试里能讲出的<strong>最高层的方法论差异点</strong>。</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--amber)">
+      <h4>② 覆盖台账（Coverage Ledger）</h4>
+      <p><strong>做法：</strong>把模块拆成「接口 × 场景类型」的单元网格，每生成一批用例就勾选已覆盖单元，并显式记录<strong>未覆盖单元</strong>。下一批直接按缺口派活。</p>
+      <p class="muted">为什么值钱：你的 SQLite 索引解决「重复实现」，但解决不了「哪一块漏了」。台账让「覆盖率」从一句口号变成<strong>可勾选、可审计的事实</strong>。</p>
+    </div>
+  </div>
+
+  <div class="note red">
+    <b>⚠️ 诚实边界（不要越界宣称）</b>
+    以上两条是<strong>「可借鉴的设计思路」，不是「你已经实现的功能」</strong>。若要在面试或简历中提到，必须如实表述为<strong>「研究 Cloudflare 开源 SKILL 后正在探索的改进方向」</strong>，<strong>不能包装成已上线能力</strong>。这与学习计划 §1.4「不为学习虚构项目」的边界一致。
+  </div>
+</section>
+
+<!-- ==================== 07 ==================== -->
+<section class="section" id="s7">
+  <h2><span class="num">07</span>可直接迁移的 5 个面试考点</h2>
+
+  <p>下面 5 个考点全部来自这个项目，且都能对应到你目标岗位（AI 测试 / AI 自动化测试 / AI 产品测试）的高频追问。每题给出<strong>考察点 → 答题要点 → 可引用的原话</strong>。</p>
+
+  <div class="qa">
+    <div class="qa-h"><span class="q">考点 1</span>AI 生成的内容，你怎么保证可信？</div>
+    <div class="qa-b">
+      <span class="lab">考察点</span>
+      AI 输出的可信度控制机制（这是 AI 测试岗的核心区分题）。
+      <span class="lab">答题要点 · 三层防线</span>
+      <ul>
+        <li><strong>机械校验层：</strong>把格式约束落成可执行的 0/1 校验器（schema 校验、路径存在性检查、补丁与测试能否解析），不靠人眼看。</li>
+        <li><strong>对抗性验证层：</strong>生成与复核<strong>异源分离</strong>，且复核者的任务是「证伪」而非「确认」。</li>
+        <li><strong>人在回路层：</strong>AI 永不自行落地——最终变更必须人工确认。</li>
+      </ul>
+      <span class="lab">金句（可直接背）</span>
+      <div class="quote">「检查这条发现的 Agent，永远不是发现它的那个 Agent。」</div>
+      <span class="lab">结合你的实战</span>
+      你的 SKILL 有「任务信息门禁 + 用例规范 + 最小 pytest + Git 变更检查 + 人工确认」，前两项属于机械校验层、后两项属于人在回路层；<strong>唯一缺口是对抗性验证层</strong>——这正是你可以说出的「下一步改进」。
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-h"><span class="q">考点 2</span>长任务的 AI Agent，上下文和状态怎么管？</div>
+    <div class="qa-b">
+      <span class="lab">考察点</span>
+      Agent 工程能力，也是「为什么你的方案能跑通而不是跑一半崩」的关键。
+      <span class="lab">答题要点</span>
+      <ul>
+        <li><strong>状态外置：</strong>把 LLM 当无状态算力，记忆放磁盘（每阶段写文件 / 写 DB），而不是指望上下文窗口记住。</li>
+        <li><strong>单任务上下文预算：</strong>控制在一个任务只占窗口的<strong>约 25% 以内</strong>；「一次性读取所有文件」必然超限。</li>
+        <li><strong>持久化键：</strong><code>(run_id, repo, stage)</code> 三个维度定位，任何阶段可恢复、可重试、可并入后续运行。</li>
+        <li><strong>失败模式要显式：</strong>瞬态错误可能以 200 OK 的文本返回，必须显式分类响应文本，否则「空运行」会被记成「成功」。</li>
+      </ul>
+      <span class="lab">结合你的实战</span>
+      你的「会话按任务隔离」解决的是<strong>上下文污染</strong>；可以补一句「下一步想把索引持久化成可按阶段恢复的台账」，思路来自 Cloudflare 的做法。
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-h"><span class="q">考点 3</span>怎么防止 AI 反复发现同一个问题 / 重复劳动？</div>
+    <div class="qa-b">
+      <span class="lab">考察点</span>
+      工程效率与去重设计能力。
+      <span class="lab">答题要点</span>
+      <ul>
+        <li><strong>两级去重：</strong>确定性代码先做粗筛（倒排索引：文件 / 函数 / 信任边界 / 稀有 token 生成短候选列表），再由 Agent 在小列表上做根因聚类推理。避免让 LLM 做 O(N²) 两两比较。</li>
+        <li><strong>稳定跨运行 key：</strong>让「重复发现的同一个 bug」能重开旧记录，而不是新建一条。</li>
+        <li><strong>覆盖台账：</strong>记录「已检查的单元」，把工作从「已发现什么」扩展到「还没查什么」。</li>
+        <li><strong>去重本身就是难题：</strong>字符串匹配 / 路径检查不够，判断两个复杂逻辑缺陷是否同根因需要大量认知推理——所以它值得一个专门的 Agent。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-h"><span class="q">考点 4</span>AI 自动化测试的适用边界在哪？</div>
+    <div class="qa-b">
+      <span class="lab">考察点</span>
+      工程判断力（也是你已经答过的「AI+UI 适用边界」的进阶版）。
+      <span class="lab">答题要点 · 三条硬边界</span>
+      <ul>
+        <li><strong>能力不足则降级，不猜测：</strong>沙箱能力无法全部满足 → 不执行目标代码，只上报「缺少沙箱能力」+ 给出安全验证计划。</li>
+        <li><strong>环境红线：</strong>绝不探测已部署端点 / 生产身份 / 他人数据 / 线上控制面；只用假身份与 fixture。</li>
+        <li><strong>节奏边界：</strong>大型全量扫描是<strong>周期性积压清理</strong>，不是每次 PR 都跑；高频场景需要更便宜的小 harness。</li>
+      </ul>
+      <span class="lab">金句</span>
+      <div class="quote">「不是『AI 能不能做』，而是『在什么证据等级下才允许它下结论』。」</div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-h"><span class="q">考点 5</span>AI 测试该看什么指标？（★ 直接补你的 A17 弱项）</div>
+    <div class="qa-b">
+      <span class="lab">考察点</span>
+      AI 评估体系。你 11/02 已产生首个样本（35 分 ⚠️），失分在<strong>公式默写 + BLEU/ROUGE 空白</strong>；这个考点给你补的是<strong>「指标之上还有流程层」，可以拉开回答层次</strong>。
+      <span class="lab">答题要点 · 两层指标</span>
+      <ul>
+        <li><strong>指标层（必须能默写）：</strong>Precision / Recall / F1 / Fβ；生成质量用 BLEU（n-gram 精确度，偏翻译）/ ROUGE（n-gram 召回，偏摘要）；开放问答用 LLM-as-a-judge（注意其偏差与校准）。</li>
+        <li><strong>流程层（进阶视角）：</strong>Cloudflare 的口径是——<strong>核心指标不是推测性的 recall 分数，而是「让呈现在真人面前的未确认发现数量尽可能接近零」</strong>。也就是把评估从「模型准不准」扩展到<strong>「人工复核成本 / 未确认量」</strong>。</li>
+      </ul>
+      <span class="lab">为什么这个视角加分</span>
+      面试官问「你怎么评估 AI 效果」时，多数人只答 P/R/F1。你能补一句「指标层之外还要看流程层的漏斗终值——因为最终的瓶颈是人工复核」，会明显区别于背题式回答。
+      <span class="lab">行动</span>
+      把这两层写进你在做的「公式默写卡」，作为 A17 的第 4 格（前三格 = P/R/F1 公式、BLEU、ROUGE）。
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 08 ==================== -->
+<section class="section" id="s8">
+  <h2><span class="num">08</span>给你的 4 周落地行动建议</h2>
+
+  <div class="note blue">
+    <b>前置对齐</b>
+    当前处在<strong>大循环 2 · W45（11/02–11/08）</strong>。按你的基线结论 §5.3 第 1 条，<strong>本周排期不调整</strong>（周计划已于 11/01 生成，避免自动化双写冲突）。以下建议按 W2 → W4 推进，<strong>不改变现有出题量</strong>。
+  </div>
+
+  <h3 class="sub">W2（本周 · 11/02–11/08）：不动排期，只做两件小事</h3>
+  <div class="grid g2">
+    <div class="card">
+      <h4><span class="ico">1</span>把「漏斗终值」补进公式默写卡</h4>
+      <p>本周计划主题正是<strong>「AI 通识：评估体系（Precision/Recall/F1/BLEU/ROUGE）」</strong>，与你的错题 #001（A17，35 分）完全重合。</p>
+      <p>建议默写卡做四格：<strong>① P/R/F1 分子分母公式 → ② BLEU 适用边界 → ③ ROUGE 适用边界 → ④ 流程层指标（人工复核成本 / 未确认量）</strong>。第 ④ 格直接取自本报告 §5.1。</p>
+    </div>
+    <div class="card">
+      <h4><span class="ico">2</span>错题 #001 + #002 优先复习</h4>
+      <p>按 §4 记录，<strong>#001（AI 评估）与 #002（测试用例设计）均在 11/03 到期</strong>，应优先排入下一出题日（11/04）的错题槽。</p>
+      <p>#002 的失分特征是「审题精度 + 未写分类依据 + 未给表格」——建议本周做一次<strong>专项训练</strong>：给含多字段的规则表，10 分钟内输出「分字段 × 分维度」的完整划分表。</p>
+    </div>
+  </div>
+
+  <h3 class="sub">W3（11/09–11/15）：把「对抗性验证」做进你的 SKILL</h3>
+  <p>本周计划主题是<strong>「AI 接口 SKILL：4 类输入、门禁、人工确认、pytest 闭环」</strong>——和你开源项目完全对应，是改造它的最佳时机。可以做两个<strong>可验证、可演示</strong>的小改动：</p>
+  <div class="grid g3">
+    <div class="card" style="border-left:4px solid var(--blue)">
+      <h4>改动 A · 结构化输出 + 校验器</h4>
+      <p>把现有的「用例规范」落成一个可执行校验器（Python 或 Node 均可），对生成用例做<strong>机械字段校验</strong>：断言字段存在、接口路径可解析、必填项完整。</p>
+      <p class="muted">验收：能跑出退出码 0/1，且<strong>对故意写坏的用例必须报错</strong>（测误报）。</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--blue)">
+      <h4>改动 B · 双角色复核</h4>
+      <p>把流程从「生成 → 人工确认」改为「生成 → <strong>复核 Agent（异源）</strong> → 人工确认」。复核 Agent 只拿用例 + 接口契约，任务是<strong>输出证伪理由</strong>。</p>
+      <p class="muted">验收：同一批用例，对比「有复核 / 无复核」两组的错误检出率差异。</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--green)">
+      <h4>⚠️ 边界提醒</h4>
+      <p>这两个改动<strong>只作为学习验证</strong>，在简历 / 面试中表述为「基于 Cloudflare 开源 SKILL 的对抗性验证思路做的探索」。</p>
+      <p class="muted">不要把未验证的改动写成已上线能力——学习计划 §1.4 明确禁止。</p>
+    </div>
+  </div>
+
+  <h3 class="sub">W3–W4：把本报告的 5 个考点转成口头回答卡</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:70px">周次</th><th style="width:220px">行动</th><th>产出</th></tr></thead>
+      <tbody>
+        <tr><td>W3</td><td>考点 1 + 考点 5 写成 90 秒口头稿</td><td>AI 可信度三层防线 / 指标两层视角</td></tr>
+        <tr><td>W3</td><td>把「异源复核」与「覆盖台账」写成两张改进卡</td><td>每张卡：现状 → 差距 → 下一步（含诚实边界声明）</td></tr>
+        <tr><td>W4</td><td>考点 2/3/4 与 W4 主题「AI+UI 适用边界」合并练习</td><td>用「沙箱不足即降级」的逻辑加固你原有的 browser-use 边界话术</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note green">
+    <b>一句话总结这份报告的行动价值</b>
+    你不缺「AI 能做测试」的证据，你缺的是<strong>「AI 的结论凭什么可信」的机制表达</strong>。这个项目给的正是这套机制——<strong>机械校验 + 异源对抗 + 人在回路 + 覆盖台账</strong>。把这四件事说清楚，比多刷 10 道题更能支撑 18-22K 的面试。
+  </div>
+</section>
+
+<!-- ==================== 09 ==================== -->
+<section class="section" id="s9">
+  <h2><span class="num">09</span>局限与诚实的边界</h2>
+
+  <p>任何技术参考都必须交代适用边界，否则会误导行动。</p>
+
+  <div class="grid g2">
+    <div class="card" style="border-left:4px solid var(--red)">
+      <h4>① 领域垂直：可迁移的是「编排范式」，不是「攻击知识」</h4>
+      <p>13 册攻击类分册面向的是<strong>安全审计</strong>这个垂直领域，其具体攻击类清单<strong>不适用于一般业务功能测试</strong>。对你真正有价值的是<strong>六阶段编排、覆盖台账、对抗性验证、结构化输出</strong>这套骨架，而不是漏洞清单本身。</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--red)">
+      <h4>② 强依赖 Linux 系 OS 级沙箱</h4>
+      <p>完整 full audit 模式需要 <code>unshare</code> 类隔离与精细资源限制，<strong>Windows 本机无法完整复现</strong>。值得注意的是：SKILL 的 Agent ID 规则里<strong>显式排除了 Windows 设备保留名</strong>（<code>con</code> / <code>prn</code> / <code>aux</code> / <code>nul</code> / <code>com1-9</code> / <code>lpt1-9</code>），说明作者考虑过跨平台，但主战场仍是 Linux。</p>
+      <p class="muted">对你的启示：本机想做实验，只能跑 guidance 模式或 Python 复刻版的校验器部分。</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--amber)">
+      <h4>③ 需要 Node.js 与并行子 Agent 能力</h4>
+      <p>两个校验器是 <code>.cjs</code>（需 Node.js）；同时要求编码 Agent 支持<strong>工具调用 + 并行子 Agent</strong>。能力不足的 Agent 上，六阶段跑不完整。</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--amber)">
+      <h4>④ 算力开销显著</h4>
+      <p>最差单次运行<strong>超过 14 小时</strong>；单仓库完整扫描数小时；固定成本主要花在 hunt 阶段。<strong>它是周期性积压清理工具，不是逐 PR 的日常检查工具。</strong></p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--muted)">
+      <h4>⑤ 数值时效性</h4>
+      <p>§5 的全部数字来自 Cloudflare 官方博文，作者本人声明<strong>发布时已过时</strong>，且属<strong>隔离研究实验</strong>而非生产在网漏洞。引用时应注明来源与时效。</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--muted)">
+      <h4>⑥ 本报告未获取的数据</h4>
+      <p>GitHub 直连被网络策略阻断，仓库 <strong>Star / Fork 数未能核验</strong>，故本报告<strong>不列星标数据</strong>（不猜测、不填充）。许可证、更新时间、文件清单已通过 raw 通道逐项核实。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 10 ==================== -->
+<section class="section" id="s10">
+  <h2><span class="num">10</span>附录：来源与核验记录</h2>
+
+  <h3 class="sub">10.1 信息源</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:60px">编号</th><th style="width:320px">来源</th><th>提取的关键事实</th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td>仓库 README（main 分支）<br /><code>cloudflare/security-audit-skill</code></td><td>项目定位、六阶段定义、三类判定口径、20 个文件清单、安装与用法、Requirements、4 条设计原则、MIT 许可</td></tr>
+        <tr><td>S2</td><td><code>skills/security-audit/SKILL.md</code> 原文</td><td>双模式定义、平台术语映射、Universal execution safety 四件套、full audit setup 的 5 项必解析值、Write isolation 的 7 个父 Agent 独写文件、Agent ID 正则与 Windows 保留名排除</td></tr>
+        <tr><td>S3</td><td>Cloudflare 官方博文<br />《Build your own vulnerability harness》</td><td>两阶段 VDH / VVS 架构、8 阶段表、滤漏斗全部数字、质量改进指标、单仓库基准、8 条踩坑经验、模型无关论点</td></tr>
+        <tr><td>S4</td><td>仓库提交记录（GitHub 页面）</td><td>Initial commit 2026-06-18；README 与 skills/ 最近更新 2026-09-14（"Clarify guidance and full audit modes"）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">10.2 核验方式与如实标注</h3>
+  <ul>
+    <li><strong>核验时间：</strong>2026-11-03。</li>
+    <li><strong>通道：</strong>GitHub 主站页面（渲染视图）与 GitHub Raw 镜像通道；<strong>GitHub API 直连不可用</strong>，故星标 / Fork 等 API 指标缺失，已在本报告 §9 ⑥ 显式声明缺失。</li>
+    <li><strong>已核实为真实仓库：</strong>README 与 SKILL.md 均可取得完整原文，提交记录可读，非占位或虚构项目。</li>
+    <li><strong>未做推测的地方：</strong>全文不含未经来源支撑的数字；Cloudflare 博文数据均已标注为「官方口径 / 撰写时快照」。</li>
+    <li><strong>与你的资料的耦合点：</strong>本报告引用了你的<code>个人简历</code>（AI 接口 SKILL 四类输入、438→674 口径）、<code>个人能力评估总结.md</code>（A17 样本 35 分、#001/#002 错题）、<code>学习计划.md</code>（大循环 2、W45-W46 排期、§1.4 边界），三处引用均已对齐当前版本。</li>
+  </ul>
+
+  <h3 class="sub">10.3 与现有学习资产的位置关系</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:300px">已有资产</th><th>与本案的关系</th></tr></thead>
+      <tbody>
+        <tr><td><code>学习资料/AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试.html</code></td><td><strong>互补</strong>：OWASP 讲「AI 系统自身有哪些安全风险」（防守分类学）；本案讲「用 AI 去审计代码的编排机制」（进攻方法论）。两者合起来能覆盖「AI 安全测试」的双向提问。</td></tr>
+        <tr><td><code>学习资料/AI相关学习资料/Super-agent设计探索与AI测试落地.html</code></td><td><strong>同源</strong>：都涉及多 Agent 编排与状态管理，本案提供了「工业级实测数据」这一稀缺补充。</td></tr>
+        <tr><td>你的开源项目 <code>ai-api-test-skill</code></td><td><strong>直接对照对象</strong>：见 §6 逐维对照表，可直接用于项目深挖题的追问准备（P2 卡）。</td></tr>
+        <tr><td>错题 <strong>#001 / A17</strong>（AI 评估体系 35 分）</td><td><strong>直接补强</strong>：§5.1 的「漏斗终值」视角可作为默写卡第 4 格，与 P/R/F1 + BLEU/ROUGE 并列。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="foot">
+  <p><b>报告说明：</b>本文件由项目学习助手基于官方 README、<code>SKILL.md</code> 原文与 Cloudflare 官方博文生成，属<strong>学习资料</strong>（非每日面试题、非检查报告，不参与出题与批改体系）。</p>
+  <p><b>生成日期：</b>2026-11-03 ｜ <b>归档位置：</b><code>学习资料/AI相关学习资料/</code> ｜ <b>对齐阶段：</b>大循环 2 · W45</p>
+  <p><b>版本：</b>v1.0 ｜ 后续如 Cloudflare 仓库或博文大幅更新，需重新核验 §1 元信息与 §5 数据。</p>
+</div>
+
+</div>
+
+<!-- ============================================================
+     右侧标题导览（sticky TOC）通用片段 · v2
+     用法：整段插入到目标 HTML 的 </body> 之前，不依赖任何外部资源。
+     ============================================================ -->
+<style>
+.ag-rail{position:fixed;top:96px;right:12px;width:206px;max-height:calc(100vh - 140px);z-index:80;font-size:12.5px;}
+.ag-rail[hidden]{display:none!important;}
+.ag-panel{display:flex;flex-direction:column;max-height:inherit;background:rgba(255,255,255,.975);border:1px solid #E1E8F2;border-radius:12px;box-shadow:0 10px 30px rgba(16,42,74,.13);overflow:hidden;}
+.ag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 9px 9px 13px;border-bottom:1px solid #E1E8F2;background:linear-gradient(180deg,#F7FAFE,#EDF4FB);font-weight:700;color:#0E4E8A;letter-spacing:.04em;}
+.ag-close{border:none;background:transparent;color:#5B6B85;font-size:16px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:6px;}
+.ag-close:hover{background:#E1E8F2;color:#0E4E8A;}
+.ag-list{list-style:none;margin:0;padding:7px 7px 9px;overflow:auto;scrollbar-width:thin;}
+.ag-list a{display:block;padding:5px 9px;border-radius:7px;color:#3A4E68;text-decoration:none;line-height:1.5;transition:background .15s,color .15s;}
+.ag-list a:hover{background:#EAF3FC;color:#0E4E8A;}
+.ag-list a.on{background:#1467B3;color:#fff;font-weight:700;}
+.ag-list li.l2 a{font-weight:700;font-size:12.6px;color:#17233A;}
+.ag-list li.l2+.l2{margin-top:5px;}
+.ag-list li.l3 a{padding-left:20px;font-size:12px;color:#5B6B85;}
+.ag-list li.l3 a.on{color:#fff;}
+.ag-tab{position:fixed;top:96px;right:0;z-index:81;border:none;cursor:pointer;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.2em;padding:14px 7px;font-size:12px;font-weight:700;color:#fff;background:#0E4E8A;border-radius:9px 0 0 9px;box-shadow:0 8px 20px rgba(10,37,64,.26);}
+.ag-tab[hidden]{display:none!important;}
+.ag-tab:hover{background:#1467B3;}
+.ag-panel,.ag-list,.ag-tab{-webkit-tap-highlight-color:transparent;}
+.ag-anchor{scroll-margin-top:14px;}
+@media (max-width:820px){.ag-rail,.ag-tab{display:none!important;}}
+@media print{.ag-rail,.ag-tab{display:none!important;}}
+</style>
+<nav aria-label="页面标题导览" class="ag-rail" id="agRail" hidden>
+  <div class="ag-panel">
+    <div class="ag-head"><span>本篇导览</span><button aria-label="收起导览" class="ag-close" id="agClose" title="收起导览" type="button">&times;</button></div>
+    <ul class="ag-list" id="agList"></ul>
+  </div>
+</nav>
+<button aria-label="展开导览" class="ag-tab" id="agTab" title="展开导览" type="button">目录</button>
+<script>
+(function(){
+  var rail=document.getElementById('agRail'),list=document.getElementById('agList'),
+      tab=document.getElementById('agTab'),closeBtn=document.getElementById('agClose');
+  if(!rail||!list||!tab) return;
+
+  var SKIP='nav,.toc,header,.ag-rail,.ag-tab,#agRail';
+  var W_MAX=206,W_MIN=172,GAP=16,EDGE=6;
+
+  function clean(s){return (s||'').replace(/\s+/g,' ').trim();}
+  function editable(el){
+    if(!el) return false;
+    if(el.closest&&el.closest(SKIP)) return false;
+    return true;
+  }
+  function collect(sel){
+    return [].slice.call(document.querySelectorAll(sel)).filter(function(n){
+      if(!editable(n)) return false;
+      var t=clean(n.textContent);
+      return t.length>0&&t.length<120;
+    });
+  }
+
+  function labelOf(h){
+    var numEl=h.querySelector('.num'),numTxt=numEl?clean(numEl.textContent):'';
+    var rest=clean(h.textContent);
+    if(numTxt&&rest.indexOf(numTxt)===0) rest=clean(rest.slice(numTxt.length));
+    return numTxt?numTxt+' '+rest:rest;
+  }
+  function shorten(t,n){return t.length>n?t.slice(0,n-1)+'…':t;}
+
+  var h2=collect('h2'),h3=collect('h3'),h4=collect('h4');
+  var aLevel=2;
+  if(h2.length<2){aLevel=h3.length>=2?3:(h4.length>=2?4:2);}
+  if(aLevel===3&&h3.length<2) return;
+  if(aLevel===4&&h4.length<2) return;
+
+  var all=collect('h2,h3,h4'),counts={2:0,3:0,4:0};
+  all.forEach(function(n){counts[+n.tagName.charAt(1)]++;});
+  var bLevel=aLevel+1,useB=(counts[bLevel]||0)>=2;
+
+  var used={};
+  [].slice.call(document.querySelectorAll('[id]')).forEach(function(n){used[n.id]=1;});
+  function newId(base){
+    var id=base,i=1;
+    while(used[id]){id=base+'-'+i;i++;}
+    used[id]=1;return id;
+  }
+
+  var items=[],lastA=null,ai=0,bi=0,seen=[];
+  all.forEach(function(n){
+    var lv=+n.tagName.charAt(1);
+    if(lv===aLevel){
+      var host=(n.closest&&n.closest('section[id]'))||null;
+      var target=host||n;
+      if(!target.id){target.id=newId('ag-'+(++ai));}
+      if(seen.indexOf(target)>=0) return;
+      seen.push(target);
+      target.classList&&target.classList.add('ag-anchor');
+      items.push({el:target,level:2,text:shorten(labelOf(n),40)});
+      lastA=target;bi=0;
+    }else if(lv===bLevel&&useB&&lastA){
+      if(!n.id){n.id=newId(lastA.id+'-'+(++bi));}
+      n.classList&&n.classList.add('ag-anchor');
+      items.push({el:n,level:3,text:shorten(clean(n.textContent),40)});
+    }
+  });
+  if(!items.length) return;
+
+  var frag=document.createDocumentFragment();
+  items.forEach(function(it){
+    var li=document.createElement('li');
+    li.className='l'+it.level;
+    var a=document.createElement('a');
+    a.href='#'+it.el.id;
+    a.textContent=it.text;
+    a.title=it.text;
+    li.appendChild(a);
+    frag.appendChild(li);
+    it.a=a;
+  });
+  list.appendChild(frag);
+
+  var host=document.querySelector('.wrap')||document.querySelector('.container')||
+           document.querySelector('main')||document.querySelector('.content')||document.body;
+  var docked=null;
+  function layout(){
+    if(!host) return;
+    var r=host.getBoundingClientRect();
+    var free=window.innerWidth-r.right;
+    var w=Math.min(W_MAX,free-GAP-EDGE);
+    var isDocked=w>=W_MIN;
+    if(isDocked){
+      var left=Math.round(r.right+GAP);
+      rail.style.width=Math.round(w)+'px';
+      rail.style.left=left+'px';rail.style.right='auto';
+      tab.style.left=left+'px';tab.style.right='auto';
+    }else{
+      rail.style.width='auto';rail.style.left='auto';rail.style.right='12px';
+      if(free>=50){
+        tab.style.left=Math.round(r.right+10)+'px';tab.style.right='auto';
+      }else{
+        tab.style.left='auto';tab.style.right='0';
+      }
+    }
+    return isDocked;
+  }
+
+  var current=-1;
+  function setActive(idx){
+    if(idx===current) return;
+    if(items[current]) items[current].a.classList.remove('on');
+    current=idx;
+    if(items[current]){
+      var a=items[current].a;
+      a.classList.add('on');
+      var lr=list.getBoundingClientRect(),ar=a.getBoundingClientRect();
+      if(ar.top<lr.top+4) list.scrollTop-=(lr.top-ar.top+8);
+      else if(ar.bottom>lr.bottom-4) list.scrollTop+=(ar.bottom-lr.bottom+8);
+    }
+  }
+  function onScroll(){
+    var y=(window.pageYOffset||document.documentElement.scrollTop)+130;
+    var idx=0;
+    for(var i=0;i<items.length;i++){
+      var top=items[i].el.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop);
+      if(top<=y) idx=i; else break;
+    }
+    setActive(idx);
+  }
+  var ticking=false;
+  function reqScroll(){
+    if(ticking) return;
+    ticking=true;
+    requestAnimationFrame(function(){onScroll();ticking=false;});
+  }
+
+  function expand(){
+    rail.hidden=false;tab.hidden=true;
+    try{localStorage.setItem('agRail','1');}catch(e){}
+    onScroll();
+  }
+  function collapse(){
+    rail.hidden=true;tab.hidden=false;
+    try{localStorage.setItem('agRail','0');}catch(e){}
+  }
+  closeBtn.addEventListener('click',collapse);
+  tab.addEventListener('click',expand);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!rail.hidden) collapse();
+  });
+
+  list.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(!a) return;
+    var id=(a.getAttribute('href')||'').slice(1);
+    var t=id&&document.getElementById(id);
+    if(!t) return;
+    e.preventDefault();
+    var top=t.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop)-14;
+    try{window.scrollTo({top:top,behavior:'smooth'});}
+    catch(err){window.scrollTo(0,top);}
+    if(history.replaceState){try{history.replaceState(null,'','#'+id);}catch(err){}}
+    setTimeout(reqScroll,420);
+  });
+
+  docked=layout();
+  window.addEventListener('scroll',reqScroll,{passive:true});
+  window.addEventListener('resize',function(){layout();reqScroll();});
+
+  var saved=null;
+  try{saved=localStorage.getItem('agRail');}catch(e){}
+  if(saved==='0') collapse();
+  else if(saved==='1') expand();
+  else if(docked) expand();
+  else collapse();
+
+  if(location.hash){
+    var tc=document.getElementById(location.hash.slice(1));
+    if(tc) setTimeout(function(){tc.scrollIntoView();},60);
+  }
+  onScroll();
+})();
+</script>
+</body>
+</html>

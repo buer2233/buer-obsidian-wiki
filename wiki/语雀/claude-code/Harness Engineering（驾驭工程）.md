@@ -131,20 +131,20 @@ Agent会从顺利出发，看到已有进展就宣布任务完成——即使还
 
 ## 🔗 关联文档
 
-- [[Loop Engineering（循环工程）]] — 互补概念：Harness 是安全网，Loop 是动力引擎
-- [[Claude Code学习笔记]] — Claude Code 核心机制
-- [[常用SKILL总结]] — Skills 使用指南
+- [[wiki/语雀/claude-code/Loop Engineering（循环工程）]] — 互补概念：Harness 是安全网，Loop 是动力引擎
+- [[wiki/语雀/claude-code/Claude Code学习笔记]] — Claude Code 核心机制
+- [[wiki/语雀/claude-code/常用SKILL总结]] — Skills 使用指南
 - [[index|返回分类索引]]
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[常用SKILL总结]] — AI测试主题关联
-- [[Claude Code学习笔记]] — AI测试主题关联
-- [[Loop Engineering（循环工程）]] — AI测试主题关联
-- [[Claude Agent SDK学习笔记]] — AI测试主题关联
-- [[SKILL发布L站的说明]] — AI测试主题关联
-- [[vibecoding经验总结]] — AI测试主题关联
-- [[Git SSH Windows路径解析错误规避]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Claude Code学习笔记]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Loop Engineering（循环工程）]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Claude Agent SDK学习笔记]] — AI测试主题关联
+- [[wiki/语雀/claude-code/SKILL发布L站的说明]] — AI测试主题关联
+- [[wiki/语雀/claude-code/vibecoding经验总结]] — AI测试主题关联
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

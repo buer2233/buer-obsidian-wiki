@@ -242,12 +242,12 @@ Retriever 的效果不只取决于搜索算法，也强烈依赖 chunk 的质量
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[设计模式]] — AI测试主题关联
-- [[AI大模型基础知识]] — AI测试主题关联
-- [[LangChain入门总结]] — AI测试主题关联
-- [[vibecoding总结]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[通过AI+SKILL维护用例的测试记录]] — AI测试主题关联
-- [[学习路线图]] — AI测试主题关联
+- [[wiki/语雀/数据结构、算法、设计模式/设计模式]] — AI测试主题关联
+- [[wiki/语雀/ai-basics/AI大模型基础知识]] — AI测试主题关联
+- [[wiki/语雀/ai-basics/LangChain入门总结]] — AI测试主题关联
+- [[wiki/语雀/ai-basics/vibecoding总结]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/api-automation/通过AI+SKILL维护用例的测试记录]] — AI测试主题关联
+- [[wiki/语雀/learning/学习路线图]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

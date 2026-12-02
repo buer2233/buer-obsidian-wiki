@@ -17,3 +17,11 @@ _暂无实体。_
 
 ## 产品
 _暂无实体。_
+
+<!-- AUTO-CATALOG:START -->
+
+## 自动页面目录
+
+- [[wiki/实体/Ward Cunningham|Ward Cunningham]] — Ward Cunningham
+
+<!-- AUTO-CATALOG:END -->

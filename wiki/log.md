@@ -7,6 +7,40 @@ updated: 2026-12-02
 
 # 知识库日志
 
+## [2026-12-02] ingest + fix | 摄入 9 篇 AI 资料；修复链接重建脚本；歧义 73→7
+
+主人三条指令：① `.raw/AI相关学习资料` 全部更新到 wiki；② 修 `scripts/rebuild_wiki_links.py`；③ 说清并处理 73 处 basename 歧义。
+
+### ① 摄入（9 篇新源 → 9 个 wiki 页 + 18 张配图）
+- 源清单：[[wiki/AI相关学习资料/Langfuse开源LLM可观测平台学习资料|Langfuse]]（另有同源 .md）、[[wiki/AI相关学习资料/验证才是产能-ClaudeCode验证体系精读与落地|验证才是产能]]、[[wiki/AI相关学习资料/多模态与OCR-大模型基础知识与常见误区|多模态与OCR]]（另有同源 .md）、[[wiki/AI相关学习资料/WeKnora项目调研与E9结合方案|WeKnora]]、[[wiki/AI相关学习资料/Super-agent设计探索与AI测试落地|Super-agent]]、[[wiki/AI相关学习资料/Cloudflare-security-audit-skill项目解析与学习报告|Cloudflare security-audit skill]]、[[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard]]、[[wiki/AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试|OWASP LLM Top10]]、[[wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值|DeepInfer]]。
+- 7 篇 HTML 源先转纯文本再读（脚本抽取 `script/style/svg` 后按块级标签换行），避免子代理在百万级 HTML 标签里消耗上下文。
+- 配图 18 张复制到 `_attachments/images/AI相关学习资料/{AI-Infra-Guard…,OWASP-LLM-Top10…,验证才是产能}/`，页内用相对路径引用；`check_raw_updates` 已按「被引用即视为已收录」计入。
+- 顺序：主控先复制图片、给出 frontmatter/链接/图片三段铁律，再分派 6 个子代理各写 1–2 页，索引与清单由主控统一收口。9 篇一次校验通过（frontmatter 七字段、`wiki/` 前缀链接、尾段、图片路径全部合规）。
+- 顺带修正：[[wiki/AI相关学习资料/大模型核心原理|大模型核心原理]] 的面试考点薪酬区间 `17-22K` → `18-22K`（源文 2026-10-22 微调，wiki 未跟进）。
+
+### ② `scripts/rebuild_wiki_links.py` 修复（5 处根因）
+1. **`wiki_target()` 以 `wiki/` 为基准** → 改为以 **vault 根**为基准，产出 `wiki/笔记/Docker` 而非 `笔记/Docker`。这是此前「跑一次就退化成裸链接」的总根因。
+2. **`link_for()` 输出裸 basename**（文件名唯一时）→ 改为**恒定**输出 `[[wiki/完整路径|别名]]`。
+3. **`update_hot()` 整体覆盖热缓存** → 加 `--write-hot` 开关，**默认不动** `hot.md`。
+4. **`append_log()` 把新条目拼在文件最前面** → 导致 frontmatter 被挤到文件中部（这就是 2026-12-02 上午手工修过的那个「frontmatter 错位」的真凶）。改为插入到 `# 知识库日志` 标题之后。
+5. **存在性判断用 `WIKI / target`** → target 变成 vault 相对路径后必须用 `ROOT / target`，否则 canvas 与目录索引判定全部失真。
+- 新增 `normalize_basename_links()`：把可唯一解析的裸短链接改写为「`wiki/` 完整路径 + 别名」的双竖线写法，**跳过代码围栏与行内代码**（文档里教 wikilink 语法的示例因此不会被改坏）。
+- 新增 `--only links,catalog,related,graph,canvas,log,dashboard,lint` 分步开关，可只跑需要的步骤。
+
+### ③ 歧义治理（实测数据）
+- 处置前：`wiki-linkcheck.py scan` → **断链 81 / 歧义 73**（40 个唯一链接名）。
+- 处置后：**断链 27 / 歧义 7**。
+- 手段 A：`.obsidian/app.json` 的 `userIgnoreFilters` 加入 **`.raw/`** —— 治 Obsidian 端「点链接跳到 .raw 副本」。
+- 手段 B：实跑 `rebuild_wiki_links.py --only links` 归一化 **105 个文件**、修复 4 个死链文件；再 `--only catalog` 重建 23 个目录索引 + 主索引（孤儿页 9 → 0）。
+- **关键认知**：`userIgnoreFilters` 只影响 Obsidian 自身解析，`wiki-linkcheck.py` 是独立遍历文件系统、不读 app.json —— 两种手段各治一头，只做 A 时脚本报数不会下降。
+- 残留 7 处歧义的真实成因：其中 5 处位于**代码围栏内**（目录树示意图与 markdown 示例，Obsidian 根本不渲染为链接），1 处 `[[数据结构]]` 只存在于 `.raw/yuque/` 自身、1 处为历史 lint 报告正文。
+- 残留 27 处「断链」绝大多数是 `hot.md`/语法教学页里**用反引号包裹的示例**（`[[...]]`、`[[X]]`、`[[a/b]]`），检查器不剥行内代码，属误报。
+
+### ④ 收尾
+- 更新：[[wiki/index]]（AUTO 段全量重排，9 篇自动纳入）、[[wiki/AI相关学习资料/index]]（新增 5 个主题分组：安全测试 / 可观测与推理基础设施等）、`wiki/hot.md`、`.raw/.manifest.json`（12 条登记，`last_sync=2026-12-02`，sources 52）。
+- 验证：`check_raw_updates.py` → **待更新 0 / 未映射 0 / 已同步 120 / 图片 79**；9 篇新页逐篇校验 0 问题。
+- 教训：**修检测/重建工具，比修内容更根本**。同一个 73 处歧义，人工改写要动 105 个文件且下次还会复发；把 `link_for()` 的生成规则改对，一次跑完且不再回退。
+
 ## [2026-12-02] ingest | 补录「推送成功 ≠ 贡献被记录」，抽出 Git 身份工程经验页
 
 - 来源：`.raw/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录.md`（主人 2026-12-02 14:43 追加一章；`check_raw_updates.py` 报 `待更新 1`）
@@ -72,7 +106,7 @@ updated: 2026-12-02
 - 扫描 `wiki/` 全部 Markdown 页面。
 - 刷新主索引、目录索引、页面级自动关联索引。
 - 更新 Obsidian 图谱颜色分组、仪表盘和概览 Canvas。
-- 生成 `[[元数据/lint-report-2026-08-27|链接健康报告]]`。
+- 生成 `[[wiki/元数据/lint-report-2026-08-27|链接健康报告]]`。
 
 ## [2026-08-13] 修复 | 关联分析.md 断链归零
 
@@ -89,7 +123,7 @@ updated: 2026-12-02
 - 扫描 `wiki/` 全部 Markdown 页面。
 - 刷新主索引、目录索引、页面级自动关联索引。
 - 更新 Obsidian 图谱颜色分组、仪表盘和概览 Canvas。
-- 生成 `[[元数据/lint-report-2026-07-08|链接健康报告]]`。
+- 生成 `[[wiki/元数据/lint-report-2026-07-08|链接健康报告]]`。
 
 ## [2026-07-01] 初始化 | 知识库创建
 - 模式：D — 个人知识库

@@ -1,5 +1,6 @@
 {
   "userIgnoreFilters": [
+    ".raw/",
     "agents/",
     "commands/",
     "hooks/",

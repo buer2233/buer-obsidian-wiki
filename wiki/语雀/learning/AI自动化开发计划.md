@@ -12,8 +12,8 @@ tags:
   - 计划
 status: draft
 related:
-  - "[[接口自动化SKILL的提效记录]]"
-  - "[[通过AI+SKILL编写自动化测试用例记录]]"
+  - "[[wiki/语雀/api-automation/接口自动化SKILL的提效记录]]"
+  - "[[wiki/语雀/api-automation/通过AI+SKILL编写自动化测试用例记录]]"
 ---
 
 ## 自己开发
@@ -53,19 +53,19 @@ related:
 
 ## 🔗 关联文档
 
-- [[接口自动化SKILL的提效记录]] — SKILL 提效实践
-- [[通过AI+SKILL编写自动化测试用例记录]] — AI 编写用例
-- [[学习计划和进度]] — 整体学习计划
+- [[wiki/语雀/api-automation/接口自动化SKILL的提效记录]] — SKILL 提效实践
+- [[wiki/语雀/api-automation/通过AI+SKILL编写自动化测试用例记录]] — AI 编写用例
+- [[wiki/语雀/learning/学习计划和进度]] — 整体学习计划
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[学习计划和进度]] — AI测试主题关联
-- [[通过AI+SKILL编写自动化测试用例记录]] — AI测试主题关联
-- [[AI产品测试]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[接口自动化SKILL的提效记录]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[常用SKILL总结]] — AI测试主题关联
-- [[接口自动化测试日常问题记录]] — AI测试主题关联
+- [[wiki/语雀/learning/学习计划和进度]] — AI测试主题关联
+- [[wiki/语雀/api-automation/通过AI+SKILL编写自动化测试用例记录]] — AI测试主题关联
+- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/api-automation/接口自动化SKILL的提效记录]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
+- [[wiki/语雀/接口自动化测试/接口自动化测试日常问题记录]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

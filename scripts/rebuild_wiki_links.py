@@ -123,7 +123,14 @@ def tags_from_frontmatter(frontmatter: str) -> set[str]:
 
 
 def wiki_target(path: Path) -> str:
-    return path.relative_to(WIKI).with_suffix("").as_posix()
+    """Vault-relative link target, *including* the ``wiki/`` prefix.
+
+    The Obsidian vault root is the project root (where ``.obsidian/`` lives), not
+    ``wiki/``. Emitting bare basenames or wiki-relative paths produces links that
+    resolve to the ``.raw/`` twins (ambiguous) or break outright, so every target
+    must be written as e.g. ``wiki/笔记/Docker``.
+    """
+    return path.relative_to(ROOT).with_suffix("").as_posix()
 
 
 def extract_links(text: str) -> set[str]:
@@ -198,10 +205,14 @@ def resolve_links(notes: list[Note]) -> tuple[dict[str, Note], dict[str, list[No
 
 
 def link_for(note: Note, by_stem: dict[str, list[Note]]) -> str:
-    matches = by_stem.get(note.stem, [])
-    if len(matches) == 1:
-        return f"[[{note.stem}]]"
-    return f"[[{note.target}|{note.stem}]]"
+    """Always emit the full ``wiki/...`` path plus a readable alias.
+
+    Never emit a bare basename: ``.raw/`` holds same-named source files, so a
+    basename link is ambiguous in Obsidian and is reported as such by
+    ``scripts/wiki-linkcheck.py``.
+    """
+    alias = note.stem.replace("|", "-").strip() or note.target
+    return f"[[{note.target}|{alias}]]"
 
 
 def resolve_target(target: str, by_target: dict[str, Note], unique: dict[str, Note]) -> Note | None:
@@ -222,11 +233,13 @@ def repair_target(target: str, notes: list[Note], by_target: dict[str, Note], un
 
     # Links to generated canvas files are valid Obsidian links, even though they
     # are not Markdown notes and therefore are not in the note map.
-    if (WIKI / normalized).exists() or (WIKI / f"{normalized}.canvas").exists():
+    # NOTE: targets are vault-relative (leading ``wiki/``), so existence checks
+    # must be resolved against ROOT, not WIKI.
+    if (ROOT / normalized).exists() or (ROOT / f"{normalized}.canvas").exists():
         return None
 
-    folder_index = WIKI / normalized / "index.md"
-    folder_underscore_index = WIKI / normalized / "_index.md"
+    folder_index = ROOT / normalized / "index.md"
+    folder_underscore_index = ROOT / normalized / "_index.md"
     if folder_index.exists():
         return f"{normalized}/index"
     if folder_underscore_index.exists():
@@ -622,6 +635,9 @@ def write_canvas(notes: list[Note], relations: dict[str, list[tuple[Note, str]]]
     return False
 
 
+LOG_HEADING = "# 知识库日志"
+
+
 def append_log(dry_run: bool) -> bool:
     path = WIKI / "log.md"
     existing = path.read_text(encoding="utf-8-sig") if path.exists() else ""
@@ -630,17 +646,34 @@ def append_log(dry_run: bool) -> bool:
 - 扫描 `wiki/` 全部 Markdown 页面。
 - 刷新主索引、目录索引、页面级自动关联索引。
 - 更新 Obsidian 图谱颜色分组、仪表盘和概览 Canvas。
-- 生成 `[[元数据/lint-report-{TODAY}|链接健康报告]]`。
+- 生成 `[[wiki/元数据/lint-report-{TODAY}|链接健康报告]]`。
 
 """
     if entry in existing:
         return False
+    # Insert *after* the `# 知识库日志` heading so the YAML frontmatter stays on
+    # line 1. Prepending the entry (previous behaviour) pushed the frontmatter into
+    # the middle of the file and made it unparseable for Obsidian.
+    idx = existing.find(LOG_HEADING)
+    if idx != -1:
+        cut = idx + len(LOG_HEADING)
+        new_text = existing[:cut].rstrip() + "\n\n" + entry + existing[cut:].lstrip("\n")
+    else:
+        new_text = existing.rstrip() + "\n\n" + entry
     if not dry_run:
-        path.write_text(entry + existing, encoding="utf-8", newline="\n")
+        path.write_text(new_text, encoding="utf-8", newline="\n")
     return True
 
 
-def update_hot(dry_run: bool) -> bool:
+def update_hot(dry_run: bool, write_hot: bool = False) -> bool:
+    """Rewrite ``wiki/hot.md`` — disabled by default.
+
+    ``hot.md`` carries hand-maintained context (sizes, known pitfalls, open
+    decisions). Wholesale regeneration destroys it, so the caller must opt in
+    explicitly via ``--write-hot``.
+    """
+    if not write_hot:
+        return False
     path = WIKI / "hot.md"
     text = f"""---
 type: meta
@@ -684,7 +717,7 @@ def graph_stats(notes: list[Note], by_target: dict[str, Note], unique: dict[str,
             other = resolve_target(target, by_target, unique)
             if other:
                 inbound[other.rel] += 1
-            elif (WIKI / target).exists() or (WIKI / f"{target}.canvas").exists():
+            elif (ROOT / target).exists() or (ROOT / f"{target}.canvas").exists():
                 continue
             elif not target.startswith(("http://", "https://")):
                 dead_links.append((note.target, target))
@@ -695,16 +728,100 @@ def graph_stats(notes: list[Note], by_target: dict[str, Note], unique: dict[str,
     return dead_links, orphans
 
 
+FENCE_RE = re.compile(r"```.*?```", re.S)
+INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+
+
+def protected_spans(text: str) -> list[tuple[int, int]]:
+    """Character ranges that must never be rewritten (fenced blocks, inline code)."""
+    spans = [(m.start(), m.end()) for m in FENCE_RE.finditer(text)]
+    for match in INLINE_CODE_RE.finditer(text):
+        if not any(start <= match.start() < end for start, end in spans):
+            spans.append((match.start(), match.end()))
+    return spans
+
+
+def normalize_basename_links(notes: list[Note], unique: dict[str, Note], dry_run: bool) -> int:
+    """Rewrite bare ``[[PageName]]`` links into ``[[wiki/path/PageName|PageName]]``.
+
+    A bare basename is ambiguous inside this vault because ``.raw/`` holds
+    same-named source files, so Obsidian may open the source copy instead of the
+    wiki page. Only links whose stem resolves to exactly one wiki page are
+    rewritten; anything ambiguous or unknown is left untouched for a human to
+    decide. Code fences and inline code are skipped so documentation examples
+    such as a literal ``[[Page]]`` stay verbatim.
+    """
+    changed = 0
+    pattern = re.compile(r"(!?)\[\[([^\]]+)\]\]")
+
+    for note in notes:
+        text = note.path.read_text(encoding="utf-8-sig")
+        spans = protected_spans(text)
+        hits = 0
+
+        def replace(match: re.Match[str], note: Note = note, spans: list[tuple[int, int]] = spans) -> str:
+            nonlocal hits
+            if any(start <= match.start() < end for start, end in spans):
+                return match.group(0)
+            prefix, raw = match.group(1), match.group(2)
+            head, alias = (raw.split("|", 1) + [None])[:2] if "|" in raw else (raw, None)
+            target, heading = (head.split("#", 1) + [None])[:2] if "#" in head else (head, None)
+            bare = target.strip()
+            if not bare or "/" in bare or bare.startswith(".") or bare.lower().endswith((".png", ".jpg", ".jpeg", ".svg", ".canvas")):
+                return match.group(0)
+            resolved = unique.get(bare)
+            if resolved is None or resolved.target == bare:
+                return match.group(0)
+            rebuilt = resolved.target
+            if heading:
+                rebuilt += f"#{heading}"
+            if alias:
+                rebuilt += f"|{alias}"
+            hits += 1
+            return f"{prefix}[[{rebuilt}]]"
+
+        new_text = pattern.sub(replace, text)
+        if hits and new_text != text:
+            changed += 1
+            if not dry_run:
+                note.path.write_text(new_text, encoding="utf-8", newline="\n")
+    return changed
+
+
 def main() -> int:
+    all_steps = {"links", "catalog", "related", "graph", "canvas", "log", "dashboard", "lint"}
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--only",
+        default="",
+        help=f"只跑指定步骤，逗号分隔，可选：{','.join(sorted(all_steps))}（默认全跑）",
+    )
+    parser.add_argument(
+        "--write-hot",
+        action="store_true",
+        help="覆盖 wiki/hot.md（默认不改动，hot.md 由人工维护）",
+    )
     args = parser.parse_args()
+
+    steps = {s.strip() for s in args.only.split(",") if s.strip()} or set(all_steps)
+    unknown = steps - all_steps
+    if unknown:
+        parser.error(f"未知步骤: {','.join(sorted(unknown))}")
+
+    def on(step: str) -> bool:
+        return step in steps
 
     notes = load_notes()
     by_target, by_stem, unique = resolve_links(notes)
-    repaired_links = repair_dead_wikilinks(notes, by_target, unique, args.dry_run)
 
-    if repaired_links and not args.dry_run:
+    normalized = normalize_basename_links(notes, unique, args.dry_run) if on("links") else 0
+    if normalized and not args.dry_run:
+        notes = load_notes()
+        by_target, by_stem, unique = resolve_links(notes)
+
+    repaired_links = repair_dead_wikilinks(notes, by_target, unique, args.dry_run) if on("links") else 0
+    if (repaired_links or normalized) and not args.dry_run:
         notes = load_notes()
         by_target, by_stem, unique = resolve_links(notes)
 
@@ -712,14 +829,15 @@ def main() -> int:
     relations = build_relations(notes, by_target, unique)
 
     changes = {
-        "related_sections": update_note_related_sections(notes, relations, by_stem, args.dry_run),
+        "normalized_basename_files": normalized,
         "repaired_dead_link_files": repaired_links,
-        "folder_indexes": update_folder_indexes(notes, by_stem, args.dry_run),
-        "root_index": update_root_index(notes, by_stem, args.dry_run),
-        "graph": update_graph(notes, args.dry_run),
-        "canvas": write_canvas(notes, relations, args.dry_run),
-        "log": append_log(args.dry_run),
-        "hot": update_hot(args.dry_run),
+        "related_sections": update_note_related_sections(notes, relations, by_stem, args.dry_run) if on("related") else 0,
+        "folder_indexes": update_folder_indexes(notes, by_stem, args.dry_run) if on("catalog") else 0,
+        "root_index": update_root_index(notes, by_stem, args.dry_run) if on("catalog") else False,
+        "graph": update_graph(notes, args.dry_run) if on("graph") else False,
+        "canvas": write_canvas(notes, relations, args.dry_run) if on("canvas") else False,
+        "log": append_log(args.dry_run) if on("log") else False,
+        "hot": update_hot(args.dry_run, write_hot=args.write_hot) if on("log") else False,
     }
 
     if not args.dry_run:
@@ -730,8 +848,8 @@ def main() -> int:
         notes_after = notes
         dead_after, orphans_after = dead_before, orphans_before
 
-    changes["dashboard"] = write_dashboard(notes_after, dead_after, orphans_after, args.dry_run)
-    changes["lint_report"] = write_lint_report(notes_after, dead_after, orphans_after, args.dry_run)
+    changes["dashboard"] = write_dashboard(notes_after, dead_after, orphans_after, args.dry_run) if on("dashboard") else False
+    changes["lint_report"] = write_lint_report(notes_after, dead_after, orphans_after, args.dry_run) if on("lint") else False
 
     print(json.dumps({
         "pages": len(notes),

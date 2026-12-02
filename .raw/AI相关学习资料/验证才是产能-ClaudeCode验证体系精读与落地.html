@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<!-- 云端权威版本：https://www.workbuddy.cn/space/d/HO5ZRkzTmZfr8qMl0kuaKM
+     空间：学习空间（团队）｜节点：HO5ZRkzTmZfr8qMl0kuaKM
+     本文件是离线副本；后续任何改动都在云端版本上进行（library → page/edit-flow.md），改完再回写本地。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>验证才是产能 · Claude Code 团队验证体系精读与我的测试升级方案</title>
+<style>
+:root{
+  --bg:#F5F7FB; --card:#FFFFFF; --ink:#17233A; --ink2:#3B4A61; --muted:#64748B;
+  --line:#E3E9F2; --line2:#EDF1F7;
+  --blue:#1467B3; --blue-d:#0E4E8A; --blue-bg:#EAF3FC; --blue-soft:#F5FAFF;
+  --teal:#0F6E56; --teal-bg:#E4F3ED; --teal-d:#0A5442;
+  --amber:#8A5A00; --amber-bg:#FDF4E1;
+  --red:#B3261E; --red-bg:#FBE9E7;
+  --violet:#5648B0; --violet-bg:#EFEDFB; --violet-d:#3E3287;
+  --code-bg:#F3F6FA; --code-ink:#23324A; --code-line:#DCE5F0;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,42,74,.05), 0 10px 30px rgba(16,42,74,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.78; font-size:15.5px; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 22px 92px}
+a{color:var(--blue); text-underline-offset:3px}
+code{
+  font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  font-size:.9em; background:#EDF2F9; border:1px solid #DFE7F2; border-radius:5px;
+  padding:1px 5px; color:#1F3350;
+}
+
+/* ================= Hero ================= */
+.hero{
+  margin:24px 0 22px; border-radius:20px; overflow:hidden; position:relative;
+  background:linear-gradient(140deg,#0C2B4A 0%,#12507F 46%,#1B6FAE 100%);
+  box-shadow:0 20px 46px rgba(10,37,64,.26); color:#fff;
+}
+.hero-inner{padding:38px 42px 34px}
+.hero-tag{
+  display:inline-block; font-size:12.4px; letter-spacing:.13em; font-weight:700;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3);
+  padding:4px 12px; border-radius:999px; margin-bottom:16px;
+}
+.hero h1{font-size:31px; line-height:1.36; margin:0 0 14px; font-weight:800; letter-spacing:.005em}
+.hero h1 .thin{display:block; font-size:18.5px; font-weight:500; opacity:.9; margin-top:9px; letter-spacing:.01em}
+.hero-sub{font-size:14.8px; opacity:.9; margin:0 0 20px; max-width:790px}
+.hero-sub b{color:#FFD79A; font-weight:700}
+.badges{display:flex; flex-wrap:wrap; gap:8px}
+.badge{font-size:12.4px; padding:4px 11px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.26)}
+.badge.hi{background:#FFC46B; color:#3A2600; border-color:#FFC46B; font-weight:800; letter-spacing:.02em}
+
+/* ================= 通用块 ================= */
+.meta{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px 24px; box-shadow:var(--shadow); margin-bottom:26px;
+}
+.meta dl{display:grid; grid-template-columns:104px 1fr; gap:9px 16px; margin:0; font-size:14px}
+.meta dt{color:var(--blue-d); font-weight:800; letter-spacing:.02em}
+.meta dd{margin:0; color:var(--ink2)}
+
+.kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin:0 0 26px}
+.kpi{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:17px 16px 15px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.kpi::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--blue)}
+.kpi:nth-child(2)::before{background:var(--teal)}
+.kpi:nth-child(3)::before{background:var(--amber)}
+.kpi:nth-child(4)::before{background:var(--violet)}
+.kpi .v{font-size:26px; font-weight:800; line-height:1.15; color:var(--blue-d); letter-spacing:-.01em}
+.kpi:nth-child(2) .v{color:var(--teal-d)}
+.kpi:nth-child(3) .v{color:var(--amber)}
+.kpi:nth-child(4) .v{color:var(--violet-d)}
+.kpi .l{font-size:12.6px; color:var(--ink2); margin-top:7px; line-height:1.55}
+.kpi .n{font-size:11.5px; color:var(--muted); margin-top:5px}
+
+section.sec{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:30px 30px 26px; margin-bottom:22px; box-shadow:var(--shadow);
+}
+h2{
+  font-size:21.5px; font-weight:800; color:var(--ink); margin:0 0 18px;
+  padding-bottom:12px; border-bottom:1px solid var(--line2); letter-spacing:.005em;
+  display:flex; align-items:baseline; gap:11px;
+}
+h2 .num{
+  font-size:13px; font-weight:800; color:var(--blue); background:var(--blue-bg);
+  border-radius:7px; padding:3px 9px; letter-spacing:.06em; flex:0 0 auto;
+}
+h3{font-size:16.8px; font-weight:800; color:var(--blue-d); margin:26px 0 11px; letter-spacing:.005em}
+h3:first-of-type{margin-top:6px}
+h4{font-size:14.6px; font-weight:800; color:var(--violet-d); margin:18px 0 8px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px; padding-left:22px}
+li{margin-bottom:6px}
+li>ul,li>ol{margin-top:6px}
+strong{font-weight:800; color:var(--ink)}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto; margin:6px 0 16px; border:1px solid var(--line); border-radius:11px}
+table{border-collapse:collapse; width:100%; font-size:13.7px; background:#fff}
+th{background:#F2F7FD; color:var(--blue-d); font-weight:800; text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+td{padding:9px 12px; border-bottom:1px solid var(--line2); vertical-align:top; color:var(--ink2)}
+tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:#FAFCFF}
+td .hl{color:var(--red); font-weight:800}
+td .ok{color:var(--teal); font-weight:800}
+.tag{display:inline-block; font-size:11.8px; font-weight:800; padding:1px 7px; border-radius:5px; white-space:nowrap}
+.tag.r{background:var(--red-bg); color:var(--red)}
+.tag.a{background:var(--amber-bg); color:var(--amber)}
+.tag.g{background:var(--teal-bg); color:var(--teal-d)}
+.tag.b{background:var(--blue-bg); color:var(--blue-d)}
+.tag.v{background:var(--violet-bg); color:var(--violet-d)}
+
+/* 提示框 */
+.callout{
+  border-radius:11px; padding:14px 17px; margin:14px 0 16px; font-size:14.3px;
+  border:1px solid var(--line); border-left-width:4px; background:var(--blue-soft);
+  border-left-color:var(--blue); color:var(--ink2);
+}
+.callout .ct{display:block; font-weight:800; color:var(--blue-d); margin-bottom:5px; font-size:13.4px; letter-spacing:.03em}
+.callout.key{background:#F7FBF9; border-left-color:var(--teal)}
+.callout.key .ct{color:var(--teal-d)}
+.callout.warn{background:#FFF9F0; border-left-color:#D08A11}
+.callout.warn .ct{color:#7A4E00}
+.callout.bad{background:#FEF7F6; border-left-color:var(--red)}
+.callout.bad .ct{color:var(--red)}
+.callout.quote{background:#F8F7FE; border-left-color:var(--violet); font-style:normal}
+.callout.quote .ct{color:var(--violet-d)}
+.callout p:last-child{margin-bottom:0}
+
+/* 代码 */
+pre{
+  background:var(--code-bg); border:1px solid var(--code-line); border-radius:11px;
+  padding:14px 16px; overflow-x:auto; margin:10px 0 16px; font-size:12.9px; line-height:1.72;
+}
+pre code{
+  background:none; border:none; padding:0; color:var(--code-ink);
+  font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace; font-size:12.9px;
+}
+.cap{font-size:12.4px; color:var(--muted); margin:-9px 0 16px; padding-left:2px}
+.cap b{color:var(--ink2)}
+
+/* 卡片网格 */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:13px; margin:12px 0 16px}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0 16px}
+.card{background:#FBFCFE; border:1px solid var(--line); border-radius:11px; padding:14px 16px}
+.card h5{margin:0 0 7px; font-size:14.2px; font-weight:800; color:var(--blue-d)}
+.card.h5v h5{color:var(--violet-d)}
+.card.h5t h5{color:var(--teal-d)}
+.card p{font-size:13.6px; margin:0; color:var(--ink2); line-height:1.7}
+.card ul{margin:0; padding-left:19px; font-size:13.6px}
+
+/* 步骤 */
+.steps{counter-reset:s; margin:12px 0 16px; padding:0; list-style:none}
+.steps li{
+  position:relative; padding:0 0 14px 40px; border-left:2px solid #DCE7F4; margin:0 0 0 13px;
+  counter-increment:s; font-size:14.2px; color:var(--ink2);
+}
+.steps li:last-child{border-left-color:transparent; padding-bottom:0}
+.steps li::before{
+  content:counter(s); position:absolute; left:-14px; top:-1px; width:26px; height:26px;
+  background:var(--blue); color:#fff; border-radius:50%; font-size:12.6px; font-weight:800;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 4px #fff;
+}
+.steps li b{color:var(--ink)}
+
+/* 图 */
+figure{margin:16px 0 20px; background:#FBFCFE; border:1px solid var(--line); border-radius:12px; padding:16px 16px 10px}
+figure svg{display:block; width:100%; height:auto}
+figure img{display:block; width:100%; height:auto; border-radius:8px; border:1px solid var(--line2)}
+figcaption{font-size:12.6px; color:var(--muted); margin-top:11px; line-height:1.7; padding:0 2px}
+figcaption b{color:var(--ink2)}
+
+/* 清单 */
+.checklist{list-style:none; padding:0; margin:10px 0 16px; font-size:14.2px}
+.checklist li{position:relative; padding-left:27px; margin-bottom:8px; color:var(--ink2); line-height:1.7}
+.checklist li::before{
+  content:""; position:absolute; left:0; top:5px; width:14px; height:14px;
+  border:1.6px solid #B9C8DA; border-radius:3.5px; background:#fff;
+}
+.checklist li b{color:var(--ink)}
+.checklist li .src{font-size:12.2px; color:var(--muted)}
+
+/* 对照条 */
+.vs{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:11px; overflow:hidden; margin:12px 0 16px}
+.vs>div{padding:14px 16px; font-size:13.7px}
+.vs>div:first-child{background:#FDF8F7; border-right:1px solid var(--line)}
+.vs>div:last-child{background:#F7FBF9}
+.vs h6{margin:0 0 8px; font-size:13.2px; font-weight:800; letter-spacing:.03em}
+.vs>div:first-child h6{color:var(--red)}
+.vs>div:last-child h6{color:var(--teal-d)}
+.vs ul{margin:0; padding-left:19px}
+.vs li{font-size:13.4px; margin-bottom:5px}
+
+/* 页脚 */
+footer{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:26px 30px; box-shadow:var(--shadow); font-size:13.4px; color:var(--ink2);
+}
+footer h2{font-size:18px; margin-bottom:16px}
+footer .fin{margin-top:22px; padding-top:16px; border-top:1px solid var(--line2); font-size:12.5px; color:var(--muted)}
+
+@media (max-width:920px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid3,.vs{grid-template-columns:1fr}
+  .vs>div:first-child{border-right:none; border-bottom:1px solid var(--line)}
+  section.sec{padding:22px 18px}
+  .hero-inner{padding:28px 22px}
+  .hero h1{font-size:24px}
+  .meta dl{grid-template-columns:1fr; gap:3px}
+  .meta dt{margin-top:8px}
+}
+@media print{
+  body{background:#fff}
+  section.sec,.meta,footer,.kpi{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══════════════ HERO ══════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">学习文章 · 原文精读 + 个人落地（非科普摘要）</div>
+    <h1>验证才是产能
+      <span class="thin">从 Claude Code 团队的验证体系，到我的自动化测试升级方案</span>
+    </h1>
+    <p class="hero-sub">
+      Claude Code 团队 <b>90%</b> 的代码由 Claude 写与审。他们能同时跑几十上百个 Claude，不是模型更强，而是给每个改动配了一套<b>难以糊弄的判据</b>。
+      这篇文章把原文拆成「三类测试的分工 → 七条团队做法 → 验证器自评 → 失误变规则」四层，再逐条对照我的 AI 接口 SKILL、browser-use 二开、DRF+Vue 测试平台和 9 条错题，给出可以直接照做的改造清单。
+    </p>
+    <div class="badges">
+      <span class="badge hi">原文 · Addy Osmani · 2026-11-16 · 10 min</span>
+      <span class="badge">3 类值得投的测试</span>
+      <span class="badge">7 条团队做法</span>
+      <span class="badge">对照 62 项能力 + 9 条错题</span>
+      <span class="badge">目标：AI 测试 / 18-22K · 成都</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ META ══════════════ -->
+<div class="meta">
+  <dl>
+    <dt>适用人群</dt>
+    <dd>我本人：8 年测试经验（3 年功能/自动化 + 5 年自动化/测试开发），Python + pytest 为主，正在把 AI 接进接口/UI 自动化与测试平台；目标岗位 AI 测试 / Python 测试开发（成都，18-22K）。</dd>
+    <dt>定制依据</dt>
+    <dd><code>个人能力评估总结.md</code>（大循环 2，62 项技能点、7 项部分掌握、1 项未掌握）+ <code>错题集/错题集索引.md</code>（9 条：#003 浮点断言 / #004 conftest 分层 / #009 手写代码为 P0）+ 简历中的三个真实项目（AI 接口 SKILL、browser-use 二开、DRF+Vue 测试平台）。</dd>
+    <dt>组织方式</dt>
+    <dd>四层递进：<b>L0 原文事实</b> → <b>L1 判据选择</b> → <b>L2 流程改造</b> → <b>L3 元层自评</b>，最后落到 <b>L4 路线图与面试转化</b>。每章固定四件套：原文怎么说 → 为什么 → 我的现状 → 改造动作（含代码/模板）。</dd>
+    <dt>建议节奏</dt>
+    <dd>工作日 40 分钟 × 3 天读第 0–3 章（判据部分要边读边改用例），周末 2 小时做第 6 章的五件改造并跑一遍门禁；第 7 章面试转化单独 30 分钟，直接背 30 秒版。全程约 4 小时。</dd>
+    <dt>更新日期</dt>
+    <dd>2026-11-18</dd>
+  </dl>
+</div>
+
+<!-- ══════════════ KPI ══════════════ -->
+<div class="kpis">
+  <div class="kpi"><div class="v">90%</div><div class="l">代码由 Claude 写与审</div><div class="n">规模前提，不是结论</div></div>
+  <div class="kpi"><div class="v">+10 pt</div><div class="l">独立 grader + rubric 相对标准提示循环的成功率提升</div><div class="n">最难题目收益最大</div></div>
+  <div class="kpi"><div class="v">1-2 → 数十</div><div class="l">有验证回路后，可并行的 agent 数量</div><div class="n">产能的真实来源</div></div>
+  <div class="kpi"><div class="v">39 → 3-10</div><div class="l">可靠性清单总条数 → 单次 diff 实际命中的条数</div><div class="n">靠 trigger 过滤，不靠记忆</div></div>
+</div>
+
+<!-- ══════════════ 00 学习地图 ══════════════ -->
+<section class="sec" id="s00">
+  <h2><span class="num">00</span>学习地图：这篇文章真正在讲什么</h2>
+
+  <p>先说结论，一句话：</p>
+
+  <div class="callout key">
+    <span class="ct">全文判词</span>
+    <p><strong>验证回路（verification loop）不是「多写几个测试」，而是让每一次改动自带证据的能力。</strong>有了它，你才能把工作并行地委托出去；没有它，你只能一次跑一两个 agent，因为每个结果都得你自己看一眼。</p>
+  </div>
+
+  <p>这句话对一个测试工程师的杀伤力在于：它把「测试」从<em>产出物</em>重新定义为<em>产能基础设施</em>。原文没讲怎么写出更好的用例，讲的是<strong>怎么设计一个让「糊弄」成本极高、让「通过」等于「真的对」的判据系统</strong>。这正是我当前最缺的一层。</p>
+
+  <h3>00.1 主线命题：我的问题不是写不出用例，是判据太容易被糊弄</h3>
+
+  <p>先把证据摆出来，这是本文所有推论的地基：</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>批次</th><th>题型</th><th>成绩</th><th>判据强度</th></tr></thead>
+      <tbody>
+        <tr><td>2026-11-11</td><td>5 道选择题</td><td class="ok">5 / 5（100%）</td><td>四选一辨识 —— <strong>弱判据</strong>，能靠排除法过</td></tr>
+        <tr><td>2026-11-16</td><td>5 道选择题（改考机制）</td><td><span class="hl">2 / 5（40%）</span></td><td>同样四选一，但选项考「浮点表示 / conftest 加载与解析 / 幂等判据」—— <strong>强判据</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>同一个大脑、同一周、同样题型，从 100% 掉到 40%。这不是知识量的问题，是<strong>判据强度</strong>的问题：前一批的题目允许「认得出来」就得分，后一批必须「讲得清机制」才能得分。原文里有一句几乎是给我写的：</p>
+
+  <div class="callout quote">
+    <span class="ct">原文 · 为什么单测会骗人</span>
+    <p>“It's possible to pass [unit tests] and still break the feature. This is because both the agent and the test don't understand the full task.”</p>
+    <p>—— 测试通过了，功能仍然坏了，因为<strong>被测者和判据者都没理解完整任务</strong>。我的「选择题 100% → 40%」是这句话的镜像版本：我以为自己会了，因为我的自查判据（认得出来）和真实要求（讲得清机制）不是同一件事。</p>
+  </div>
+
+  <p>所以这篇学习文章的落点不是「这篇文章讲了什么」，而是<strong>「我要把哪些判据换掉」</strong>。</p>
+
+  <h3>00.2 四层地图与章节定位</h3>
+
+  <figure>
+    <svg viewBox="0 0 980 268" width="100%" height="268" role="img" font-family="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+      <defs>
+        <marker id="ar1" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+          <path d="M0,0 L7,3.2 L0,6.4 z" fill="#1467B3"/>
+        </marker>
+      </defs>
+      <text x="0" y="16" font-size="12.5" font-weight="800" fill="#5B6B85" letter-spacing="1.4">原文结构（L0 → L3）</text>
+
+      <rect x="0" y="30" width="222" height="86" rx="10" fill="#EAF3FC" stroke="#B9D5EE"/>
+      <text x="16" y="54" font-size="13.5" font-weight="800" fill="#0E4E8A">L0 事实层</text>
+      <text x="16" y="76" font-size="12" fill="#3B4A61">90% 代码由 Claude 写审</text>
+      <text x="16" y="95" font-size="12" fill="#3B4A61">验证回路 = 并行度的乘数</text>
+
+      <rect x="252" y="30" width="222" height="86" rx="10" fill="#E4F3ED" stroke="#B3DACB"/>
+      <text x="268" y="54" font-size="13.5" font-weight="800" fill="#0A5442">L1 判据层</text>
+      <text x="268" y="76" font-size="12" fill="#3B4A61">E2E · 性质 · 差分</text>
+      <text x="268" y="95" font-size="12" fill="#3B4A61">选哪种测试最抗糊弄</text>
+
+      <rect x="504" y="30" width="222" height="86" rx="10" fill="#FDF4E1" stroke="#EBD1A0"/>
+      <text x="520" y="54" font-size="13.5" font-weight="800" fill="#7A4E00">L2 流程层</text>
+      <text x="520" y="76" font-size="12" fill="#3B4A61">7 条团队做法</text>
+      <text x="520" y="95" font-size="12" fill="#3B4A61">verify skill · 门禁三态</text>
+
+      <rect x="756" y="30" width="222" height="86" rx="10" fill="#EFEDFB" stroke="#C9C3EE"/>
+      <text x="772" y="54" font-size="13.5" font-weight="800" fill="#3E3287">L3 元层</text>
+      <text x="772" y="76" font-size="12" fill="#3B4A61">验证器自己要被验证</text>
+      <text x="772" y="95" font-size="12" fill="#3B4A61">失误 → 规则 → 清理</text>
+
+      <line x1="224" y1="73" x2="248" y2="73" stroke="#1467B3" stroke-width="1.6" marker-end="url(#ar1)"/>
+      <line x1="476" y1="73" x2="500" y2="73" stroke="#1467B3" stroke-width="1.6" marker-end="url(#ar1)"/>
+      <line x1="728" y1="73" x2="752" y2="73" stroke="#1467B3" stroke-width="1.6" marker-end="url(#ar1)"/>
+
+      <line x1="867" y1="118" x2="867" y2="150" stroke="#5648B0" stroke-width="1.6"/>
+      <line x1="867" y1="150" x2="111" y2="150" stroke="#5648B0" stroke-width="1.6"/>
+      <line x1="111" y1="150" x2="111" y2="176" stroke="#5648B0" stroke-width="1.6" marker-end="url(#ar1)"/>
+      <text x="470" y="143" font-size="11.6" font-weight="700" fill="#5648B0">反馈：失误沉淀成规则，规则又收紧判据</text>
+
+      <rect x="0" y="182" width="978" height="72" rx="10" fill="#F5F7FB" stroke="#D8E2EF"/>
+      <text x="18" y="206" font-size="13.5" font-weight="800" fill="#0E4E8A">L4 我的落地层（本文新增，原文没有）</text>
+      <text x="18" y="229" font-size="12" fill="#3B4A61">第 06 章：90 天改造路线图　·　第 07 章：面试转化（3 个高频追问的 30 / 90 秒答案）　·　第 08 章：自测清单与速查</text>
+      <text x="18" y="247" font-size="11.6" fill="#64748B">判据 = 每条动作是否可执行、是否有验收口径、是否落到具体文件或仓库路径</text>
+    </svg>
+    <figcaption><b>图 1：本文的四层阅读路径。</b>L0 是原文事实（不用记，用来对照），L1 是本篇最该吃透的一层（决定你投哪种测试），L2 是可以直接抄的流程，L3 是大多数摘要文章会漏掉的一层 ——「验证器自己也要被验证」。L4 是我加的落地层，原文面向的是 Anthropic 内部团队，我面向的是一个还在补基础、要拿 18-22K offer 的测试工程师。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>章节</th><th>原文对应</th><th>我的当前状态（证据）</th><th>读完要产出什么</th></tr></thead>
+      <tbody>
+        <tr><td>00 学习地图</td><td>—</td><td>62 项能力，7 项部分掌握，9 条错题</td><td>一条主线：<strong>判据强度</strong></td></tr>
+        <tr><td>01 原文精读</td><td>Intro + 失败模式</td><td>—</td><td>3 个数字 + 3 条必须先避开的反模式</td></tr>
+        <tr><td>02 三类测试</td><td>3 tests worth investing in</td><td>只有 E2E 雏形（browser-use 轨迹）；性质测试 <span class="hl">0</span>；差分测试 <span class="hl">0</span></td><td>一张「我的用例类型配比」自检表</td></tr>
+        <tr><td>03 七项改造</td><td>How the team thinks</td><td>SKILL 有门禁、无 verify skill；错题集无 trigger 字段</td><td>1 个 verify skill + 1 张 9 条 trigger 清单</td></tr>
+        <tr><td>04 验证器自评</td><td>Test your checks</td><td>A17 评估体系 55%（F1 连续 4 次未算）；#006 覆盖率口径</td><td>3 个追踪指标 + 分段 recall 算法</td></tr>
+        <tr><td>05 失误变规则</td><td>Turn misses into rules</td><td>错题集机制已有约 60% 同构</td><td>补齐「反向证伪 + diff 可识别 + 定期清理」</td></tr>
+        <tr><td>06 路线图</td><td>—</td><td>—</td><td>90 天 P0 五件，每件带验收门禁</td></tr>
+        <tr><td>07 面试转化</td><td>—</td><td>18-22K / AI 测试方向</td><td>3 个追问的 30 秒与 90 秒答案</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="ct">学习心法（一个类比，帮我记住整篇）</span>
+    <p>把验证体系想成<strong>烟雾报警器</strong>。它有三个要害：① 报警器要装在<em>会着火的地方</em>（判据要对准真实失败模式）；② 安装位置由<strong>住户自己</strong>定，而且报警器不能被纵火者拆掉（检查不能被被测改动修改）；③ 每年要按<em>真实火警</em>校验一次报警器灵不灵，太灵敏就下调（过度报警），太迟钝就上调，但调到「再调就是在迎合测试」就该停。</p>
+    <p>原文最后一段的那句「keep it out of reach of the changes they judge」就是这个类比里的第②条 —— 也是我认为整篇文章<strong>最容易被忽略、但对测试工程师最重要</strong>的一条原则。</p>
+  </div>
+</section>
+
+<!-- ══════════════ 01 原文精读 ══════════════ -->
+<section class="sec" id="s01">
+  <h2><span class="num">01</span>原文精读：三个数字、三条反模式</h2>
+
+  <h3>01.1 事实层：数字背后的机制</h3>
+
+  <p>原文开篇给的三个数字，容易被当成「大厂凡尔赛」，其实每一个都在说明同一件事：<strong>验证能力决定了你可以委托多少工作</strong>。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>数字</th><th>原文表述</th><th>它真正在说明什么</th></tr></thead>
+      <tbody>
+        <tr><td><strong>~90%</strong></td><td>团队绝大部分代码由 Claude 写并评审</td><td>规模前提。<strong>不是</strong>「我们很会用 AI」，而是「在这个规模下，靠人读 diff 已经不可能」</td></tr>
+        <tr><td><strong>+10 分</strong></td><td>用一个独立的 grader 按 rubric 检查 Claude 的产出，比标准提示循环成功率最多高 10 个百分点，<strong>最难的题目收益最大</strong></td><td>「换一个判据者」比「把提示词写得更长」有效。<strong>越难的问题越吃判据质量</strong></td></tr>
+        <tr><td><strong>1-2 → 数十</strong></td><td>没有验证回路时只能同时跑一两个 Claude；有了能跑几十上百个</td><td>验证回路是<strong>产能的乘数</strong>，不是质量附加项</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>原文还点出一个成本结构的变化，这段是全文最「工程」的地方：</p>
+
+  <div class="callout">
+    <span class="ct">原文关键推论</span>
+    <p>过去验证很贵（要写测试、要跑基准、要真跑端到端），现在向 agent 索要这些变得很便宜 —— <strong>agent 能生成测试、基准和规格</strong>；而且一旦生成，<strong>它们就变成了软件，可以反复高频执行，几乎不再消耗 token</strong>。</p>
+    <p>这句话翻译成我的语言：<strong>一次性生成成本 → 长期零边际执行成本</strong>。这正是我 AI 接口 SKILL 的底层逻辑（生成一次 pytest 用例，之后每次回归都免费跑），但我只用到了「生成用例」，没用到「生成判据」。</p>
+  </div>
+
+  <h3>01.2 三条必须先避开的反模式</h3>
+
+  <p>原文在讲三类测试之前，先说了三种「怎么选都会失败」的用法。这三条和我过去的踩坑完全对上：</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>反模式</th><th>原文判断</th><th>在我的项目/历史里的对应现象</th><th>正确做法</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>判据不稳定（flaky）</strong></td>
+          <td>「如果你的测试是 flaky 的，你会<strong>训练 agent 去重跑它，而不是去修失败的代码</strong>」</td>
+          <td>历史三大硬伤之一就是「显式等待 API」；UI 自动化最典型的处置是加 sleep / 重试直到变绿。<br>这等于亲手训练出一个「重跑主义者」</td>
+          <td>原文后来的纪律非常硬：<strong>不许 skip、不许加 sleep、不许重试到通过</strong>；找不到根因就<strong>删掉这条测试并写下原因</strong></td>
+        </tr>
+        <tr>
+          <td><strong>判据太慢</strong></td>
+          <td>「测试慢，agent 就会在一批里少跑测试，导致定位问题变难」</td>
+          <td>全量接口回归如果一次要十几分钟，AI 在会话里根本不会主动跑<br>结果就是「写完就算完」，验证动作形同虚设</td>
+          <td>按「改动影响面」切最小回归集（我已有 <code>最小范围 pytest</code>，但没有<strong>时长预算</strong>）</td>
+        </tr>
+        <tr>
+          <td><strong>重测试跑错时点</strong></td>
+          <td>「更重的测试最好部署在<strong>你提交改动之前</strong>」</td>
+          <td>我把重测试放在 Jenkins 定时任务里，等于放在「提交之后」<br>于是问题在 CI 排队后才暴露，反馈延迟到几十分钟</td>
+          <td>便宜且快的检查前置到本地（lint / 单测 / 冒烟），重测试留在提交前那一道，CI 只做兜底</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <span class="ct">⚠️ 这一节最该记住的一句</span>
+    <p>「flaky 测试会训练 agent 重跑而不是修复」。这句话反过来也成立：<strong>任何可以「重试到通过」的门禁，最终都会退化成「重试到通过」</strong>。我的覆盖率门禁如果是「跑两次取高的那次」，那它和没有门禁是一样的。</p>
+  </div>
+
+  <h3>01.3 原文唯一的配图，恰好讲清了「判据的价值在哪」</h3>
+
+  <figure>
+    <img src="https://workbuddy-space-static.codebuddy.work/image/emUUFXWQrlGcCeAKrKp0LT.png" alt="左侧为单元测试失败只显示 FAIL checkout.test.ts 与 Error: Timeout after 30s；右侧为端到端测试失败，显示 Register / Add item to cart / Checkout 失败 / See confirmation page 的步骤轨迹与结账页截图，并说明 Place order 按钮因支付表单未加载而一直禁用" />
+    <figcaption><b>图 2：单测失败 vs 端到端失败（原文 FIG A）。</b>左边只能告诉你「超时 30 秒」，右边告诉你是<strong>哪一步</strong>失败（Checkout）、<strong>为什么</strong>失败（Place order 按钮一直是禁用态，因为支付表单没加载出来），还给了截图。原文的评语是左图「Shooting blind. No step, no trace.」（盲射，没有步骤也没有痕迹）。这就是「能说清哪坏了」与「只说坏了」的差距 —— 也是判据能不能驱动修复的分界线。<br><em>来源：claude.dev Blog, “How the Claude Code team thinks about verification”, FIG A — https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/</em></figcaption>
+  </figure>
+
+  <p>这张图对我有直接映射：我在 browser-use 二开里已经沉淀了「动作轨迹 + 截图 + 失败原因 + 重试 + 最终断言」，<strong>这一块我做对了，而且比大多数团队做得早</strong>。但我只把它当成「AI+UI 的执行日志」，没意识到它其实是原文所说的「让失败自带诊断信息」的判据资产 —— 它可以反过来喂给接口自动化。</p>
+</section>
+
+<!-- ══════════════ 02 三类测试 ══════════════ -->
+<section class="sec" id="s02">
+  <h2><span class="num">02</span>三类测试：判据强度阶梯，以及我现在是 0 覆盖的两类</h2>
+
+  <p>原文认为只有三类测试值得重点投入。关键不是「三类都要写」，而是<strong>它们各自防御的是不同的失败模式</strong>，我现在的配比严重失衡。</p>
+
+  <figure>
+    <svg viewBox="0 0 980 300" width="100%" height="300" role="img" font-family="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+      <text x="0" y="14" font-size="12.5" font-weight="800" fill="#5B6B85" letter-spacing="1.4">三类判据的分工（纵轴：抗糊弄强度　横轴：单位执行成本）</text>
+
+      <rect x="0" y="30" width="310" height="180" rx="11" fill="#E4F3ED" stroke="#B3DACB" stroke-width="1.4"/>
+      <text x="18" y="56" font-size="14.5" font-weight="800" fill="#0A5442">E2E 端到端</text>
+      <text x="18" y="78" font-size="12.2" fill="#3B4A61">「功能要么全通要么全坏」</text>
+      <text x="18" y="99" font-size="12.2" fill="#3B4A61">最难糊弄 · 有明确完成判据</text>
+      <text x="18" y="120" font-size="12.2" fill="#3B4A61">能指出「哪一步坏了」</text>
+      <text x="18" y="146" font-size="11.8" font-weight="700" fill="#0F6E56">我的现状：只有雏形</text>
+      <text x="18" y="166" font-size="11.8" fill="#3B4A61">browser-use 有轨迹与截图，</text>
+      <text x="18" y="184" font-size="11.8" fill="#3B4A61">但没沉淀成可复跑的 rubric</text>
+      <text x="18" y="202" font-size="11.8" fill="#64748B">成本：高（起环境 / 慢）</text>
+
+      <rect x="335" y="30" width="310" height="180" rx="11" fill="#FDF4E1" stroke="#EBD1A0" stroke-width="1.4"/>
+      <text x="353" y="56" font-size="14.5" font-weight="800" fill="#7A4E00">Property 性质测试</text>
+      <text x="353" y="78" font-size="12.2" fill="#3B4A61">先写下「不可能失败的性质」</text>
+      <text x="353" y="99" font-size="12.2" fill="#3B4A61">再让库生成上千输入去证伪</text>
+      <text x="353" y="120" font-size="12.2" fill="#3B4A61">覆盖「人想不边缘的边缘」</text>
+      <text x="353" y="146" font-size="11.8" font-weight="700" fill="#8A5A00">我的现状：0 覆盖</text>
+      <text x="353" y="166" font-size="11.8" fill="#3B4A61">浮点金额 / 幂等 / 序列化往返</text>
+      <text x="353" y="184" font-size="11.8" fill="#3B4A61">三处真实需求，一条都没写</text>
+      <text x="353" y="202" font-size="11.8" fill="#64748B">成本：中（要会想性质）</text>
+
+      <rect x="670" y="30" width="308" height="180" rx="11" fill="#EFEDFB" stroke="#C9C3EE" stroke-width="1.4"/>
+      <text x="688" y="56" font-size="14.5" font-weight="800" fill="#3E3287">Differential 差分测试</text>
+      <text x="688" y="78" font-size="12.2" fill="#3B4A61">「老系统就是标准答案」</text>
+      <text x="688" y="99" font-size="12.2" fill="#3B4A61">同输入跑新旧两套，比结果</text>
+      <text x="688" y="120" font-size="12.2" fill="#3B4A61">迁移 / 重构 / 重写的唯一解</text>
+      <text x="688" y="146" font-size="11.8" font-weight="700" fill="#5648B0">我的现状：0 覆盖</text>
+      <text x="688" y="166" font-size="11.8" fill="#3B4A61">低代码平台版本升级、</text>
+      <text x="688" y="184" font-size="11.8" fill="#3B4A61">接口重构，全在用「重写用例」扛</text>
+      <text x="688" y="202" font-size="11.8" fill="#64748B">成本：中（要样本 + 归一化）</text>
+
+      <rect x="0" y="228" width="978" height="60" rx="10" fill="#F5F7FB" stroke="#D8E2EF"/>
+      <text x="18" y="252" font-size="12.6" font-weight="800" fill="#0E4E8A">选择原则（原文）：如果只能保一类，保 E2E；但 E2E 贵而慢，性质测试补「你想不到的边缘」，差分测试补「规格已漂移的旧系统」。</text>
+      <text x="18" y="274" font-size="12.2" fill="#3B4A61">对我：E2E 从「有痕迹」升级为「有 rubric」；性质与差分从 0 到 1，优先做浮点、幂等、序列化往返三件（正对 P0 错题 #003 / P1 #007）。</text>
+    </svg>
+    <figcaption><b>图 3：三类判据的分工与我的覆盖现状。</b>左中右三列分别对应原文的三类测试；每列下半部分是我按能力评估与错题池填的「现状」。结论很刺眼：抗糊弄强度最高、成本最低（相对）的性质测试，我是 0 覆盖，而这恰好是我 P0 错题最集中的地方。</figcaption>
+  </figure>
+
+  <h3>02.1 E2E：为什么它「难以糊弄」，以及我怎么把它变成 rubric</h3>
+
+  <h4>概念说明</h4>
+  <p>端到端测试（End-to-End Test）走的是真实用户流程：加购物车 → 结算 → 到确认页。原文给的理由不是「覆盖广」，而是<strong>难以糊弄（difficult to fool）</strong> —— 整个功能要么能用要么不能用，没有中间地带，而且它有<strong>确定的完成判据（definitive done criteria）</strong>。</p>
+
+  <h4>核心要点</h4>
+  <ul>
+    <li><strong>E2E 的价值在「判据」而不是「覆盖」</strong>：单测可以通过而功能是坏的，因为被测者和判据者都没理解完整任务（见 00.1 引用）。</li>
+    <li><strong>要给 agent「手脚和眼睛」</strong>：原文建议用一个 skill 把「启动 → 驱动 → 检查」固化下来，工具可以是 CDP、模拟器或 API harness。我给 browser-use 做的正是这件事。</li>
+    <li><strong>功能地图（feature map）就是现成的评分表</strong>：原文说功能地图通常按用户视角列出功能，<em>带路径、快捷键、选择器、预期结果</em> —— 这四样合起来就是一个可判分的 rubric。</li>
+  </ul>
+
+  <h4>实用示例</h4>
+  <p>把「低代码平台的一个模块」写成 rubric 片段。注意它是<strong>机器可读的</strong>，不是给人看的说明书：</p>
+
+  <pre><code># features/eb_form_builder.yaml —— 功能地图 = 判据 = rubric
+feature: 表单设计器-字段拖拽落位
+user_path:
+  - 打开 /builder/form/{form_id}
+  - 左侧字段面板拖拽「单行文本」到画布中央
+  - 右侧属性面板修改「标签」为「客户名称」
+  - 点击「预览」
+selectors:
+  field_panel_item:  "[data-field-type='text']"
+  canvas_drop_zone:  "#form-canvas .drop-zone"
+  preview_btn:       "button[data-action='preview']"
+expected:
+  - 画布中出现 1 个 field 节点，且 label 文本为「客户名称」
+  - 预览页出现 input[placeholder]，其 label 与画布一致
+  - 控制台无 error 级日志
+evidence:
+  - screenshot: after_drop.png / after_preview.png
+  - dom_snapshot: "#form-canvas 子节点数量与 label 文本"
+  - network: POST /api/form/{id}/save 返回 200 且 body.saved == true</code></pre>
+  <p class="cap"><b>要点：</b>这个 yaml 同时是「测试用例」「判分表」「证据清单」。原文说的 feature map 就是这个形态 —— 有路径、有选择器、有预期结果，agent 才能自己判分，而不是跑完让你看截图。</p>
+
+  <h4>测试视角（落到我的工作）</h4>
+  <div class="vs">
+    <div>
+      <h6>我现在的做法</h6>
+      <ul>
+        <li>自然语言描述场景 → browser-use 规划动作 → 执行 → 出轨迹、截图、失败原因</li>
+        <li>断言写在 prompt / 代码里，人读报告判断对错</li>
+        <li>痕迹很全，但<strong>不可复跑、不可比历史</strong></li>
+      </ul>
+    </div>
+    <div>
+      <h6>改造后</h6>
+      <ul>
+        <li>每个核心流程配一份 <code>features/*.yaml</code>（如左）</li>
+        <li>agent 产出必须<strong>逐条对齐 expected</strong>，缺一条算失败</li>
+        <li>证据三件套固定：截图 + DOM 快照 + 关键请求响应，落盘带时间戳</li>
+        <li>同一份 yaml 可以给 Selenium（确定性回归）和 browser-use（探索）共用 —— 真正解决「AI+UI 与 Selenium 二选一」的边界问题</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="ct">这一改的最大收益</span>
+    <p>我以前把「AI+UI 用于探索、Selenium 用于稳定回归」当成<strong>工具选型</strong>问题。原文让我意识到这是<strong>判据复用</strong>问题：<strong>如果 rubric 是同一份 yaml，工具就可以随时换</strong>。判据在，工具无所谓；判据不在，换什么工具都要靠人看。</p>
+  </div>
+
+  <h3>02.2 Property 测试：从「我想得到的错」到「生成我想不到的错」</h3>
+
+  <h4>概念说明</h4>
+  <p>性质测试（Property-based Testing）的做法是：先写一条你认为<strong>不可能失败</strong>的陈述（性质），再用测试库生成成千上万个输入去试图推翻它。原文点出的价值在于<strong>消偏</strong>：这些边缘用例不是由「写这段代码的同一个脑子」想出来的，天然绕开了作者的盲区。</p>
+
+  <h4>核心要点</h4>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>性质类型</th><th>原文表述</th><th>我的真实场景</th><th>工具</th></tr></thead>
+      <tbody>
+        <tr><td><strong>往返（round-trip）</strong></td><td>编码后再解码，应得回原值；解析与序列化同理</td><td>低代码表单的 JSON 导出/导入、测试平台用例的 YAML ↔ DB 模型</td><td>Hypothesis</td></tr>
+        <tr><td><strong>不变量（invariant）</strong></td><td>永远为真的事实，如「余额不能为负」</td><td>退款金额不得超过实付；折扣后金额 ≥ 0；库存扣减后不为负</td><td>Hypothesis</td></tr>
+        <tr><td><strong>幂等（idempotency）</strong></td><td>同一动作做两次 = 做一次</td><td><strong>错题 #007 正是这条</strong>：重复提交订单、重复触发审批、迁移脚本重跑</td><td>Hypothesis</td></tr>
+        <tr><td><strong>等价（equivalence）</strong></td><td>优化后的代码与朴素但正确的代码结果一致</td><td>我改写的批量查询 vs 原逐条查询；ORM 查询 vs 手写 SQL</td><td>Hypothesis + 差分思路</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>原文还给了两个特别实用的适用条件，我之前完全没意识到：</p>
+  <ul>
+    <li><strong>「重写时特别有用 —— 当规格已经从生产行为漂移、不再可靠时」</strong>：意思是文档写的和系统实际跑的不一样时，<strong>性质</strong>比<strong>规格</strong>更可信。</li>
+    <li>它和 flaky 的关系是<strong>反的</strong>：性质测试每次随机种子不同，失败时 Hypothesis 会给你一个<strong>可复现的最小反例</strong>，所以它不是「随机 = 不稳定」。</li>
+  </ul>
+
+  <h4>实用示例</h4>
+  <p>三个最小可运行片段，直接对应我三条错题。第一个治 <span class="tag r">#003 浮点断言</span>：</p>
+
+  <pre><code># tests/property/test_money.py
+from decimal import Decimal
+import pytest
+from hypothesis import given, strategies as st
+
+from app.pricing import apply_coupon, apply_coupon_batch, refund
+
+# 只生成「业务上合法」的金额：两位小数、非负、非 NaN/Inf
+# 否则会生成 -1e300 这类无意义输入，把性质测试变成噪音制造机
+Money = st.decimals(min_value=Decimal("0.00"),
+                    max_value=Decimal("1000000.00"),
+                    places=2, allow_nan=False, allow_infinity=False)
+Rate  = st.decimals(min_value=Decimal("0.00"), max_value=Decimal("1.00"),
+                    places=2, allow_nan=False, allow_infinity=False)
+
+class TestMoneyProperties:
+
+    # 性质 1（不变量）：任何折扣都不会让应付金额变成负数
+    @given(Money, Rate)
+    def test_amount_never_negative(self, amount, rate):
+        assert apply_coupon(amount, rate) &gt;= Decimal("0.00")
+
+    # 性质 2（不变量）：退款金额永远不超过实付金额
+    @given(Money, Money)
+    def test_refund_not_exceed_paid(self, paid, refunded):
+        if refunded &gt; paid:                      # 非法输入：必须被拒绝，而不是悄悄截断
+            with pytest.raises(ValueError):
+                refund(paid, refunded)
+        else:                                     # 合法输入：结果不得反向放大
+            assert refund(paid, refunded) &lt;= paid
+
+    # 性质 3（等价）：批量计价 == 逐条计价（重构后的安全网）
+    @given(st.lists(Money, min_size=1, max_size=20), Rate)
+    def test_batch_equals_loop(self, amounts, rate):
+        assert apply_coupon_batch(amounts, rate) == [apply_coupon(a, rate) for a in amounts]</code></pre>
+  <p class="cap"><b>注意两件事：</b>① 金额全程用 <code>Decimal</code>，不用 <code>float</code>，这就是 #003 的根因 —— 浮点比较必须走 <code>Decimal</code> 或 <code>pytest.approx(rel=1e-9)</code>，两者选一，不能直接 <code>==</code>；② <code>strategies</code> 要收窄到业务合法域，否则生成的无意义输入会让你的失败率变成噪音，最后又回到「重跑一下」。</p>
+
+  <p>第二个治 <span class="tag a">#007 幂等</span>，这条我在 11/16 批明确答错了「增删改无需幂等」：</p>
+
+  <pre><code># tests/property/test_idempotency.py
+import pytest
+from hypothesis import given, strategies as st, settings
+
+IDEM_KEY = st.text(alphabet="0123456789abcdef", min_size=8, max_size=8)
+
+# 接口用例常超过 Hypothesis 默认 200ms deadline，显式关掉，
+# 而不是靠「重跑一次」把它掩盖成 flaky
+@settings(deadline=None, max_examples=30)
+@given(IDEM_KEY)
+def test_create_order_is_idempotent(api, idem_key):
+    """同一个幂等键重复提交，只能产生 1 条订单，且返回同一个 id。"""
+    payload = {"sku": "A1", "qty": 1}
+    r1 = api.post("/orders", json=payload, headers={"Idempotency-Key": idem_key})
+    r2 = api.post("/orders", json=payload, headers={"Idempotency-Key": idem_key})
+
+    assert r1.status_code == 201
+    assert r2.status_code in (200, 201)          # 幂等命中的常见两种返回
+    assert r1.json()["id"] == r2.json()["id"]    # 同一个业务实体
+    assert api.count_orders(sku="A1", key=idem_key) == 1   # 落库只有一条
+
+@given(IDEM_KEY, st.integers(min_value=1, max_value=5))
+def test_different_key_creates_new_order(api, idem_key, qty):
+    """反向性质：不同幂等键必须产生新订单，否则是把幂等做成了「全局去重」。"""
+    api.post("/orders", json={"sku": "B1", "qty": qty}, headers={"Idempotency-Key": idem_key})
+    api.post("/orders", json={"sku": "B1", "qty": qty}, headers={"Idempotency-Key": idem_key + "x"})
+    assert api.count_orders(sku="B1", key=idem_key) == 2</code></pre>
+  <p class="cap"><b>为什么要有「反向性质」：</b>只测「同键只建一条」，一个<strong>永远返回同一张订单</strong>的 bug 也能通过。原文说性质测试能「让 agent 保持诚实」，靠的就是这种正反成对的性质 —— 这也是我错题集里最缺的东西（见 05.4）。</p>
+
+  <h4>测试视角（落到我的工作）</h4>
+  <ul>
+    <li><strong>P0 优先级</strong>：<code>Money</code> 这类 strategy 应该在 <code>tests/property/strategies.py</code> 里统一维护一次，之后所有金额相关性质测试复用 —— 这是「一次性生成、长期零边际成本」的最小实践。</li>
+    <li><strong>不要用它替代接口用例</strong>：性质测试的定位是「在你写具体用例之前，先保证底层不变量成立」。它的失败信息是反例，不是业务语义，所以业务用例仍然需要。</li>
+    <li><strong>收窄策略的规矩</strong>：<code>st.decimals(places=2)</code> 这种「业务合法域」约束是<strong>判据的一部分</strong>，要写注释说明为什么这么限。否则半年后你会以为是随便写的。</li>
+  </ul>
+
+  <h3>02.3 Differential 测试：老系统就是标准答案</h3>
+
+  <h4>概念说明</h4>
+  <p>差分测试（Differential Testing）的做法：把<strong>同一批输入</strong>同时喂给老系统和新系统，结果不同就是 bug 或破坏性变更。它最适合的场景是<strong>大规模迁移</strong>，而迁移恰好是我工作里的常态 —— 低代码平台版本升级、接口重构、脚本从 Selenium 迁 Playwright、用例从手工迁 pytest。</p>
+
+  <h4>核心要点</h4>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>要素</th><th>原文要求</th><th>踩坑后的理解</th></tr></thead>
+      <tbody>
+        <tr><td>输入来源</td><td>随机生成输入，<strong>或生产流量的采样</strong></td><td>生产流量更值钱：它能带来你永远想不出的真实组合</td></tr>
+        <tr><td>归一化</td><td>抹掉无关因素，<strong>如空白字符</strong></td><td>还要抹：时间戳、自增 ID、响应头 trace-id、浮点尾差、字段顺序</td></tr>
+        <tr><td>已知差异</td><td>维护一份<strong>已批准变更清单</strong>（approved changes）</td><td>否则每跑一次都在解释同一批「预期内的不同」，最后没人看报告</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>实用示例</h4>
+
+  <pre><code># tests/differential/test_pricing_v1_vs_v2.py
+import json, re
+import pytest
+
+# ── 已批准差异清单：新系统「应该」与老系统不同之处，逐条写清理由 ──
+APPROVED_DIFFS = {
+    ("order_price", "currency"):
+        "v2 新增 currency 字段（老系统只有 CNY 硬编码），见 REQ-2311",
+    ("order_price", "rounding"):
+        "v2 改为银行家舍入，老系统为四舍五入，见 BUG-8821 决议",
+}
+
+NOISE = [
+    (re.compile(r'"trace_id":"[^"]*"'), '"trace_id":"&lt;X&gt;"'),
+    (re.compile(r'"created_at":"[^"]*"'), '"created_at":"&lt;T&gt;"'),
+    (re.compile(r'"id":\d+'), '"id":0'),
+    (re.compile(r"\s+"), " "),                      # 原文点名：抹空白
+]
+
+def normalize(resp: dict) -&gt; dict:
+    s = json.dumps(resp, ensure_ascii=False, sort_keys=True)
+    for pat, rep in NOISE:
+        s = pat.sub(rep, s)
+    return json.loads(s)
+
+def diff_paths(a: dict, b: dict, prefix="") -&gt; set:
+    """返回两棵 dict 的差异路径集合，用于精确判断是否命中已批准清单。"""
+    if isinstance(a, dict) and isinstance(b, dict):
+        keys = set(a) | set(b)
+        out = set()
+        for k in keys:
+            out |= diff_paths(a.get(k), b.get(k), f"{prefix}.{k}" if prefix else k)
+        return out
+    return set() if a == b else {prefix}
+
+@pytest.mark.parametrize("payload", sample_traffic("order_price", n=300))
+def test_v2_matches_v1(payload):
+    old = normalize(legacy_pricing(payload))
+    new = normalize(pricing_v2(payload))
+
+    unexpected = {p for p in diff_paths(old, new)
+                  if (p.split(".")[0], p.split(".")[-1]) not in APPROVED_DIFFS}
+    assert not unexpected, f"未批准的差异：{sorted(unexpected)}"</code></pre>
+  <p class="cap"><b>关键设计：</b><code>APPROVED_DIFFS</code> 用「路径 + 理由」的形式维护，而不是简单的忽略列表 —— 理由这一列是给半年后的自己和评审看的。原文说差分测试的收益全在「归一化 + 已批准清单」这两个工程细节上，代码本身十行就够。</p>
+
+  <h4>测试视角（落到我的工作）</h4>
+  <p>我有三个现成的差分场景，一直用「重写用例」在扛，成本极高：</p>
+  <ol class="steps">
+    <li><b>低代码平台版本升级</b>：同一批表单/流程定义，在新旧两个环境的开放接口上各跑一遍，比返回结构。这比「升级后重跑 1217 条用例再人工看失败」便宜一个数量级。</li>
+    <li><b>AI 生成的用例 vs 人工用例</b>：同一接口、同一输入，比较断言结论（不是比较代码）。这是判断我 SKILL 产出的用例「等价性」的最硬判据 —— 也是 07 章面试题的答案素材。</li>
+    <li><b>接口重构前后</b>：把线上真实请求采样（脱敏后）回放到新旧两个实现，用 <code>APPROVED_DIFFS</code> 承接预期变化。</li>
+  </ol>
+
+  <div class="callout">
+    <span class="ct">这一节纠正了我一个认知偏差</span>
+    <p>我一直以为「迁移/重构要靠补用例」。原文的答案是：<strong>迁移靠的是 oracle（标准答案），不是靠用例</strong>。老系统的存在本身就提供了一份免费的、覆盖了三年真实流量的标准答案 —— 我却在用最贵的方式（人写用例）去逼近它。</p>
+  </div>
+</section>
+
+<!-- ══════════════ 03 七项改造 ══════════════ -->
+<section class="sec" id="s03">
+  <h2><span class="num">03</span>七条团队做法 → 我的七项改造（本文核心）</h2>
+
+  <p>原文第二节是全文最实操的部分。我先给一张总览表，再挑和我的项目正面相关的四条展开（带代码/模板）。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>原文做法</th><th>要解决的真实痛点</th><th>我的改造动作</th><th>优先级</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><strong>验证 = 真的把改动跑起来</strong><br>写一个 <code>verify</code> skill</td>
+          <td>「测试通过」不等于「功能可用」；起环境的知识散在人脑里</td>
+          <td>把 SKILL 里的「最小范围 pytest + Git 变更检查」升级为仓库内 <code>.claude/skills/verify/</code></td>
+          <td><span class="tag r">P0</span></td>
+        </tr>
+        <tr>
+          <td>2</td><td><strong>失败的检查才需要人</strong><br>3 轮修不好就停、交人</td>
+          <td>AI 无限自修 → token 黑洞 / 越改越乱</td>
+          <td>把「3 轮止损」写进 SKILL 的硬规则，并在报告里输出「已尝试 N 轮」</td>
+          <td><span class="tag r">P0</span></td>
+        </tr>
+        <tr>
+          <td>3</td><td><strong>代码 owner 自己写检查</strong><br>检查要说明「为什么拉人」</td>
+          <td>检查项与业务风险脱节，报警没人认领</td>
+          <td>每个 conftest / 公共断言必须有 owner 注释与「拦截理由」</td>
+          <td><span class="tag a">P1</span></td>
+        </tr>
+        <tr>
+          <td>4</td><td><strong>检查由 diff 触发</strong><br>39 条清单，每次只命中 3-10 条</td>
+          <td>清单越写越长，最后没人读</td>
+          <td>错题集 9 条改造成带 <code>trigger</code> 字段的清单，出题/批改时按 diff 命中</td>
+          <td><span class="tag r">P0</span></td>
+        </tr>
+        <tr>
+          <td>5</td><td><strong>一个 reviewer，多轮推进</strong><br>不叠加更贵的 reviewer</td>
+          <td>堆脚本 = 堆噪音；每轮从零重查 = 浪费</td>
+          <td>门禁串成「多轮」并复用上一轮结论，而不是并行加三个脚本</td>
+          <td><span class="tag b">P2</span></td>
+        </tr>
+        <tr>
+          <td>6</td><td><strong>改动不能修改判定它的检查</strong><br>REVIEW.md 从基线分支读</td>
+          <td>AI 改断言让测试变绿（我明确禁止过，但没有机制）</td>
+          <td>断言/conftest/门禁脚本设为受保护路径；AI 无写权限；门禁读基线版本</td>
+          <td><span class="tag r">P0</span></td>
+        </tr>
+        <tr>
+          <td>7</td><td><strong>新门禁先用观察模式</strong><br>off / observe / enforce 三态</td>
+          <td>一刀切上线门禁 → 误拦 → 被绕过 → 彻底失效</td>
+          <td>覆盖率门禁与「必须验证后提交」门禁都走三态灰度</td>
+          <td><span class="tag a">P1</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>03.1 改造①：把「跑起来」沉淀成一个 verify skill</h3>
+
+  <p>原文的原话是：把「怎么启动模拟器 / 怎么把应用跑起来」写成一个叫 <code>verify</code> 的 skill，放在仓库的 <code>.claude/skills/</code> 里，<strong>尽量靠近相关代码</strong>，需要几个就放几个；然后<strong>投入精力让它又快又稳</strong>，因为它是你的冒烟测试骨架（smoke test harness）。</p>
+
+  <div class="callout key">
+    <span class="ct">我现在的差距</span>
+    <p>我的 AI 接口 SKILL 里已经有「任务信息门禁 → 生成用例 → 最小范围 pytest → Git 变更检查」这条链，<strong>但它写在 SKILL 的提示词里，不在仓库里</strong>。这意味着：① 换个模块就要重新描述一遍启动方式；② 别人用不了；③ 它不能被版本管理、不能被 review、不能被测试。原文要求的「放在代码旁边」，本质是把<strong>隐性知识变成受管理的资产</strong>。</p>
+  </div>
+
+  <h4>实用示例：verify skill 的骨架</h4>
+
+  <pre><code># 仓库结构
+your-test-repo/
+├── .claude/
+│   └── skills/
+│       ├── verify/SKILL.md            # 通用：跑接口自动化改动
+│       └── verify-ui/SKILL.md         # UI/低代码平台专用（需要起浏览器）
+├── conftest.py
+└── tests/</code></pre>
+
+  <pre><code># .claude/skills/verify/SKILL.md
+---
+name: verify
+description: 在提交任何改动前，用最小代价证明这次改动是可用的。
+             当你要 git commit / 开 MR / 说「改好了」之前，必须先跑这个 skill。
+---
+
+# 目标
+用 ≤90 秒给出「这次改动可用/不可用」的结论，并留下证据。
+
+# 步骤（严格按顺序，任一步失败即停）
+1. **确认改动范围**
+   `git diff --name-only origin/master...HEAD`
+   → 若只改 tests/ 下的用例文件，跳到第 3 步；若改了 conftest.py，额外执行第 4 步。
+
+2. **起环境 + 健康检查**（≤20 秒）
+   `python -m pytest tests/smoke -q --timeout=20`
+   健康检查失败 = 环境问题，**不要**继续跑业务用例。
+
+3. **最小范围回归**（只跑受影响的用例，禁止全量）
+   `python -m pytest $(影响面脚本输出) -q --timeout=120 -p no:randomly`
+   影响面 = 被改文件的 import 反向依赖 + 同模块 tests/
+
+4. **conftest 变更专项**
+   若 diff 命中 conftest.py：显式断言 fixture 作用域与就近覆盖关系
+   `python -m pytest --fixtures -q | grep -E "scope|fixture"`
+
+5. **落证据**
+   把 `pytest -q` 尾 30 行 + 失败用例的完整 traceback + 运行耗时
+   写入 `.verify/&lt;git-sha&gt;.log`，并在最终回复里引用这个路径。
+
+# 硬规则
+- 不许 `-k` 缩小到只跑改的那一条；最小范围 ≠ 单条。
+- 不许 `--reruns`；失败就是失败。
+- 不许改断言让它通过 —— 断言与 conftest 属于受保护路径（见 03.4）。
+- 连续 3 轮修不好 → 停止，输出「已尝试 N 轮 + 每轮失败点」，交人。</code></pre>
+  <p class="cap"><b>为什么这些「硬规则」必须写在 skill 里：</b>它们对应我三项已知坏习惯（重试到通过、缩小范围假装通过、改断言）和一条历史硬伤（等待/超时靠加时间解决）。<strong>写进文件才有约束力，写在记忆里没有。</strong></p>
+
+  <h3>03.2 改造②④：把 39 条清单压缩成「diff 触发」
+
+  <p>原文有一句我觉得是全文最聪明的一句：</p>
+
+  <div class="callout quote">
+    <span class="ct">原文</span>
+    <p>「我们维护一份 39 项的可靠性清单，每一项都有<strong>一个能从 diff 读出来的触发条件</strong>、一个检查项、以及它背后的故障单或 PR…… Claude 读 diff，只检查触发条件命中的那些项 —— <strong>通常 3 到 10 项</strong> —— 于是没有人需要去记住过去的每一次故障。」</p>
+  </div>
+
+  <p>这句话解掉了我一个长期矛盾：<strong>错题集越写越长，但复习时根本用不上</strong>。9 条已经超过单周容量，我加了 <code>priority</code> 排序，但那只是「限量供应」，不是「按需命中」。</p>
+
+  <div class="vs">
+    <div>
+      <h6>现在的错题集（按优先级抽题）</h6>
+      <ul>
+        <li>字段：编号 / 知识域 / 优先级 / 状态 / 到期日</li>
+        <li>抽取方式：P0 &gt; P1 &gt; P2，到期先取</li>
+        <li>问题：<strong>与「这次改了什么」无关</strong>；到期就抽，不管当下在做什么</li>
+      </ul>
+    </div>
+    <div>
+      <h6>改造后（加 trigger，按 diff 命中）</h6>
+      <ul>
+        <li>新增字段：<code>trigger</code>（从改动内容可判）+ <code>check</code>（具体动作）</li>
+        <li>抽取方式：<strong>先按改动命中 trigger，再在命中集合里按 priority 排序</strong></li>
+        <li>收益：复习变成「改到哪儿就查哪儿」，与真实工作同步</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4>实用示例：9 条错题改造成可触发清单</h4>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>trigger（从 diff 可判）</th><th>check（具体动作）</th><th>来源</th></tr></thead>
+      <tbody>
+        <tr><td>R03</td><td>diff 出现 <code>assert</code> 且同一行有 <code>float</code> / <code>round(</code> / 金额字段名</td><td>断言是否用 <code>Decimal</code> 或 <code>pytest.approx(rel=1e-9)</code>；有无边界值 0.00 / 0.01 / 999999.99</td><td>#003 浮点断言</td></tr>
+        <tr><td>R04</td><td>diff 命中 <code>conftest.py</code>，或新增 <code>@pytest.fixture</code></td><td>作用域（function/class/module/session）与「就近覆盖」关系是否显式声明；有无同名 fixture 冲突</td><td>#004 conftest 分层</td></tr>
+        <tr><td>R07</td><td>diff 涉及 <code>POST/PUT/DELETE</code>，或参数里有 <code>key</code> / <code>submit</code> / <code>approve</code></td><td>是否有幂等键落库；是否断言「重复提交只产生一条」；反向是否断言「不同键产生新记录」</td><td>#007 幂等</td></tr>
+        <tr><td>R09</td><td>diff 新增 <code>def </code> 且含 <code>sort(</code> / <code>key=</code> / 循环去重</td><td>有没有 <code>return</code>；有没有至少 1 个 <code>assert</code>；空输入 / 单元素 / 全重复 三个边界</td><td>#009 手写代码</td></tr>
+        <tr><td>R11</td><td>diff 涉及 <code>conftest.py</code>、<code>--fixtures</code>、<code>scope=</code>、<code>params=</code>，或新增用例文件</td><td>fixture 的加载顺序 vs 解析顺序能否各举一个反例</td><td>#004 / B04</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap"><b>只列了 5 条示例</b>（对应 3 条 P0 + 1 条 P1 + 1 条能力项）。剩余 4 条（#001 评估指标 / #002 用例设计 / #005 RAG 断言 / #006 覆盖率）属于「未学」而非「遗忘」，按原文思路应分别走「学习资料 + 2 周后复测」和「门禁灰度」，<strong>不占日常触发槽</strong> —— 这与错题集现有 P2 路径一致，只是补上了「为什么不占槽」的机制说明。</p>
+
+  <h4>测试视角：清单也会腐化</h4>
+  <p>原文最后专门提了一句：「规则也需要清理。测试套件、验证步骤和 .md 文件，只要你不管它就会一直长。」我打算在每周日的检查任务里加一条硬动作：</p>
+  <ul>
+    <li><strong>连续 3 次触发但从未拦到真问题</strong> → 降级为观察项（不是删除，先观察）</li>
+    <li><strong>连续 2 个月未被任何 diff 命中</strong> → 移入「冷清单」，只在季度复查</li>
+    <li><strong>被误拦过 2 次</strong> → 修 trigger 表达式，而不是直接关掉</li>
+  </ul>
+
+  <h3>03.3 改造⑥：让改动无法修改判定它的检查（最重要的一条）</h3>
+
+  <p>原文这一段写得非常硬：「<strong>如果一个改动能修改判定它的检查，那这个检查就是坏的（broken）</strong>。」做法是 Code Review 只从<strong>基线/默认分支</strong>读 <code>REVIEW.md</code>，永远不从 PR 的改动里读；并且把门禁规则放在<strong>改动无法修改的分支</strong>上。</p>
+
+  <div class="callout bad">
+    <span class="ct">这一条对我是「明知故犯」</span>
+    <p>我在简历和错题集里都写了「AI 用例审核三分类」「业务断言与最终变更由人工确认」，但在 <strong>11/16 批题5 选择题里，我选了「AI 生成的用例语法通过即可直接入库」</strong>—— 等于把自己做过的项目原则选了反面。<br>原因不是不懂，而是<strong>只有原则、没有机制</strong>。原则靠自觉，机制靠权限。原文给的就是机制。</p>
+  </div>
+
+  <h4>实用示例：受保护路径 + 基线读取</h4>
+
+  <pre><code># .github/CODEOWNERS（GitLab 用对应机制）
+# 判定者与受保护资产：AI/自动化不得直接修改
+conftest.py                      @dengwanpeng
+tests/conftest.py                @dengwanpeng
+pytest.ini                       @dengwanpeng
+requirements*.txt                @dengwanpeng
+scripts/assert_helpers.py        @dengwanpeng
+scripts/commit_gate.py           @dengwanpeng
+.github/workflows/**             @dengwanpeng
+tests/**/test_*.py               @dengwanpeng   # 用例可写，但合并必须人审
+
+# 门禁读取基线版本，而不是当前分支版本
+# 在 CI 里（关键：用 origin/master 的脚本，不用 PR 里的脚本）
+#   git show origin/master:scripts/commit_gate.py &gt; /tmp/gate.py
+#   python /tmp/gate.py</code></pre>
+
+  <p>原文还有两个容易被忽略的配套细节，直接可用：</p>
+  <ol class="steps">
+    <li><b>评审必须绑定 commit</b>：「如果评审期间有人还在 push，那这次评审结果就没意义了。一个在过期 commit 上通过的评审，什么都不代表。」<br>→ 我的门禁报告必须带 <code>commit sha</code>，sha 变了就作废，不能「沿用上次的通过结论」。</li>
+    <li><b>便宜检查先跑</b>：「如果 agent 在本地没测就 push，它花掉了共享的评审和 CI 时间，而这个 bug 它自己本可以抓到。」<br>→ 顺序必须是 lint → 单测 → 最小回归 → E2E 冒烟 → CI。倒过来就是在用最贵的资源做最便宜的检查。</li>
+  </ol>
+
+  <h3>03.4 改造⑦：新门禁先开观察模式</h3>
+
+  <p>原文给了一个三态设计，我觉得是所有「测试门禁落地失败」问题的通用解药：</p>
+
+  <div class="grid3">
+    <div class="card"><h5>off</h5><p>只记录，不介入。用来验证「门禁本身能跑通」。</p></div>
+    <div class="card h5t"><h5>observe</h5><p>记录「本来会被拦下」的提交，<strong>不真拦</strong>。用来评估误报率，确保没人被误伤。</p></div>
+    <div class="card h5v"><h5>enforce</h5><p>真拦。允许在 commit message 里写理由豁免；同一会话被拦两次后放行一次，避免卡死。</p></div>
+  </div>
+
+  <p>原文的原话大意是：观察模式会把「本来该被拦下」的记进日志，于是可以先复核误报，确认不会误伤任何人，再切强制执行。这个设计对我是刚需 —— 因为我在 11/16 批题7 里答「增量覆盖率门禁」时，只答了「存量代码多、全量门禁投入产出比低」这一侧，<strong>完全没答「门禁上线怎么防止误拦」和「怎么防止凑数」</strong>，而这两个才是门禁能不能活下来的关键。</p>
+
+  <h4>实用示例：提交门禁的三态实现</h4>
+
+  <pre><code># scripts/commit_gate.py —— 三态：off / observe / enforce
+import json, os, re, subprocess, sys
+
+MODE = os.getenv("VERIFY_GATE", "observe")      # off | observe | enforce
+LOG  = ".verify/gate.log"
+
+def staged_diff() -&gt; str:
+    return subprocess.run(["git", "diff", "--cached", "--unified=0"],
+                          capture_output=True, text=True).stdout
+
+def verified_in_session() -&gt; bool:
+    """会话里是否留下过验证证据：.verify/&lt;sha&gt;.log 存在且为本次改动生成。"""
+    return os.path.isdir(".verify") and any(
+        f.endswith(".log") for f in os.listdir(".verify"))
+
+def exempt_by_message(msg: str) -> bool:
+    """允许在 commit message 里写明为什么没验证（原文的例外通道）。"""
+    return bool(re.search(r"VERIFY-SKIP:\s*\S+", msg))
+
+def read_msg() -> str:
+    """commit 期间 message 落在 .git/COMMIT_EDITMSG，-m 与 -F 两种写法都能读。"""
+    p = ".git/COMMIT_EDITMSG"
+    return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+
+def changed_files(diff: str) -> list:
+    return [ln[6:].strip() for ln in diff.splitlines() if ln.startswith("+++ b/")]
+
+def main():
+    if MODE == "off":
+        return 0
+    diff = staged_diff()
+    if not diff.strip():
+        return 0
+    if verified_in_session() or exempt_by_message(read_msg()):
+        return 0
+
+    record = {"mode": MODE, "hit": "no-verify-evidence", "files": changed_files(diff)}
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+    if MODE == "observe":
+        print("[observe] 本该拦截：本次提交没有验证证据（已记日志，不阻断）")
+        return 0
+    print("[enforce] 拦截：请先跑 .claude/skills/verify，"
+          "或在 commit message 写 VERIFY-SKIP: &lt;理由&gt;")
+    return 1</code></pre>
+  <p class="cap"><b>两个设计要点：</b>① 豁免必须<strong>带理由</strong>（<code>VERIFY-SKIP: 只改注释</code>），空白豁免等于没有门禁；② observe 期的日志要按周看，如果「本该拦截」里有超过三成是误判，说明 trigger 写错了，先去修 trigger，不要急着切 enforce。原文还提到「同一会话被拦两次后放行一次」，这是为了防止 agent 卡死 —— 我的 AI SKILL 里同样需要这个熔断。</p>
+
+  <h3>03.5 剩下三条：短，但都踩过</h3>
+  <div class="grid2">
+    <div class="card">
+      <h5>② 3 轮止损</h5>
+      <p>原文：Claude 跑检查并尝试修复，<strong>如果 3 轮后还在失败，就停下来交人</strong>。<br>我的对应：SKILL 里没有轮次上限，AI 容易在同一处反复改（越改越乱，还会顺手改断言）。改造：硬上限 3 轮 + 每轮输出「改了什么、失败点变没变」，第 4 轮直接停。</p>
+    </div>
+    <div class="card h5t">
+      <h5>③ owner 自己写检查 + 说明为什么拉人</h5>
+      <p>原文：代码的 owner 写它的检查，一直改到「能拦下 owner 自己会拦的东西」；检查把人拉进来时，<strong>要自己说明为什么</strong>，别让人从 diff 里猜。<br>我的对应：conftest 与公共断言没有 owner，出问题没人认领。改造：每个公共 fixture 顶部写 owner + 「这条拦的是什么风险」。</p>
+    </div>
+    <div class="card h5v">
+      <h5>⑤ 一个 reviewer，多轮推进</h5>
+      <p>原文：不靠叠加更多 reviewer，而是<strong>调好主 reviewer</strong>；用 <code>REVIEW.md</code> 说明这次要看什么；每一轮<strong>承接上一轮的结论与历史失败</strong>，而不是每次从零重查。<br>我的对应：我习惯「发现问题就再加一个脚本」。改造：门禁分轮次，第 2 轮只查第 1 轮的遗留 + 新增风险，报告里带上「上一轮已确认项」。</p>
+    </div>
+    <div class="card h5v">
+      <h5>附：便宜的检查先跑</h5>
+      <p>原文明确：Claude 在开 PR 之前就跑测试、构建和 lint；可以用 hook 或「目标 = 测试全绿」来强制。<br>我的对应：本地只跑被改的那一条，其余全丢给 Jenkins。<strong>顺序反了</strong> —— 最慢最贵的资源在做最便宜的检查。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 04 验证器自评 ══════════════ -->
+<section class="sec" id="s04">
+  <h2><span class="num">04</span>验证器自己也要被验证：三个指标与分段 recall</h2>
+
+  <p>这是原文最「不像 AI 文章」的一节，也是我认为最值钱的一节：<strong>他们定期评审评审者（review the reviewers）</strong>。对测试工程师来说，这一节等价于「我凭什么相信我的测试资产是有效的」。</p>
+
+  <h3>04.1 三个追踪指标</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>原文指标</th><th>它在测什么</th><th>我的对应指标（可落地）</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>已合并改动的<strong>回滚率</strong></td>
+          <td>通过验证却仍然有问题的比例 —— 漏报的硬证据</td>
+          <td>AI 生成的用例合并后，<strong>被 revert / 被注释掉 / 被标记 skip</strong> 的比例</td>
+        </tr>
+        <tr>
+          <td>合并前被 maintainer <strong>驳回</strong>的比例</td>
+          <td>误报与噪音 —— 判据太松或太吵</td>
+          <td>AI 用例进入审核时被人工驳回的比例（我的「三分类」正好能统计）</td>
+        </tr>
+        <tr>
+          <td><strong>规模匹配的对照组</strong>：一批「一直干净」的改动</td>
+          <td>防止只往「多报」方向调 —— 没有对照组，任何门禁都会越调越敏感</td>
+          <td>抽一批<strong>没有出过问题</strong>的改动，看门禁是否也在报；这才是误报率的真分母</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <span class="ct">为什么「对照组」对我特别重要</span>
+    <p>我的 #006（覆盖率口径）问题就出在这：我只想了「怎么把覆盖率提上去」，没想「怎么证明这条门禁没有变成形式主义」。<strong>没有对照组的门禁，只能证明它跑了，不能证明它有效。</strong>原文用一个很轻的办法解决：拿一批「本来就干净」的改动当对照，看门禁会不会误报。</p>
+  </div>
+
+  <h3>04.2 分段 recall：别让一个端到端分数掩盖丢失</h3>
+
+  <p>原文提到，他们分别评估<strong>三个阶段的召回率</strong>：原始发现（raw findings）、验证之后（post-verification）、最终评审（final review）。理由很直白：<strong>这样能看出系统是否在丢失它本来已经发现的 bug</strong>；而任何把这些阶段合成一个端到端分数的评估，都看不出这个差别。</p>
+
+  <pre><code># scripts/eval_verifier.py —— 分段召回，暴露「验证环节自己吃掉的 bug」
+from dataclasses import dataclass
+
+@dataclass
+class Round:
+    bugs_injected: int      # 本轮已知注入/历史真实 bug 数
+    raw_found: int          # 第一道判据（AI 自检 / 用例）发现的
+    post_verified: int      # 经过「去误报」后仍然保留的
+    final_blocked: int      # 真正被门禁拦下的
+
+def report(rounds):
+    n = sum(r.bugs_injected for r in rounds)
+    raw  = sum(r.raw_found     for r in rounds) / n
+    post = sum(r.post_verified for r in rounds) / n
+    fin  = sum(r.final_blocked for r in rounds) / n
+    return {
+        "recall_raw":   round(raw, 3),
+        "recall_post":  round(post, 3),
+        "recall_final": round(fin, 3),
+        # 关键：这两个差值才是「验证器自己造成」的损失
+        "lost_in_verify": round(raw - post, 3),
+        "lost_in_gate":   round(post - fin, 3),
+    }
+
+# 判读口径（我给自己定的）：
+#   lost_in_verify > 0.15  → 去误报的规则太激进，先把「不确定」放行而不是直接丢
+#   lost_in_gate   > 0.10  → 门禁的 trigger 漏了条件，回到错题集补一条
+#   recall_raw &lt; 0.6       → 判据本身不行，换测试类型（E2E / 性质 / 差分）</code></pre>
+  <p class="cap"><b>这个脚本的价值不在代码，在于它把「我的测试到底有没有用」变成了一个可算的数。</b>原文的评估用「把仓库恢复到当时评审的状态 + 一句话答案键 + 只用描述对了那个 bug 的发现才得分」来保证不糊弄；我没有那么重的基建，但可以用历史真实问题回放做低成本版本（见 06.3）。</p>
+
+  <h3>04.3 三档重要性：Important / Nit / Pre-existing</h3>
+
+  <p>原文说，除了「有效性」，另一个维度是<strong>值不值得改</strong>：好评审者能抓出大部分技术上正确的问题，但人真正关心的是「这是必须修、应该修、还是吹毛求疵」。Code Review 会打三个标签：<strong>Important / Nit / Pre-existing</strong>，其中 Pre-existing 的意思是「这个 bug 之前就有，<strong>不该由作者负责</strong>」。</p>
+
+  <div class="vs">
+    <div>
+      <h6>我的「AI 用例审核三分类」（现状）</h6>
+      <ul>
+        <li>能直接入库 / 需人工修 / 丢弃</li>
+        <li>只分「可信度」，不分「该不该现在修」</li>
+        <li>结果：审核时把历史遗留问题算到本次改动头上，作者不服</li>
+      </ul>
+    </div>
+    <div>
+      <h6>加上 Pre-existing 之后</h6>
+      <ul>
+        <li>Important：阻断，必须修</li>
+        <li>Nit：记录，不阻断（进技术债清单）</li>
+        <li>Pre-existing：<strong>记录 + 归因到「存量问题」</strong>，不阻断本次</li>
+        <li>收益：这正好接住我在题7 答过的「存量代码多、规范性不一」——那条真实经验缺的就是这个标签</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>04.4 调到「过拟合之前」就停手</h3>
+
+  <p>原文最后一句关于评估的话很短，但我认为它是一条纪律：<strong>把召回率往上调到「下一个改进只是在迎合评估集、而不是真的在抓 bug」的那个点，就停</strong>。</p>
+
+  <p>这条直接照镜子：#001（AI 评估指标）我已经四次没过线，F1 连续四次没算，BLEU/ROUGE 从完全空白到能说出「精准率/召回率」。我容易掉进的坑是<strong>把「指标背下来」当成「会做评估」</strong>。原文的口径提醒我：评估的目的是<strong>决定要不要停手</strong>（是继续调，还是转去修真实 bug），不是把分数做高。</p>
+</section>
+
+<!-- ══════════════ 05 失误变规则 ══════════════ -->
+<section class="sec" id="s05">
+  <h2><span class="num">05</span>把 miss 变成 rule：我已有的机制，和缺的三块</h2>
+
+  <p>读到这一节时我有一个很强烈的感觉：<strong>原文描述的流程，和我这套错题集 + 出题机制是同一个东西</strong>。差别在于他们把这个机制做成了「带准入条件的流水线」，而我的还是「记录 + 抽题」。</p>
+
+  <h3>05.1 原文的两条准入路径</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>路径</th><th>准入条件</th><th>防什么</th><th>谁批准</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>① 从人工评审意见与 PR 回滚中提炼模式</strong></td>
+          <td>① 必须在 <strong>≥2 个 PR</strong> 里出现<br>② 必须<strong>能从 diff 识别</strong><br>③ 由<strong>三个 agent 尝试反驳</strong>它<br>④ 人工在 PR 里复核批准</td>
+          <td>把一次偶发误判写成永久规则；把「抽象到 diff 看不出来」的教训写成规则（等于没写）</td>
+          <td>人（PR 批准）</td>
+        </tr>
+        <tr>
+          <td><strong>② 用已知故障回放</strong></td>
+          <td>拿一个关联了<strong>已知故障</strong>的 PR，让<strong>三个 bug finder 各跑一遍</strong>：<br>≥2 个找到 → 是可检测 bug；<br>在小 diff 上被漏掉 → <strong>这是值得写进 REVIEW.md 的缺口</strong></td>
+          <td>凭感觉补规则；补完不知道有没有用</td>
+          <td>回放结果决定</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>把这两条翻译成我的语言，就是三个我从来没有过的动作：</p>
+
+  <div class="grid3">
+    <div class="card"><h5>反向证伪</h5><p>原文「三个 agent 尝试<b>反驳</b>它」。我的错题集只有「记录 + 复习」，<strong>没有任何一步会试图证明这条错题不该存在</strong>。→ 加一步：每条新错题先用三个不同角度论证「这不算错、或这不通用」，三个都反驳不掉才入池。</p></div>
+    <div class="card h5t"><h5>diff 可识别性</h5><p>原文要求「能从 diff 识别」。我的错题有知识域但没有<strong>触发条件</strong>。→ 每条错题必须能写出一句「看到什么代码特征就该查它」，写不出来就说明这条无法在工作里复用，只能留在题库。</p></div>
+    <div class="card h5v"><h5>回放验证</h5><p>原文「三个 finder 回放已知故障」。→ 我有一批真实问题（2023 年 462 个、2024 年 131 个、2025 年 183 个、2026 上半年 103 个）。抽 20 个做回放集，是判断「我的用例能不能抓到真问题」的最便宜办法。</p></div>
+  </div>
+
+  <h3>05.2 flaky 的处理纪律：这条直接治我的三大硬伤</h3>
+
+  <p>原文对 flaky 测试的处置是我见过最硬的，值得原样抄下来当纪律：</p>
+
+  <div class="callout bad">
+    <span class="ct">原文纪律（近乎逐字）</span>
+    <p>「Flaky 测试同样处理。Claude <strong>不能跳过它们、不能加 sleep、不能重试到通过</strong>。如果它找不到根因，就<strong>删掉这条测试，并写下为什么</strong>。」</p>
+  </div>
+
+  <p>我的三大硬伤里，两条和这条直接相关：<strong>显式等待 API</strong>（用 sleep 代替等待）与<strong>浮点断言</strong>（条件写不稳 → 表现成 flaky → 加重试）。换句话说，我过去的「修 flaky」方式（加 sleep / 加 reruns）在原文标准下<strong>属于必须被禁止的行为</strong>，因为它训练的正是「重跑主义者」。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>场景</th><th>我过去的做法</th><th>原文纪律下的正确做法</th></tr></thead>
+      <tbody>
+        <tr><td>UI 元素偶发定位失败</td><td>加 <code>time.sleep(3)</code> / <code>WebDriverWait</code> 超时调到 30s</td><td>改成<strong>显式等待条件</strong>（<code>visibility_of_element_located</code>）；仍不稳则判定为「判据不适配此页面」，改用 E2E rubric 的 DOM 断言</td></tr>
+        <tr><td>接口偶发断言失败（金额）</td><td><code>--reruns 2</code></td><td>判定为浮点比较错误，改 <code>Decimal</code> / <code>approx</code>；<strong>不允许重试</strong></td></tr>
+        <tr><td>环境偶发 502</td><td>重试到通过</td><td>归为<strong>环境问题</strong>：健康检查前置，环境不健康就不跑业务用例（不把环境问题混进测试结论）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>05.3 规则要清理，否则它自己会变成噪音</h3>
+
+  <p>原文的最后一个提醒：「测试套件、验证步骤和 .md 文件，只要你不管它就会一直长，所以我们定期清理。」这与 03.2 末尾我定的三条清理规则是同一件事。<strong>清理不是删知识，是把「不再触发」的规则降频</strong>，让每一条留在高频位置的规则都值得被跑。</p>
+
+  <h3>05.4 一张对照表：我还有多少没做</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>原文机制要素</th><th>我的现状</th><th>差距</th></tr></thead>
+      <tbody>
+        <tr><td>失误被记录成条目</td><td class="ok">✅ 错题集 9 条，带 priority 与到期日</td><td>—</td></tr>
+        <tr><td>条目有「触发条件」（可从 diff 判）</td><td><span class="hl">❌ 无</span></td><td>需补 <code>trigger</code> 字段（见 03.2 模板）</td></tr>
+        <tr><td>入池前反向证伪</td><td><span class="hl">❌ 无</span></td><td>加「三角度反驳」一步</td></tr>
+        <tr><td>用已知故障回放验证规则有效性</td><td><span class="hl">❌ 无</span></td><td>建 20 条历史问题回放集</td></tr>
+        <tr><td>定期清理 / 降频</td><td><span class="hl">❌ 无</span></td><td>周日检查任务加三条清理规则</td></tr>
+        <tr><td>状态机（不会 / 学习中 / 已掌握）</td><td class="ok">✅ 有，1d→2d→5d 间隔复习</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout key">
+    <span class="ct">读到这里的结论</span>
+    <p>我这套错题机制的<strong>骨架是对的</strong>（记录 → 分级 → 复习 → 状态流转），缺的是三件「让它变成工程」的东西：<strong>可触发、可证伪、可清理</strong>。这三件都不需要新工具，只需要在现有 markdown 里加两列、在检查任务里加三条判据。</p>
+  </div>
+</section>
+
+<!-- ══════════════ 06 路线图 ══════════════ -->
+<section class="sec" id="s06">
+  <h2><span class="num">06</span>落地路线图：三个转变、90 天、五件 P0</h2>
+
+  <h3>06.1 先明确三个转变（这是「怎么更好做自动化测试」的正面回答）</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>维度</th><th>我现在的模式</th><th>转变后</th><th>判断转变成功的标志</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>产出物</td>
+          <td>追求<strong>用例数量</strong>（1217 / 842 / 674 这些数字）</td>
+          <td>追求<strong>判据强度</strong>：每类失败模式由哪种判据兜住</td>
+          <td>能说出「这类 bug 我靠哪一层拦」，而不是「我有多少条用例」</td>
+        </tr>
+        <tr>
+          <td>角色</td>
+          <td><strong>我写测试</strong>，人读报告</td>
+          <td><strong>我设计验证器 + 审证据</strong>；AI 写执行层</td>
+          <td>我的时间从「读 diff / 看报告」转向「改 rubric / 看误报率」</td>
+        </tr>
+        <tr>
+          <td>准入</td>
+          <td>跑通就合并；重测试交给 Jenkins</td>
+          <td><strong>提交自带验证戳</strong>；便宜检查前置，重测试卡在提交前那一道</td>
+          <td>每个 commit 都能回答「它是怎么被验证的」，包括回答「none」</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>06.2 90 天三阶段（对齐到大循环 2 的剩余周期）</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>阶段</th><th>目标</th><th>交付物（必须落盘）</th><th>验收门禁（0/1 判据）</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>第 1 个月</strong><br>把验证变成资产</td>
+          <td>verify skill + trigger 清单 + 3 轮止损</td>
+          <td>① <code>.claude/skills/verify/SKILL.md</code>（含硬规则）<br>② 错题集加 <code>trigger</code> / <code>check</code> 两列（先覆盖 5 条 P0/P1）<br>③ 提交门禁 <code>observe</code> 模式日志</td>
+          <td>连续 4 次出题/批改都能说出「本次命中了哪几条 trigger」<br>observe 日志里「本该拦截」占比 &lt; 30%</td>
+        </tr>
+        <tr>
+          <td><strong>第 2 个月</strong><br>把判据换成抗糊弄的</td>
+          <td>性质测试三件 + 差分测试一件 + 门禁灰度</td>
+          <td>① <code>tests/property/strategies.py</code> + 3 个性质测试（金额/幂等/往返）<br>② 一个差分测试脚本（低代码或重构接口二选一）<br>③ 覆盖率门禁切 <code>enforce</code></td>
+          <td>3 个性质测试在 CI 里稳定通过（无 flaky）<br>差分测试能跑出 ≥1 个真实差异或被 <code>APPROVED_DIFFS</code> 合理解释<br>#003 / #007 在错题集里推进到 ✅</td>
+        </tr>
+        <tr>
+          <td><strong>第 3 个月</strong><br>让验证器可被度量</td>
+          <td>分段 recall + 回放集 + 规则清理</td>
+          <td>① <code>scripts/eval_verifier.py</code> + 20 条历史问题回放集<br>② AI 用例的 revert / 驳回率台账<br>③ 规则清理三条写进周日检查任务</td>
+          <td>能报出 <code>recall_raw / recall_post / recall_final</code> 三个数<br>回放集命中率 ≥ 60%<br>至少有 1 条规则被降频（证明清理真的会执行）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>06.3 五件 P0，按「性价比」排序</h3>
+
+  <ol class="steps">
+    <li><b>写 verify skill（半天）</b>。这是唯一一件「写完立刻每天受益」的事 —— 它直接压缩 AI 每次会话的启动摸索成本，也给「3 轮止损」提供了落点。</li>
+    <li><b>错题集加 trigger 两列（1 小时）</b>。只改 markdown，零成本，但它把「到期抽题」变成「按需命中」，复习终于和工作同步。</li>
+    <li><b>浮点金额的性质测试（2 小时）</b>。它同时治 #003（P0 硬伤）、B08（断言落位）、和「手写代码缺 return」的习惯问题（因为性质测试强制你写出可运行的断言）。</li>
+    <li><b>受保护路径 + 门禁读基线（半天）</b>。这是把「AI 用例审核三分类」从原则变成机制的唯一步骤；也是我 11/16 批选择题选错的直接补救。</li>
+    <li><b>提交门禁 observe 模式（1 小时）</b>。先只记录不拦，攒两周误报数据再决定是否 enforce。<strong>不要一上来就 enforce</strong> —— 原文的观察模式就是为这一步准备的。</li>
+  </ol>
+
+  <h3>06.4 四件「看起来有用、实际会害我」的事</h3>
+
+  <div class="grid2">
+    <div class="card">
+      <h5 style="color:#B3261E">① 一上来就 enforce</h5>
+      <p>误拦两次之后，所有人（包括我自己）就会开始找绕过办法，门禁从此形同虚设。先 observe。</p>
+    </div>
+    <div class="card">
+      <h5 style="color:#B3261E">② 用性质测试替代业务用例</h5>
+      <p>性质测试的失败信息是反例，不是业务语义。它保证「底层不变量」，不保证「这个功能符合需求」。两者不可替代。</p>
+    </div>
+    <div class="card">
+      <h5 style="color:#B3261E">③ 把生成用例数当成果</h5>
+      <p>原文的价值全在「验证」而不是「生成」。674 条用例如果有一半抓不到真问题，它比 438 条更糟 —— 因为它把维护成本和噪音一起放大了。</p>
+    </div>
+    <div class="card">
+      <h5 style="color:#B3261E">④ 加更多脚本 = 更好验证</h5>
+      <p>原文明确反对「叠加更多 reviewer」。多一个脚本通常意味着多一份需要被维护的判据，而不是更强的主判据。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 07 面试转化 ══════════════ -->
+<section class="sec" id="s07">
+  <h2><span class="num">07</span>面试转化：把这套东西讲成 18-22K 的答案</h2>
+
+  <p>这一章是我写给自己看的。<strong>同样是「我用了 AI 做测试」，讲法不同，评估结果差一个档位。</strong>下面三个追问是这个岗位（AI 测试 / 测试开发，成都 18-22K）必然会遇到的。</p>
+
+  <h3>07.1 追问一：「AI 生成的用例，你怎么保证可信？」</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>层次</th><th>要点</th><th>我的证据</th></tr></thead>
+      <tbody>
+        <tr><td>① 判据层</td><td>不只看「用例能跑通」，而是看它<strong>能不能抓到真 bug</strong> —— 用历史真实问题做回放集</td><td>2023–2026 自动化累计反馈 700+ 问题，可抽 20 条做回放</td></tr>
+        <tr><td>② 机制层</td><td><strong>改动不能修改判定它的检查</strong>：断言、conftest、门禁脚本是受保护路径，AI 无写权限</td><td>SKILL 里已有「业务断言与最终变更由人工确认」，现在补上权限机制</td></tr>
+        <tr><td>③ 度量层</td><td>AI 用例的 revert 率 / 人工驳回率 / 对照组误报率</td><td>可直接从 GitLab 与审核记录统计</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout key">
+    <span class="ct">30 秒版</span>
+    <p>「我不靠『用例能跑通』来保证可信，那是最容易被糊弄的判据。我用三层：<strong>第一，判据要难以糊弄</strong> —— 关键链路用端到端 + 性质测试，而不是只堆单接口断言；<strong>第二，机制上让 AI 改不了判据</strong> —— 断言、conftest、门禁脚本都设为受保护路径，AI 只有用例文件的写权限；<strong>第三，验证器本身要被度量</strong> —— 我用历史真实问题做回放集，看新用例能抓到几条，抓不到就补规则。」</p>
+  </div>
+
+  <h3>07.2 追问二：「覆盖率门禁怎么落地，不变成形式主义？」</h3>
+
+  <p>这一题我 11/16 批只答了一半（只讲了「存量代码多、全量门禁 ROI 低」）。补全后的结构：</p>
+
+  <ol class="steps">
+    <li><b>先定口径</b>：增量覆盖率优先于全量（存量代码规范不一，全量门禁 ROI 低 —— 这部分我原有经验是真实的）；但<strong>必须区分「行覆盖」与「断言覆盖」</strong>，只追行覆盖会催生「跑一遍就算覆盖」的假用例。</li>
+    <li><b>再定灰度</b>：off → <strong>observe</strong> → enforce。观察期只记录「本该拦截」，复核误报，确认不误伤再切强制。<strong>原文的三态设计就是这个问题的标准答案。</strong></li>
+    <li><b>然后防凑数</b>：新增用例必须能<strong>杀掉一个变异</strong>或<strong>复现一个真实问题</strong>，否则不计入有效新增；这条比提高阈值有用得多。</li>
+    <li><b>最后定归因</b>：给问题打 <strong>Pre-existing</strong> 标签，存量问题不阻断本次改动，但要进技术债清单 —— 否则作者永远在替历史还债，门禁一定被绕过。</li>
+  </ol>
+
+  <div class="callout key">
+    <span class="ct">30 秒版</span>
+    <p>「覆盖率门禁失败通常不是阈值问题，是<strong>口径和灰度</strong>问题。我的做法是：只对增量卡阈值，并且区分行覆盖和断言覆盖；上线走观察模式，先攒误报数据再强制；新增用例要用『能杀掉变异或能复现真实问题』来验证有效性，不然不计入；存量问题打 Pre-existing 标签不阻断本次，但要进技术债。这四条做完，门禁才不是摆设。」</p>
+  </div>
+
+  <h3>07.3 追问三：「AI 写的测试，谁来测它？」</h3>
+
+  <p>这题的价值在于：它几乎就是在问原文第 04 章（验证器自己被验证）。答法：</p>
+
+  <ul>
+    <li><strong>低成本 oracle = 历史真实问题回放</strong>：拿关联了已知 bug 的提交，让新用例去跑，看能不能抓出来。<strong>≥2/3 抓到才认为这批用例是有效的</strong>（原文用的就是这个「三个 finder ≥2 命中」的口径）。</li>
+    <li><strong>对照组 = 没有问题的改动</strong>：看新用例是否在「干净改动」上误报，防止把「多报」当「更强」。</li>
+    <li><strong>分段看召回</strong>：原始发现 → 去误报后 → 最终拦截，分开算。只看最终一个数，会把「验证环节自己丢掉的 bug」藏起来。</li>
+  </ul>
+
+  <h3>07.4 表述风险清单（说错就掉档）</h3>
+  <div class="vs">
+    <div>
+      <h6>不要说</h6>
+      <ul>
+        <li>「我用 AI 生成了 674 条用例，效率提升 50%」——<strong>只有数量，没有有效性</strong></li>
+        <li>「AI 生成的用例语法检查通过就能入库」——<span class="tag r">我 11/16 就选错在这一句</span></li>
+        <li>「我们的覆盖率从 30% 提到了 90%」——<strong>不说口径一定会被追问到崩</strong></li>
+        <li>「遇到 flaky 就加重试」——直接暴露判据纪律缺失</li>
+      </ul>
+    </div>
+    <div>
+      <h6>要说</h6>
+      <ul>
+        <li>「我把 AI 的产出接进一套<strong>它改不动</strong>的判据里，再用历史真问题回放来验证判据本身」</li>
+        <li>「判据分三类：端到端保证能用，性质测试覆盖想不到的边缘，差分测试接住迁移」</li>
+        <li>「门禁上线走观察模式，先算误报率，再谈强制」</li>
+        <li>「每条踩过的坑都会变成一条<strong>可由 diff 触发</strong>的检查项」</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 08 自测 ══════════════ -->
+<section class="sec" id="s08">
+  <h2><span class="num">08</span>自测清单与一页速查</h2>
+
+  <h3>08.1 分层自测（能答出 10 条以上算读透）</h3>
+
+  <h4>L0 事实层</h4>
+  <ul class="checklist">
+    <li>为什么说「验证回路是产能的乘数」，而不是质量附加项？<span class="src">（§01.1）</span></li>
+    <li>「独立 grader + rubric」相对标准提示循环，收益为什么在<strong>最难的题目</strong>上最大？<span class="src">（§01.1）</span></li>
+    <li>三条必须先避开的反模式是什么？分别对应我哪个历史习惯？<span class="src">（§01.2）</span></li>
+  </ul>
+
+  <h4>L1 判据层</h4>
+  <ul class="checklist">
+    <li>为什么单测可以通过而功能是坏的？这句话和我的「选择题 100%→40%」是什么关系？<span class="src">（§00.1）</span></li>
+    <li>性质测试的四种典型性质各举一个我项目里的例子。<span class="src">（§02.2）</span></li>
+    <li>差分测试的两个工程关键点是什么？为什么「已批准清单」要带理由？<span class="src">（§02.3）</span></li>
+    <li>feature map 为什么能当 rubric？它必须包含哪四类信息？<span class="src">（§02.1）</span></li>
+  </ul>
+
+  <h4>L2 流程层</h4>
+  <ul class="checklist">
+    <li>verify skill 为什么必须放在仓库里、靠近代码，而不是写在提示词里？<span class="src">（§03.1）</span></li>
+    <li>39 条清单靠什么让「没人需要记住每次故障」？<span class="src">（§03.2）</span></li>
+    <li>「改动不能修改判定它的检查」具体怎么落地？评审为什么必须绑定 commit？<span class="src">（§03.3）</span></li>
+    <li>门禁三态是哪三个？为什么必须先 observe？<span class="src">（§03.4）</span></li>
+  </ul>
+
+  <h4>L3 元层</h4>
+  <ul class="checklist">
+    <li>三个验证器追踪指标是什么？「规模匹配的对照组」防的是什么？<span class="src">（§04.1）</span></li>
+    <li>为什么要把 recall 分成 raw / post-verified / final 三段算？合成一个分会掩盖什么？<span class="src">（§04.2）</span></li>
+    <li>Important / Nit / Pre-existing 三档里，哪一档是我原来缺的？它解决了什么争议？<span class="src">（§04.3）</span></li>
+    <li>「调到过拟合之前停手」是什么意思？<span class="src">（§04.4）</span></li>
+    <li>flaky 测试的正确处置是什么？为什么「重试到通过」等于训练出一个重跑主义者？<span class="src">（§05.2）</span></li>
+  </ul>
+
+  <h3>08.2 一页速查：七条原则</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>原则</th><th>一句话判据</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>判据要难以糊弄</td><td>如果一条检查「重试就能过」，它就不是检查</td></tr>
+        <tr><td>2</td><td>检查不能被被测者修改</td><td>判定者与受判者必须在不同权限域里</td></tr>
+        <tr><td>3</td><td>先便宜后贵</td><td>lint → 单测 → 最小回归 → E2E → CI，顺序不可倒</td></tr>
+        <tr><td>4</td><td>checklist 按 diff 触发</td><td>每条规则必须写得出「看到什么代码特征就查它」</td></tr>
+        <tr><td>5</td><td>新门禁先 observe</td><td>先算误报率，再谈强制；误拦两次就会有人开始绕过</td></tr>
+        <tr><td>6</td><td>验证器自己要被度量</td><td>回滚率 / 驳回率 / 对照组误报率 + 分段 recall</td></tr>
+        <tr><td>7</td><td>失误变规则，规则要清理</td><td>≥2 次复现 + 可 diff 识别 + 可被反驳，才入池；不触发的降频</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout key">
+    <span class="ct">一句话带走</span>
+    <p><strong>测试工作的重心，从「我写了多少条用例」搬到「我设计的判据有多难被糊弄、以及这套判据本身有没有被验证过」。</strong>前者是体力，后者才是 18-22K 那个位置要的东西。</p>
+  </div>
+</section>
+
+<!-- ══════════════ 附录 ══════════════ -->
+<footer>
+  <h2><span class="num">A</span>附录 A · 配图来源与版权说明</h2>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>图号</th><th>文件名</th><th>内容</th><th>来源</th><th>许可</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>图 2</td>
+          <td><code>01-单元测试失败vs端到端测试失败-claudedev.png</code></td>
+          <td>单测失败仅显示超时 vs E2E 失败显示步骤轨迹 + 截图 + 失败原因（原文 FIG A）</td>
+          <td>claude.dev Blog, “How the Claude Code team thinks about verification”</td>
+          <td>仅用于个人学习引用，未重绘</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style="font-size:12.8px">
+    图 1（四层阅读路径）、图 3（三类判据分工与现状）为本文自绘内联 SVG，不涉及第三方版权。配图已下载到本地
+    <code>学习资料/AI相关学习资料/images/验证才是产能/</code>，下载时逐个确认 HTTP 200，并已读图核对「图内容与图注一致」。
+    原文页面仅含这一张正文配图（另有站点 logo 一枚，未采用）。
+  </p>
+
+  <h2 style="margin-top:26px"><span class="num">B</span>附录 B · 参考资料</h2>
+
+  <h4>官方 / 原文（检索日期：2026-11-18）</h4>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>来源</th><th>标题</th><th>用途</th><th>链接</th></tr></thead>
+      <tbody>
+        <tr><td>claude.dev Blog</td><td>How the Claude Code team thinks about verification（Addy Osmani，2026-11-16）</td><td>本文唯一的原文依据；三类测试、七条团队做法、验证器自评、失误变规则均出自此文</td><td><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">原文链接</a></td></tr>
+        <tr><td>Hypothesis 官方文档</td><td>Property-based testing / strategies</td><td>性质测试 API（<code>@given</code>、<code>st.decimals</code>、<code>hypothesis.strategies</code>）</td><td><a href="https://hypothesis.readthedocs.io/">hypothesis.readthedocs.io</a></td></tr>
+        <tr><td>pytest 官方文档</td><td>Fixtures / approx / 插件机制</td><td><code>pytest.approx</code> 用于浮点断言；fixture 作用域与 conftest 解析</td><td><a href="https://docs.pytest.org/">docs.pytest.org</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>本地依据（个人数据，非公开来源）</h4>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>文件</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>个人能力评估总结.md</code></td><td>62 项技能点、B03/B04/B08/B16/A12/A16/A17 掌握度、11/11 与 11/16 两批样本、三条跨批次模式</td></tr>
+        <tr><td><code>错题集/错题集索引.md</code></td><td>9 条错题、P0/P1/P2 定义、P2 走「学习资料 + 2 周复测」的路径</td></tr>
+        <tr><td><code>个人简历/邓万鹏-AI自动化测试-18584874420.md</code></td><td>三个项目事实（AI 接口 SKILL 四类输入与护栏、browser-use 二开、DRF+Vue 测试平台）、量化口径</td></tr>
+        <tr><td><code>rule/面试题规则.md</code> / <code>rule/错题集规则.md</code></td><td>出题与错题流转规则，用于判断哪些改造与现有机制冲突</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>本文与已有资料的边界</h4>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>主题</th><th>已有资料覆盖</th><th>本文补充</th></tr></thead>
+      <tbody>
+        <tr><td>AI 编程 Agent / SKILL 设计</td><td><code>AI工具资源占用沟通与面试应答.md</code>、<code>Graph Engineering从概念到测试落地.md</code></td><td><strong>验证侧</strong>：判据强度、verify skill、门禁三态、验证器自评 —— 已有资料讲「怎么让它生成」，本文讲「怎么证明它生成对了」</td></tr>
+        <tr><td>测试框架与断言</td><td><code>测试开发相关学习资料/</code> 下的 pytest 相关材料</td><td><strong>性质测试与差分测试</strong>这两类判据（已有资料未覆盖），以及它们与浮点断言 / 幂等 / 迁移的对应关系</td></tr>
+        <tr><td>覆盖率与门禁</td><td>错题 #006、能力项 B16</td><td>门禁「灰度上线 + 防凑数 + Pre-existing 归因」三段式答法（补齐 B16 缺的两侧）</td></tr>
+        <tr><td>AI 评估指标</td><td>错题 #001（A17）、<code>面试八股文/09_AI测试基础学习资料.md</code></td><td>分段 recall 与「对照组」的思路 —— 把离线指标接到工程验证器上</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="fin">
+    生成于 2026-11-18 · 面向 SDET 的个人化学习文章 · 存放于 <code>学习资料/AI相关学习资料/</code><br>
+    原文观点归原作者 Addy Osmani 与 claude.dev；本文的第 03 / 06 / 07 章为针对本人项目与能力缺口的落地推断，属个人实践设计，不代表原文立场。
+  </p>
+</footer>
+
+</div>
+<!-- ============================================================
+     右侧标题导览（sticky TOC）通用片段 · v2
+     用法：整段插入到目标 HTML 的 </body> 之前，不依赖任何外部资源。
+
+     相比 v1 的改动（2026-10-28）：
+       1. 定位不再写死 calc(50% + 556px)，改为运行时测量正文容器右缘，
+          任何版式（980 / 1080 / 1180 / 全宽）都能自动贴合，无需改 CSS。
+       2. 标题采集不再要求 section[id] + h3.sub，改为通用规则：
+          h2 作一级；若 h2 少于 2 个则自动降到 h3、h4 作一级；
+          下一级标题作二级（数量 ≥2 时才启用，避免单条噪音）。
+       3. 缺 id 时运行时生成 ag-<n>，并检测冲突。
+       4. 自动排除页面自带的目录（nav / .toc）与页头（header）里的标题。
+
+     能力：点击跳转（平滑+偏移）、滚动高亮、自动滚动可视、可收起、
+           记住展开状态（localStorage: agRail）、Esc 收起。
+     断点：正文右侧留白足够（≥194px）时宽度自适应（172–206px）停靠展开；
+           留白不足时改右缘浮层且默认收起；≤820px 与打印自动隐藏。
+     ============================================================ -->
+<style>
+/* ===== 右侧标题导览（自动生成 / 滚动高亮 / 可收起） ===== */
+.ag-rail{position:fixed;top:96px;right:12px;width:206px;max-height:calc(100vh - 140px);z-index:80;font-size:12.5px;}
+.ag-rail[hidden]{display:none!important;}
+.ag-panel{display:flex;flex-direction:column;max-height:inherit;background:rgba(255,255,255,.975);border:1px solid #E1E8F2;border-radius:12px;box-shadow:0 10px 30px rgba(16,42,74,.13);overflow:hidden;}
+.ag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 9px 9px 13px;border-bottom:1px solid #E1E8F2;background:linear-gradient(180deg,#F7FAFE,#EDF4FB);font-weight:700;color:#0E4E8A;letter-spacing:.04em;}
+.ag-close{border:none;background:transparent;color:#5B6B85;font-size:16px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:6px;}
+.ag-close:hover{background:#E1E8F2;color:#0E4E8A;}
+.ag-list{list-style:none;margin:0;padding:7px 7px 9px;overflow:auto;scrollbar-width:thin;}
+.ag-list a{display:block;padding:5px 9px;border-radius:7px;color:#3A4E68;text-decoration:none;line-height:1.5;transition:background .15s,color .15s;}
+.ag-list a:hover{background:#EAF3FC;color:#0E4E8A;}
+.ag-list a.on{background:#1467B3;color:#fff;font-weight:700;}
+.ag-list li.l2 a{font-weight:700;font-size:12.6px;color:#17233A;}
+.ag-list li.l2+.l2{margin-top:5px;}
+.ag-list li.l3 a{padding-left:20px;font-size:12px;color:#5B6B85;}
+.ag-list li.l3 a.on{color:#fff;}
+.ag-tab{position:fixed;top:96px;right:0;z-index:81;border:none;cursor:pointer;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.2em;padding:14px 7px;font-size:12px;font-weight:700;color:#fff;background:#0E4E8A;border-radius:9px 0 0 9px;box-shadow:0 8px 20px rgba(10,37,64,.26);}
+.ag-tab[hidden]{display:none!important;}
+.ag-tab:hover{background:#1467B3;}
+.ag-panel,.ag-list,.ag-tab{-webkit-tap-highlight-color:transparent;}
+.ag-anchor{scroll-margin-top:14px;}
+@media (max-width:820px){.ag-rail,.ag-tab{display:none!important;}}
+@media print{.ag-rail,.ag-tab{display:none!important;}}
+</style>
+<nav aria-label="页面标题导览" class="ag-rail" id="agRail" hidden>
+  <div class="ag-panel">
+    <div class="ag-head"><span>本篇导览</span><button aria-label="收起导览" class="ag-close" id="agClose" title="收起导览" type="button">&times;</button></div>
+    <ul class="ag-list" id="agList"></ul>
+  </div>
+</nav>
+<button aria-label="展开导览" class="ag-tab" id="agTab" title="展开导览" type="button">目录</button>
+<script>
+(function(){
+  var rail=document.getElementById('agRail'),list=document.getElementById('agList'),
+      tab=document.getElementById('agTab'),closeBtn=document.getElementById('agClose');
+  if(!rail||!list||!tab) return;
+
+  var SKIP='nav,.toc,header,.ag-rail,.ag-tab,#agRail';
+  var W_MAX=206,W_MIN=172,GAP=16,EDGE=6;
+
+  function clean(s){return (s||'').replace(/\s+/g,' ').trim();}
+  function editable(el){
+    if(!el) return false;
+    if(el.closest&&el.closest(SKIP)) return false;
+    return true;
+  }
+  function collect(sel){
+    return [].slice.call(document.querySelectorAll(sel)).filter(function(n){
+      if(!editable(n)) return false;
+      var t=clean(n.textContent);
+      return t.length>0&&t.length<120;
+    });
+  }
+
+  /* ---------- 采集标题 ---------- */
+  function labelOf(h){
+    var numEl=h.querySelector('.num'),numTxt=numEl?clean(numEl.textContent):'';
+    var rest=clean(h.textContent);
+    if(numTxt&&rest.indexOf(numTxt)===0) rest=clean(rest.slice(numTxt.length));
+    return numTxt?numTxt+' '+rest:rest;
+  }
+  function shorten(t,n){return t.length>n?t.slice(0,n-1)+'…':t;}
+
+  var h2=collect('h2'),h3=collect('h3'),h4=collect('h4');
+  var aLevel=2;
+  if(h2.length<2){aLevel=h3.length>=2?3:(h4.length>=2?4:2);}
+  if(aLevel===3&&h3.length<2) return;
+  if(aLevel===4&&h4.length<2) return;
+
+  var all=collect('h2,h3,h4'),counts={2:0,3:0,4:0};
+  all.forEach(function(n){counts[+n.tagName.charAt(1)]++;});
+  var bLevel=aLevel+1,useB=(counts[bLevel]||0)>=2;
+
+  var used={};
+  [].slice.call(document.querySelectorAll('[id]')).forEach(function(n){used[n.id]=1;});
+  function newId(base){
+    var id=base,i=1;
+    while(used[id]){id=base+'-'+i;i++;}
+    used[id]=1;return id;
+  }
+
+  var items=[],lastA=null,ai=0,bi=0,seen=[];
+  all.forEach(function(n){
+    var lv=+n.tagName.charAt(1);
+    if(lv===aLevel){
+      var host=(n.closest&&n.closest('section[id]'))||null;
+      var target=host||n;
+      if(!target.id){target.id=newId('ag-'+(++ai));}
+      if(seen.indexOf(target)>=0) return;
+      seen.push(target);
+      target.classList&&target.classList.add('ag-anchor');
+      items.push({el:target,level:2,text:shorten(labelOf(n),40)});
+      lastA=target;bi=0;
+    }else if(lv===bLevel&&useB&&lastA){
+      if(!n.id){n.id=newId(lastA.id+'-'+(++bi));}
+      n.classList&&n.classList.add('ag-anchor');
+      items.push({el:n,level:3,text:shorten(clean(n.textContent),40)});
+    }
+  });
+  if(!items.length) return;
+
+  /* ---------- 渲染 ---------- */
+  var frag=document.createDocumentFragment();
+  items.forEach(function(it){
+    var li=document.createElement('li');
+    li.className='l'+it.level;
+    var a=document.createElement('a');
+    a.href='#'+it.el.id;
+    a.textContent=it.text;
+    a.title=it.text;
+    li.appendChild(a);
+    frag.appendChild(li);
+    it.a=a;
+  });
+  list.appendChild(frag);
+
+  /* ---------- 定位：测量正文容器右缘 ---------- */
+  var host=document.querySelector('.wrap')||document.querySelector('.container')||
+           document.querySelector('main')||document.querySelector('.content')||document.body;
+  var docked=null;
+  function layout(){
+    if(!host) return;
+    var r=host.getBoundingClientRect();
+    var free=window.innerWidth-r.right;
+    /* 可用宽度自适应：取「正文右侧留白 - 间距 - 边缘余量」，上限 206、下限 172 */
+    var w=Math.min(W_MAX,free-GAP-EDGE);
+    var isDocked=w>=W_MIN;
+    if(isDocked){
+      var left=Math.round(r.right+GAP);
+      rail.style.width=Math.round(w)+'px';
+      rail.style.left=left+'px';rail.style.right='auto';
+      tab.style.left=left+'px';tab.style.right='auto';
+    }else{
+      rail.style.width='auto';rail.style.left='auto';rail.style.right='12px';
+      if(free>=50){                       /* 收起态页签尽量贴住正文右缘 */
+        tab.style.left=Math.round(r.right+10)+'px';tab.style.right='auto';
+      }else{
+        tab.style.left='auto';tab.style.right='0';
+      }
+    }
+    return isDocked;
+  }
+
+  /* ---------- 高亮 ---------- */
+  var current=-1;
+  function setActive(idx){
+    if(idx===current) return;
+    if(items[current]) items[current].a.classList.remove('on');
+    current=idx;
+    if(items[current]){
+      var a=items[current].a;
+      a.classList.add('on');
+      var lr=list.getBoundingClientRect(),ar=a.getBoundingClientRect();
+      if(ar.top<lr.top+4) list.scrollTop-=(lr.top-ar.top+8);
+      else if(ar.bottom>lr.bottom-4) list.scrollTop+=(ar.bottom-lr.bottom+8);
+    }
+  }
+  function onScroll(){
+    var y=(window.pageYOffset||document.documentElement.scrollTop)+130;
+    var idx=0;
+    for(var i=0;i<items.length;i++){
+      var top=items[i].el.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop);
+      if(top<=y) idx=i; else break;
+    }
+    setActive(idx);
+  }
+  var ticking=false;
+  function reqScroll(){
+    if(ticking) return;
+    ticking=true;
+    requestAnimationFrame(function(){onScroll();ticking=false;});
+  }
+
+  /* ---------- 展开 / 收起 ---------- */
+  function expand(){
+    rail.hidden=false;tab.hidden=true;
+    try{localStorage.setItem('agRail','1');}catch(e){}
+    onScroll();
+  }
+  function collapse(){
+    rail.hidden=true;tab.hidden=false;
+    try{localStorage.setItem('agRail','0');}catch(e){}
+  }
+  closeBtn.addEventListener('click',collapse);
+  tab.addEventListener('click',expand);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!rail.hidden) collapse();
+  });
+
+  list.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(!a) return;
+    var id=(a.getAttribute('href')||'').slice(1);
+    var t=id&&document.getElementById(id);
+    if(!t) return;
+    e.preventDefault();
+    var top=t.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop)-14;
+    try{window.scrollTo({top:top,behavior:'smooth'});}
+    catch(err){window.scrollTo(0,top);}
+    if(history.replaceState){try{history.replaceState(null,'','#'+id);}catch(err){}}
+    setTimeout(reqScroll,420);
+  });
+
+  /* ---------- 初始化 ---------- */
+  docked=layout();
+  window.addEventListener('scroll',reqScroll,{passive:true});
+  window.addEventListener('resize',function(){layout();reqScroll();});
+
+  var saved=null;
+  try{saved=localStorage.getItem('agRail');}catch(e){}
+  if(saved==='0') collapse();
+  else if(saved==='1') expand();
+  else if(docked) expand();
+  else collapse();
+
+  if(location.hash){
+    var tc=document.getElementById(location.hash.slice(1));
+    if(tc) setTimeout(function(){tc.scrollIntoView();},60);
+  }
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

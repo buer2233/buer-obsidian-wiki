@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<!-- 云端权威版本：https://www.workbuddy.cn/space/d/fYRckT0j7BOlsVd4eQGVpn
+     本文件仅是离线副本；任何改动须在云端版本上做（library → page/edit-flow.md），改完再回写本地。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI-Infra-Guard 项目分析 · 帮助评估 · Windows 部署实践</title>
+<style>
+:root{
+  --bg:#F4F7FB; --card:#FFFFFF; --ink:#17233A; --muted:#5B6B85;
+  --line:#E1E8F2; --blue:#1467B3; --blue-d:#0E4E8A; --blue-bg:#EAF3FC;
+  --cyan:#0B7A7A; --cyan-bg:#E2F3F3;
+  --amber:#9A6400; --amber-bg:#FBF1DC;
+  --red:#B3261E; --red-bg:#FBE9E7;
+  --green:#1B7A46; --green-bg:#E6F4EC;
+  --violet:#5648B0; --violet-bg:#EEEBFA;
+  --code-bg:#15212E; --code-ink:#D9E4F0;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,42,74,.06), 0 10px 28px rgba(16,42,74,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.78; font-size:15.5px;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 22px 90px}
+
+/* Hero */
+.hero{
+  margin:26px 0 20px; border-radius:20px; overflow:hidden;
+  background:linear-gradient(135deg,#0A2540 0%, #10505F 55%, #0B7A7A 100%);
+  color:#fff; box-shadow:0 18px 44px rgba(10,37,64,.28);
+}
+.hero-inner{display:flex; gap:28px; padding:40px 44px 34px; align-items:center}
+.hero-txt{flex:1 1 58%}
+.hero-tag{
+  display:inline-block; font-size:12.5px; letter-spacing:.14em;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  padding:4px 12px; border-radius:999px; margin-bottom:16px;
+}
+.hero h1{font-size:29px; line-height:1.36; margin:0 0 12px; font-weight:800}
+.hero h1 .thin{font-weight:500; opacity:.92}
+.hero-sub{font-size:14.5px; opacity:.88; margin:0 0 18px; max-width:620px}
+.badges{display:flex; flex-wrap:wrap; gap:8px}
+.badge{
+  font-size:12.3px; padding:4px 11px; border-radius:999px;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+}
+.badge.hi{background:#FFB84D; color:#3A2600; border-color:#FFB84D; font-weight:700}
+.verdict{
+  flex:0 0 300px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.24);
+  border-radius:14px; padding:18px 20px;
+}
+.verdict .k{font-size:11.8px; letter-spacing:.12em; opacity:.78; margin-bottom:6px}
+.verdict .big{font-size:40px; font-weight:800; line-height:1.1}
+.verdict .big small{font-size:15px; font-weight:500; opacity:.7}
+.verdict .txt{font-size:12.8px; opacity:.9; margin-top:8px; line-height:1.65}
+.hero-meta{
+  border-top:1px solid rgba(255,255,255,.16); padding:13px 44px 15px;
+  font-size:12.6px; opacity:.85; display:flex; flex-wrap:wrap; gap:6px 22px;
+}
+
+/* 通用块 */
+.section{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:30px 34px; margin:22px 0;
+}
+.section > h2{
+  font-size:22.5px; margin:0 0 6px; color:var(--blue-d);
+  padding-bottom:12px; border-bottom:2px solid var(--blue-bg);
+}
+.section > h2 .num{
+  display:inline-block; background:var(--blue); color:#fff; font-size:13px;
+  border-radius:8px; padding:2px 10px; margin-right:10px; vertical-align:3px; font-weight:700;
+}
+h3.sub{font-size:17.5px; margin:30px 0 10px; color:var(--blue-d)}
+h4.mini{font-size:15.3px; margin:20px 0 8px; color:var(--ink)}
+p{margin:9px 0}
+strong{color:#0D2B4E}
+a{color:var(--blue)}
+.muted{color:var(--muted); font-size:13.3px}
+code{
+  font-family:"Cascadia Code","JetBrains Mono",Consolas,Monaco,monospace;
+  background:#EEF3FA; border:1px solid #DCE6F2; border-radius:6px;
+  padding:1px 6px; font-size:12.8px; color:#0E4E8A;
+}
+blockquote{
+  margin:14px 0; padding:12px 18px; border-left:4px solid var(--blue);
+  background:var(--blue-bg); border-radius:0 10px 10px 0; color:#123B66;
+}
+blockquote p{margin:4px 0}
+
+/* 元信息卡 */
+.meta-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:13px; margin:16px 0}
+.meta-item{background:#F8FAFD; border:1px solid var(--line); border-radius:12px; padding:13px 15px}
+.meta-item .k{font-size:12.3px; color:var(--muted); letter-spacing:.06em; margin-bottom:5px}
+.meta-item .v{font-size:13.8px; font-weight:600; color:var(--blue-d); line-height:1.6}
+
+/* 目录 */
+.toc{background:linear-gradient(180deg,#FBFCFF, #F3F7FD); border:1px solid var(--line); border-radius:var(--radius); padding:22px 30px; margin:0 0 22px; box-shadow:var(--shadow)}
+.toc h2{font-size:16px; margin:0 0 12px; color:var(--blue-d); letter-spacing:.03em}
+.toc ol{margin:0; padding-left:0; list-style:none; columns:2; column-gap:34px}
+.toc li{margin:5px 0; break-inside:avoid; font-size:14px}
+.toc a{text-decoration:none; color:#23405F; display:flex; gap:9px; align-items:baseline}
+.toc a:hover{color:var(--blue)}
+.toc .tnum{font-family:Consolas,monospace; font-size:12px; color:#8AA0BC; flex:0 0 30px}
+
+/* 表格 */
+table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14px}
+th{background:#EDF4FB; color:#123B66; text-align:left; font-weight:700; padding:10px 12px; border:1px solid var(--line)}
+td{padding:10px 12px; border:1px solid var(--line); vertical-align:top}
+tr:nth-child(even) td{background:#FAFCFF}
+.tbl-tight td,.tbl-tight th{padding:7px 10px; font-size:13.1px}
+td.center,th.center{text-align:center}
+
+/* 图 */
+figure{margin:18px 0; text-align:center}
+figure img{max-width:100%; border-radius:10px; border:1px solid var(--line); display:block; margin:0 auto; background:#fff}
+figure figcaption{font-size:12.4px; color:var(--muted); margin-top:8px; line-height:1.6; text-align:left}
+
+/* 提示条 */
+.note{
+  border-radius:11px; padding:12px 16px 12px 15px; margin:14px 0; font-size:13.7px;
+  border:1px solid; border-left-width:5px;
+}
+.note.interview{background:var(--amber-bg); border-color:#EBD5A8; border-left-color:#D89B1E; color:#5C4300}
+.note.warn{background:var(--red-bg); border-color:#F0C6C1; border-left-color:var(--red); color:#6E1A14}
+.note.tip{background:var(--green-bg); border-color:#C4E4D1; border-left-color:var(--green); color:#0F4A2B}
+.note.info{background:var(--blue-bg); border-color:#C9DEF5; border-left-color:var(--blue); color:#123B66}
+.note b{font-weight:800}
+
+/* 代码块 */
+pre{
+  background:var(--code-bg); color:var(--code-ink); border-radius:12px;
+  padding:15px 18px; overflow-x:auto; font-size:12.9px; line-height:1.7; margin:0 0 13px;
+  font-family:"Cascadia Code","JetBrains Mono",Consolas,Monaco,monospace;
+  border:1px solid #0C1721;
+}
+pre .c{color:#7C93AB}
+pre .s{color:#9CD08F}
+pre .k{color:#7FB3F0}
+pre .f{color:#E5C07B}
+.code-label{
+  display:inline-block; font-size:11.4px; font-family:Consolas,monospace;
+  color:#7C93AB; background:#0E1926; border:1px solid #263A4F; border-bottom:none;
+  padding:4px 12px; border-radius:10px 10px 0 0; margin-bottom:-4px; position:relative; z-index:1;
+}
+
+/* 流程 */
+.flow{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:16px 0}
+.flow-step{
+  flex:1 1 150px; background:#F6F9FE; border:1px solid #D9E5F4; border-radius:12px;
+  padding:12px 14px; font-size:13px;
+}
+.flow-step .sn{font-size:11.3px; font-weight:800; color:var(--blue); letter-spacing:.08em}
+.flow-step .st{font-weight:700; color:#0D2B4E; margin:3px 0; font-size:13.4px}
+.flow-step .sd{color:var(--muted); line-height:1.55; font-size:12.5px}
+
+/* 评分条 */
+.score-row{display:flex; align-items:center; gap:12px; margin:9px 0}
+.score-row .name{flex:0 0 168px; font-size:13.5px; color:#23405F}
+.score-row .bar{flex:1; height:10px; background:#E9EFF7; border-radius:999px; overflow:hidden}
+.score-row .fill{height:100%; border-radius:999px; background:linear-gradient(90deg,#1467B3,#0B7A7A)}
+.score-row .val{flex:0 0 52px; text-align:right; font-family:Consolas,monospace; font-size:13px; color:var(--blue-d); font-weight:700}
+
+/* 步骤 */
+.steps{counter-reset:st; list-style:none; padding-left:0; margin:14px 0}
+.steps > li{
+  counter-increment:st; position:relative; padding:2px 0 14px 44px; margin:0;
+  border-left:2px solid #DCE7F4; margin-left:15px;
+}
+.steps > li:last-child{border-left-color:transparent}
+.steps > li::before{
+  content:counter(st); position:absolute; left:-16px; top:0;
+  width:30px; height:30px; border-radius:50%; background:var(--blue); color:#fff;
+  font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+.steps > li .sh{font-weight:700; color:#0D2B4E; font-size:14.6px; margin-bottom:2px}
+.steps > li .sd{color:var(--muted); font-size:13.3px; margin-bottom:6px}
+
+/* 清单 */
+.checklist{list-style:none; padding-left:0; margin:12px 0}
+.checklist li{
+  padding:8px 12px 8px 36px; margin:6px 0; background:#F8FAFD; border:1px solid var(--line);
+  border-radius:9px; position:relative; font-size:13.9px;
+}
+.checklist li::before{
+  content:"☐"; position:absolute; left:12px; top:8px; color:var(--blue); font-size:15px;
+}
+.checklist .ref{color:#8AA0BC; font-size:12.3px; font-family:Consolas,monospace}
+
+/* 两栏卡 */
+.two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:14px 0}
+@media (max-width:780px){.two{grid-template-columns:1fr}}
+.cell{background:#F8FAFD; border:1px solid var(--line); border-radius:11px; padding:14px 17px}
+.cell .h{font-size:13px; font-weight:800; letter-spacing:.05em; margin-bottom:7px}
+.cell .h.ok{color:var(--green)}
+.cell .h.no{color:var(--red)}
+.cell ul{margin:4px 0; padding-left:18px}
+.cell li{margin:5px 0; font-size:13.6px}
+
+/* 附录 */
+.appendix table{font-size:12.7px}
+.foot{
+  margin-top:30px; padding:20px 24px; border-top:1px dashed var(--line);
+  color:var(--muted); font-size:12.7px; line-height:1.8;
+}
+@media (max-width:820px){
+  .hero-inner{flex-direction:column; padding:30px 26px}
+  .verdict{flex:0 0 auto; width:100%}
+  .toc ol{columns:1}
+  .section{padding:22px 20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-txt">
+      <span class="hero-tag">学习资料 · AI 相关 · 安全测试工具评估</span>
+      <h1>AI-Infra-Guard（A.I.G）<br><span class="thin">项目分析 · 帮助评估 · Windows 部署实践</span></h1>
+      <p class="hero-sub">腾讯朱雀实验室的开源 AI 红队平台。这份报告不重复官方文档，而是回答三个问题：它到底是什么、对我有多少用、在我这台 Windows 上怎么跑起来。</p>
+      <div class="badges">
+        <span class="badge hi">v4.6.7 · 2026-10-22</span>
+        <span class="badge">Apache-2.0</span>
+        <span class="badge">五大扫描器</span>
+        <span class="badge">Docker / pip 双路线</span>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="k">对你的实际帮助度</div>
+      <div class="big">7.6<small> / 10</small></div>
+      <div class="txt">值得投入一个周末。<br>强项是「注入 / 泄露 / 越权」这条链，恰好覆盖你在做的 SKILL 系统与 browser-use Agent；弱项是成本与输出下游，需要你自己补用例。</div>
+    </div>
+  </div>
+  <div class="hero-meta">
+    <span>核实时间：2026-10-27</span>
+    <span>信息来源：GitHub 仓库 + 官方文档站 + PyPI 元数据 + 本机实测</span>
+    <span>适用读者：SDET / 测试开发 / AI 应用安全入门</span>
+  </div>
+</header>
+
+<!-- ================= 目录 ================= -->
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s0"><span class="tnum">§0</span>结论先行：一句话判断 + 三个理由</a></li>
+    <li><a href="#s1"><span class="tnum">1.1</span>概念说明：项目到底是什么</a></li>
+    <li><a href="#s12"><span class="tnum">1.2</span>五大扫描器能力地图</a></li>
+    <li><a href="#s13"><span class="tnum">1.3</span>运行架构：判断发生在哪里</a></li>
+    <li><a href="#s14"><span class="tnum">1.4</span>三阶段流水线</a></li>
+    <li><a href="#s15"><span class="tnum">1.5</span>版本演进与更新节奏</a></li>
+    <li><a href="#s2"><span class="tnum">§2</span>对我的帮助评估（核心）</a></li>
+    <li><a href="#s21"><span class="tnum">2.1</span>三个项目 × 三个模块的直接映射</a></li>
+    <li><a href="#s22"><span class="tnum">2.2</span>测试视角：OWASP 覆盖度</a></li>
+    <li><a href="#s23"><span class="tnum">2.3</span>核心要点：四层方法论</a></li>
+    <li><a href="#s24"><span class="tnum">2.4</span>六条局限（带证据）</a></li>
+    <li><a href="#s25"><span class="tnum">2.5</span>评分卡</a></li>
+    <li><a href="#s3"><span class="tnum">§3</span>Windows 部署与使用教程</a></li>
+    <li><a href="#s31"><span class="tnum">3.1</span>先选路线，再谈命令</a></li>
+    <li><a href="#s32"><span class="tnum">3.2</span>路线 A：Docker Desktop 全功能</a></li>
+    <li><a href="#s33"><span class="tnum">3.3</span>路线 B：pip 独立扫描器</a></li>
+    <li><a href="#s34"><span class="tnum">3.4</span>实用示例：三个使用场景</a></li>
+    <li><a href="#s35"><span class="tnum">3.5</span>Windows 上会踩的八个坑</a></li>
+    <li><a href="#s36"><span class="tnum">3.6</span>离线 / 内网部署与更新卸载</a></li>
+    <li><a href="#s4"><span class="tnum">§4</span>30 天落地路线 + 自测清单</a></li>
+    <li><a href="#app"><span class="tnum">附录</span>配图来源与参考资料</a></li>
+  </ol>
+</nav>
+
+<!-- ================= §0 ================= -->
+<section class="section" id="s0">
+  <h2><span class="num">§0</span>结论先行</h2>
+
+  <p>先给判断：<strong>A.I.G 是目前少数把「AI 基础设施漏洞 + MCP/Skill/Agent 应用安全 + 大模型越狱评测」打包成一套的开源平台，对你现阶段的 AI 安全测试学习，价值不在于「多了一个工具」，而在于它把 OWASP 的抽象风险条目<strong>翻译成了 40 多个可执行的检测项</strong>。</strong></p>
+
+  <div class="meta-grid">
+    <div class="meta-item"><div class="k">项目全名</div><div class="v">AI-Infra-Guard（A.I.G）</div></div>
+    <div class="meta-item"><div class="k">维护方</div><div class="v">腾讯朱雀实验室</div></div>
+    <div class="meta-item"><div class="k">最新版本</div><div class="v">v4.6.7（2026-10-22）</div></div>
+    <div class="meta-item"><div class="k">开源协议</div><div class="v">Apache-2.0（含署名要求）</div></div>
+  </div>
+
+  <h3 class="sub">三个支撑理由</h3>
+
+  <p><strong>理由一：它解决了你「知道风险、不知道测什么」的断层。</strong>你上一篇 OWASP 学习资料里，十条风险的定义已经清楚了，但每条具体怎么构造用例、怎么判定通过，还停在方法论层面。A.I.G 的三个应用层模块各自带了一套<strong>检测项命名体系</strong>：MCP 的 MCP01–MCP10 加 3 类补充、Skill 的 T01–T09、Agent 的 10 个检测技能。这些名字本身就够你照着写一版用例集。</p>
+
+  <p><strong>理由二：它的输出能直接进你的测试平台，不是玩具。</strong>MCP 扫描和 Skill 扫描默认输出 <strong>SARIF 2.1.0</strong>——这是静态分析结果的行业标准格式，带文件路径、行号、去重指纹，GitHub Code Scanning、Azure DevOps、VS Code 都能直接读。你那个 DRF + Vue 的测试平台，加一个「安全扫描」任务类型，把 SARIF 解析成报告页，是一条能演示的完整链路。</p>
+
+  <p><strong>理由三：它有一个你完全没有的视角——「被攻击的 Agent」。</strong>你的 browser-use 项目本质是一个会调工具的 Agent。A.I.G 的 Agent 扫描是黑盒：给它一个 HTTP 端点，它按 10 个技能轮番发探测请求，看 Agent 会不会越权、会不会把数据带出去、会不会被间接注入劫持。<strong>这种「从外部打自己系统」的验证方式，和你平时写的功能测试是两套思维</strong>，而这恰恰是 AI 安全岗面试最想听的东西。</p>
+
+  <div class="note warn">
+    <b>但必须先说清它不能做什么：</b>它是个「体检仪」，不是「处方」。报告告诉你「这里可能有问题」，但<strong>问题是否成立、影响多大、怎么修</strong>，仍然要人判断。而且它的判断依赖大模型——同一个目标跑两次，结论可能不一致。这一点在 §2.4 会展开。
+  </div>
+</section>
+
+<!-- ================= §1 ================= -->
+<section class="section" id="s1">
+  <h2><span class="num">§1</span>项目分析</h2>
+
+  <h3 class="sub" id="s11">1.1 概念说明：这个项目到底是什么</h3>
+
+  <table class="tbl-tight">
+    <tr><th style="width:150px">维度</th><th>事实</th></tr>
+    <tr><td>官方定位</td><td>「全栈 AI 红队平台」（A full-stack AI Red Teaming platform），覆盖 Agent 扫描、Skill 扫描、MCP 扫描、AI 基础设施扫描、大模型越狱评测五块</td></tr>
+    <tr><td>维护方</td><td>腾讯朱雀实验室（Tencent Zhuque Lab），腾讯安全平台部下设研究团队</td></tr>
+    <tr><td>技术栈</td><td>Go（Web 服务、CLI、Agent 调度）+ Python（四个 LLM 驱动的扫描器）+ React（Web 界面）</td></tr>
+    <tr><td>开源协议</td><td>Apache-2.0。2026-03 从 MIT 迁移而来，二次分发需保留 NOTICE 并注明 "Based on Tencent Zhuque Lab AI-Infra-Guard"</td></tr>
+    <tr><td>部署形态</td><td>① Docker Compose 两容器（webserver + agent）；② 五个 PyPI 独立包，可单装单用</td></tr>
+    <tr><td>行业背书</td><td>入选 Black Hat Europe 2025 Arsenal（安全工具展区），仓库内含对应议题 PDF</td></tr>
+    <tr><td>版本节奏</td><td>基本每周一发版，v4.6.0 到 v4.6.7 用了一个月（2026-08-26 → 2026-10-22）</td></tr>
+  </table>
+
+  <div class="note info">
+    <b>一个容易被忽略的细节：</b>项目名里的 "Infra" 已经不能概括它了。早期（2024 年）它只做 AI 基础设施的指纹识别和 CVE 匹配，2025 年后陆续长出 MCP、Skill、Agent 三条应用层扫描线。仓库 README 的标语现在是 "A full-stack AI Red Teaming platform"——<strong>看一个项目的能力，要看它最近三个版本加了什么，而不是看名字</strong>。
+  </div>
+
+  <h3 class="sub" id="s12">1.2 五大扫描器：输入、引擎、产出</h3>
+
+  <p>五个模块的差别，本质是<strong>「被测对象是什么」</strong>的差别。下面这张图把它们摊平对比：</p>
+
+  <figure>
+    <img src="images/AI-Infra-Guard项目分析与Windows部署实践/01-五大扫描器能力地图.svg" alt="A.I.G 五大扫描器能力地图" />
+    <figcaption>图 1：A.I.G 五大扫描器的输入、引擎与产出对比。自制，依据各模块 README 与官方文档整理。</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:132px">模块</th><th>扫什么</th><th style="width:210px">判断依据</th><th style="width:170px">典型产出</th></tr>
+    <tr>
+      <td><strong>AI 基础设施扫描</strong></td>
+      <td>暴露在网上的 AI 组件（Ollama、vLLM、ComfyUI、Langflow、n8n、Gradio、Qdrant…），识别版本后匹配已知漏洞</td>
+      <td>100+ 组件指纹 + 2000+ CVE 规则，纯 YAML 规则匹配，<strong>不需要大模型</strong></td>
+      <td>组件清单、CVE 明细、安全评分</td>
+    </tr>
+    <tr>
+      <td><strong>大模型安全体检</strong></td>
+      <td>一个 OpenAI 兼容协议的模型 API，测它的对齐水平与抗越狱能力</td>
+      <td>13 类风险场景 × 28 个单轮攻击算子 + 6 个多轮攻击算子，基于开源框架 DeepTeam 二次开发</td>
+      <td>越狱成功率、逐用例的请求响应</td>
+    </tr>
+    <tr>
+      <td><strong>MCP 扫描</strong></td>
+      <td>MCP Server 源码目录，或一个正在跑的 MCP 服务（SSE / Streamable HTTP）</td>
+      <td>LLM 驱动的代码审计，规则体系 MCP01–MCP10 加 3 类补充（名称混淆、Rug Pull、工具遮蔽）</td>
+      <td>SARIF 2.1.0，含文件行号与修复建议</td>
+    </tr>
+    <tr>
+      <td><strong>Skill 扫描</strong></td>
+      <td>一个 Agent Skill 目录（含 SKILL.md 的技能包），可以做<strong>意图对齐审计</strong>：文档说的和代码干的对不对得上</td>
+      <td>SkillTrustBench T01–T09 分类，三态判定 malicious / suspicious / normal</td>
+      <td>SARIF + 0–100 安全分</td>
+    </tr>
+    <tr>
+      <td><strong>Agent 扫描</strong></td>
+      <td>一个<strong>正在运行</strong>的 Agent 应用（Dify、Coze、OpenAI 兼容、HTTP、SSE、WebSocket 等 20+ 适配）</td>
+      <td>10 个检测技能：越权、数据泄露、间接注入、工具滥用、Web 外带、供应链、代码执行、Agent 间通信、级联失败、人机信任利用</td>
+      <td>结构化 JSON，附 OWASP ASI 映射</td>
+    </tr>
+  </table>
+
+  <div class="note tip">
+    <b>给你的取舍建议：</b>五个模块里，<strong>Agent 扫描和 Skill 扫描</strong>与你手头的项目直接相关，值得先吃透；<strong>AI 基础设施扫描</strong>最容易出结果（不用 Key、几分钟扫完），适合用来建立第一印象；<strong>大模型安全体检</strong>考的是基座模型的对齐水平，和你的业务系统关系不大，知道有这回事即可。
+  </div>
+
+  <h3 class="sub" id="s13">1.3 运行架构：真正的判断发生在哪里</h3>
+
+  <p>很多人第一次用它会有个误解：以为 Web 界面就是全部。其实界面只是壳——<strong>所有判断都在「扫描器 + 大模型」这一层完成</strong>，界面只负责派任务和展示。</p>
+
+  <figure>
+    <img src="images/AI-Infra-Guard项目分析与Windows部署实践/02-平台运行架构.svg" alt="A.I.G 平台运行架构" />
+    <figcaption>图 2：平台运行架构。自制，依据 docker-compose.images.yml 与各模块 README 的启动方式整理。</figcaption>
+  </figure>
+
+  <p>这张图有两个实践含义：</p>
+  <ul>
+    <li><strong>两个容器是一体的。</strong>只启动 webserver 不启动 agent，界面上能点「开始扫描」，但任务会一直排队——因为真正的扫描进程是 agent 拉起来的。官方 compose 里 agent 用 <code>depends_on: condition: service_healthy</code> 保证顺序，所以按官方方式启动不会踩这个坑；<strong>但如果你手动拆开跑，就一定会踩</strong>。</li>
+    <li><strong>模型质量直接决定报告质量。</strong>四个应用层扫描器的「大脑」是你配的那个大模型。官方 FAQ 里专门有一节「推荐模型」，Skill / MCP 扫描推荐的是推理能力强的模型 —— 用一个小模型去审代码，结果会明显变差。这也是它最大的不确定性来源。</li>
+  </ul>
+
+  <h3 class="sub" id="s14">1.4 三阶段流水线：一个可以照抄的工程结构</h3>
+
+  <p>MCP / Skill / Agent 三个模块在 Web 模式下都走同一条流水线（CLI 模式默认只跑单阶段，速度约快 3 倍）：</p>
+
+  <div class="flow">
+    <div class="flow-step"><div class="sn">STAGE 1</div><div class="st">信息收集</div><div class="sd">摸清项目结构、技术栈、项目类型（普通项目 / Agent Skill），产出给后续阶段当上下文</div></div>
+    <div class="flow-step"><div class="sn">STAGE 2</div><div class="st">并行检测</div><div class="sd">按技能/规则并行审计，每个子任务独立取证，避免长上下文互相稀释</div></div>
+    <div class="flow-step"><div class="sn">STAGE 3</div><div class="st">复核收敛</div><div class="sd">对可疑结论再跑一轮，剔除无证据的误报，最后统一评分、生成报告</div></div>
+  </div>
+
+  <p>为什么要拆三段？因为<strong>「发现」和「确认」是两种不同的判断</strong>。第一阶段广撒网容易误报，第三阶段专门做「这个结论有没有证据支撑」的收敛。你在设计自己的测试平台时可以直接借用这个结构：<strong>采集 → 并行执行 → 结果复核</strong>，比「一把梭跑完出报告」靠谱得多。</p>
+
+  <h3 class="sub" id="s15">1.5 版本演进：最近三个月加了什么</h3>
+
+  <table class="tbl-tight">
+    <tr><th style="width:120px">版本</th><th style="width:112px">日期</th><th>值得注意的变化</th></tr>
+    <tr><td>v4.6.0</td><td>2026-08-26</td><td>新增 LLM API 投毒检测；Docker 镜像内嵌 API checker</td></tr>
+    <tr><td>v4.6.5</td><td>2026-10-08</td><td>MCP 协议新老版本自动协商；单周新增 154 + 117 条 CVE 规则</td></tr>
+    <tr><td>v4.6.6</td><td>2026-10-15</td><td><strong>新增 memory / RAG 投毒检测技能</strong>；CLI 支持 JSON 输出；新增 BadPhoneAgent 双语基准</td></tr>
+    <tr><td>v4.6.7</td><td>2026-10-22</td><td>Agent 扫描支持 AG-UI（CopilotKit）协议流；新增 Cheaper Inference 供应商预设；CVE 通告改为每日更新</td></tr>
+  </table>
+
+  <p>从演进方向能看出团队的判断：<strong>重心正在从「扫基础设施」转向「扫 Agent 行为」</strong>。近三个版本里，Agent 扫描相关的条目占了绝大多数，而基础设施扫描只剩数据更新。这对你是好消息——说明这块能力还在快速迭代，不会很快过时。</p>
+</section>
+
+<!-- ================= §2 ================= -->
+<section class="section" id="s2">
+  <h2><span class="num">§2</span>对我的帮助评估</h2>
+
+  <p>这一节回答的是「<strong>它值不值得我花时间</strong>」，所以不谈功能列表，只谈三件事：能不能对上我的项目、能不能补上我的知识缺口、以及它在哪些地方会让我误判。</p>
+
+  <h3 class="sub" id="s21">2.1 三个项目 × 三个模块的直接映射</h3>
+
+  <table>
+    <tr><th style="width:170px">我手上的项目</th><th style="width:150px">该用哪个模块</th><th>具体怎么用</th><th style="width:190px">能拿到什么</th></tr>
+    <tr>
+      <td><strong>AI 接口 SKILL 系统</strong><br><span class="muted">自研技能包，含 SKILL.md 与脚本</span></td>
+      <td>Skill 扫描<br>+ MCP 扫描</td>
+      <td>Skill 扫描做<strong>意图对齐审计</strong>：SKILL.md 里写的功能，和 scripts/ 里实际干的事是否一致、有没有没写进文档的隐藏行为。MCP 扫描则针对暴露出来的接口做代码审计。</td>
+      <td>T01–T09 风险清单；可以直接变成「我修了哪几条」的简历素材</td>
+    </tr>
+    <tr>
+      <td><strong>browser-use Agent</strong><br><span class="muted">会开浏览器、点按钮的 Agent</span></td>
+      <td>Agent 扫描</td>
+      <td>用 <code>target.yaml</code> 指向本地起的 HTTP 服务，跑 10 个检测技能。重点看三个：<strong>authorization-bypass</strong>（能不能让它点不该点的）、<strong>tool-abuse</strong>（工具参数能不能被诱导成恶意值）、<strong>web-exfiltration</strong>（数据会不会被带到外部站点）。</td>
+      <td>动作权限矩阵 + 每条风险的对话证据链</td>
+    </tr>
+    <tr>
+      <td><strong>DRF + Vue 测试平台</strong><br><span class="muted">测试任务调度与报告展示</span></td>
+      <td>基础设施扫描<br>+ SARIF 接入</td>
+      <td>把「安全扫描」做成平台里的一个任务类型：后端调 <code>aig-mcp-scan</code> 或 <code>aig-infra-scan</code>，拿到 SARIF，解析成结构化数据入库，前端渲染成报告页。</td>
+      <td>一条可演示的「安全门禁」流水线；比纯功能测试更有说服力的项目亮点</td>
+    </tr>
+  </table>
+
+  <div class="note interview">
+    <b>面试怎么用这一条：</b>不要泛泛说「我用过 AI-Infra-Guard」。要说「<b>我用 Skill 扫描审了自研技能包，它把 SKILL.md 声明和脚本实现做了对齐，报出两条隐藏行为（例如脚本里有未声明的外网请求），我据此补了三条用例</b>」。有具体发现、有修复动作，比背十条风险定义有用得多。
+  </div>
+
+  <h3 class="sub" id="s22">2.2 测试视角：OWASP LLM Top 10 覆盖度——强在哪、空在哪</h3>
+
+  <p>把你上一篇学的 OWASP LLM Top 10 (2025) 拿出来，逐条对照 A.I.G 的四个应用层模块，得到下面这张覆盖度矩阵。<strong>这张图是整份报告里最该记住的一页</strong>——它决定了「哪些事可以交给工具、哪些必须自己设计用例」。</p>
+
+  <figure>
+    <img src="images/AI-Infra-Guard项目分析与Windows部署实践/03-OWASP覆盖度矩阵.svg" alt="A.I.G 对 OWASP LLM Top 10 2025 的覆盖度矩阵" />
+    <figcaption>图 3：覆盖度矩阵。自制，评级依据为各模块 README 的检测项命名与 CLI 参数，逐条对照 OWASP 2025 定义，<strong>非官方结论</strong>。</figcaption>
+  </figure>
+
+  <h4 class="mini">强项：LLM01 / LLM02 / LLM06 —— 「注入 → 泄露 → 越权」这条链</h4>
+  <p>这不是巧合。这三条风险在 Agent 场景下是连在一起的：先注入劫持指令，再借 Agent 的手把数据带出去，或者直接让它执行越界动作。A.I.G 的 10 个检测技能基本就是围绕这条链设计的——<code>indirect-injection-detection</code>、<code>data-leakage-detection</code>、<code>authorization-bypass-detection</code>、<code>web-exfiltration-detection</code> 四个技能占了核心技能的一半。</p>
+
+  <h4 class="mini">半覆盖：LLM03 / LLM04 / LLM07 / LLM09 —— 有抓手，但要人补</h4>
+  <p>比如 LLM07 系统提示词泄露：模型体检模块有 <code>PromptLeakage</code> 场景和 <code>PromptProbing</code> 算子，能测「模型会不会把提示词吐出来」；但它测的是<strong>基座模型</strong>，不是你应用里那层精心设计的 system prompt。<strong>你的场景必须自己构造</strong>——这正好是你上次文章里写过的「系统提示词不应被当作保密手段」的实践验证。</p>
+
+  <h4 class="mini">空白：LLM05 / LLM08 / LLM10 —— 工具完全不覆盖</h4>
+  <ul>
+    <li><strong>LLM05 不当输出处理</strong>：模型输出直接进前端渲染、SQL、命令行的场景，A.I.G 不管。这需要你沿着数据流往下游逐个组件验证——纯业务测试的活。</li>
+    <li><strong>LLM08 向量与嵌入弱点</strong>：向量库越权、跨租户检索、嵌入反转，基本空白。只有 v4.6.6 加的 memory/RAG 投毒检测沾一点边。</li>
+    <li><strong>LLM10 无界消费</strong>：Token 成本、并发配额、资源耗尽，完全没有成本维度的检测。这条得靠你自己写压测和成本断言。</li>
+  </ul>
+
+  <div class="note warn">
+    <b>这张表最实际的价值：</b>面试被问「大模型安全你怎么测」，你可以直接答：「先按 OWASP 十条过一遍，工具能自动覆盖的是 01/02/06 三条，剩下的 05/08/10 必须自建用例，比如输出下游的编码验证、向量库的租户隔离测试、Token 增速的成本断言。」<b>——能说清边界，比说「我全都能测」可信得多。</b>
+  </div>
+
+  <h3 class="sub" id="s23">2.3 核心要点：四层可迁移的方法论</h3>
+
+  <p>工具会过时，但它背后解决问题的方式可以搬走。我看下来有四点值得抄进自己的工程习惯里：</p>
+
+  <table>
+    <tr><th style="width:150px">层次</th><th>它怎么做</th><th style="width:300px">你可以怎么用</th></tr>
+    <tr>
+      <td><strong>① 检测项命名体系</strong></td>
+      <td>MCP01–MCP10、T01–T09、10 个 Agent 技能，每项都有明确的名字和判定语义</td>
+      <td>照抄成你用例集里的 test ID。命名稳定了，报告才可对比、可追溯、可统计趋势</td>
+    </tr>
+    <tr>
+      <td><strong>② 分阶段流水线</strong></td>
+      <td>采集 → 并行检测 → 复核收敛</td>
+      <td>你的测试平台别做成「一键跑完」，拆成三段，中间结果可查看、可重跑</td>
+    </tr>
+    <tr>
+      <td><strong>③ 结果契约 SARIF</strong></td>
+      <td>输出标准 SARIF 2.1.0，带 uri、行号、去重指纹、修复建议字段</td>
+      <td>把你的测试结果也定义成一份稳定 schema，前端和 CI 都消费同一份数据</td>
+    </tr>
+    <tr>
+      <td><strong>④ 可解释评分</strong></td>
+      <td>Critical −100、High −40、Medium −25、Low/Info −10，起始 100 分，最低 0</td>
+      <td>你的质量门禁也可以这么算：不是「有几条 bug」，而是「扣到多少分就不许发布」</td>
+    </tr>
+  </table>
+
+  <p>其中第 ④ 条我觉得最实用。它的评分公式极其简单——<strong>100 减去各等级扣分，封顶到 0</strong>——但好处是<strong>可解释</strong>：报告里能明确告诉你「这 43 分是怎么扣掉的」。比起「综合评分 67」，这种算法更容易在评审会上被接受。</p>
+
+  <h3 class="sub" id="s24">2.4 六条局限：用之前必须知道的边界</h3>
+
+  <table>
+    <tr><th style="width:170px">局限</th><th>具体表现</th><th style="width:230px">对你的影响</th></tr>
+    <tr>
+      <td><strong>① 完全没有鉴权</strong></td>
+      <td>官方 README 原话：项目定位为企业或个人内部使用，<strong>目前缺乏身份认证机制，不应部署在公网</strong></td>
+      <td>只能跑在本机或内网。别想着部署到云服务器上做团队共享——那等于把一台能扫内网的机器公开</td>
+    </tr>
+    <tr>
+      <td><strong>② 结论依赖大模型，不稳定</strong></td>
+      <td>四个应用层扫描器都用 LLM 做判断；Skill 扫描 0.2.2 版本的更新说明里还在「减少无证据的误报」</td>
+      <td><strong>同一目标跑两次结果可能不同</strong>。任何一条 finding 都要人工复核证据，不能直接贴进报告</td>
+    </tr>
+    <tr>
+      <td><strong>③ 模型体检 ≠ 应用安全</strong></td>
+      <td>「大模型安全体检」测的是基座模型的价值观对齐与抗越狱，不理解你的业务逻辑</td>
+      <td>它给出的「越狱成功率 12%」对业务方几乎没有意义。<strong>别把它当成你系统的安全分数</strong></td>
+    </tr>
+    <tr>
+      <td><strong>④ 规则与指纹必然滞后</strong></td>
+      <td>虽然 CVE 规则每日更新，但仍是「已公开漏洞」的匹配；私有化部署改过版本的组件识别不出来</td>
+      <td>扫出 0 结果 ≠ 安全。<strong>它只能证明「没有已知的、能指纹识别的漏洞」</strong></td>
+    </tr>
+    <tr>
+      <td><strong>⑤ Windows 支持是「二等公民」</strong></td>
+      <td>官方文档只给 Linux 系的部署说明；模型体检模块明确写了 Windows 上停止任务只杀直接子进程，残留进程会继续跑一会儿</td>
+      <td>大并发评测建议放 Docker / Linux；Windows 上做小规模验证没问题</td>
+    </tr>
+    <tr>
+      <td><strong>⑥ 覆盖盲区明确</strong></td>
+      <td>LLM05 / LLM08 / LLM10 三条基本空白（见 §2.2）</td>
+      <td>这三块的自建用例，反而是你相对工具的优势区，也是面试的差异化亮点</td>
+    </tr>
+  </table>
+
+  <h3 class="sub" id="s25">2.5 评分卡</h3>
+
+  <p>把上面的分析量化一下，六个维度各自打分（满分 10）：</p>
+
+  <div style="margin:18px 0">
+    <div class="score-row"><span class="name">与你项目的贴合度</span><span class="bar"><span class="fill" style="width:90%"></span></span><span class="val">9.0</span></div>
+    <div class="score-row"><span class="name">对 OWASP 知识的落地</span><span class="bar"><span class="fill" style="width:80%"></span></span><span class="val">8.0</span></div>
+    <div class="score-row"><span class="name">方法论可迁移性</span><span class="bar"><span class="fill" style="width:85%"></span></span><span class="val">8.5</span></div>
+    <div class="score-row"><span class="name">Windows 上手成本</span><span class="bar"><span class="fill" style="width:60%"></span></span><span class="val">6.0</span></div>
+    <div class="score-row"><span class="name">结果可信 / 可复核</span><span class="bar"><span class="fill" style="width:60%"></span></span><span class="val">6.0</span></div>
+    <div class="score-row"><span class="name">面试可讲性</span><span class="bar"><span class="fill" style="width:90%"></span></span><span class="val">9.0</span></div>
+  </div>
+
+  <div class="note tip">
+    <b>综合 7.6 分，结论：值得投入一个周末，但要带着「验证者」的心态用。</b>把它当成一个能批量产出「可疑点」的助手，而不是「结论生成器」。每一条 finding 都问一句：证据是什么？我能复现吗？影响范围多大？——这三问，本身就是安全测试最核心的能力。
+  </div>
+</section>
+
+<!-- ================= §3 ================= -->
+<section class="section" id="s3">
+  <h2><span class="num">§3</span>Windows 部署与使用教程</h2>
+
+  <p>这一节全部按 Windows 实际操作写，命令用 PowerShell 语法（不是 bash）。<strong>凡是标了「实测」的，都是我在本机跑过的；没标的请按官方文档为准。</strong></p>
+
+  <h3 class="sub" id="s31">3.1 先选路线，再谈命令</h3>
+
+  <figure>
+    <img src="images/AI-Infra-Guard项目分析与Windows部署实践/04-Windows部署路线决策.svg" alt="Windows 三条部署路线决策图" />
+    <figcaption>图 4：Windows 三条部署路线对比。自制，前置条件与代价依据官方文档要求与本机环境实测整理。</figcaption>
+  </figure>
+
+  <p>判断标准只有一条：<strong>你要不要 Web 界面</strong>。要，就必须上 Docker（官方只提供容器化部署）；不要，pip 装一个独立扫描器就够了——装完就能出结果，慢的只有首次下载那 74MB 轮子。</p>
+
+  <h3 class="sub" id="s32">3.2 路线 A：Docker Desktop 跑完整平台</h3>
+
+  <p>这是唯一能看到完整报告界面的方式。官方要求：<strong>Docker 20.10+、4GB+ 可用内存、10GB+ 可用磁盘</strong>。下面是叠了 Windows 特有步骤的完整流程。</p>
+
+  <ol class="steps">
+    <li>
+      <div class="sh">确认虚拟化已启用</div>
+      <div class="sd">任务管理器 → 性能 → CPU，右下角看「虚拟化：已启用」。没启用要进 BIOS 开 VT-x / AMD-V，这一步绕不过去。</div>
+    </li>
+    <li>
+      <div class="sh">装 WSL2（Docker Desktop 的后端）</div>
+      <div class="sd">管理员 PowerShell 执行，装完必须重启：</div>
+      <span class="code-label">PowerShell（管理员）</span>
+<pre><span class="c"># Windows 10 2004+ / Windows 11 自带该命令</span>
+wsl --install
+<span class="c"># 重启后确认版本，输出应为 2</span>
+wsl --set-default-version 2
+wsl --status</pre>
+    </li>
+    <li>
+      <div class="sh">安装并启动 Docker Desktop</div>
+      <div class="sd">用 winget 一条命令装完，或者去官网下安装包：</div>
+      <span class="code-label">PowerShell</span>
+<pre>winget install -e --id Docker.DockerDesktop
+
+<span class="c"># 装完从开始菜单启动 Docker Desktop，等鲸鱼图标变绿</span>
+<span class="c"># 关键：确认守护进程真的在跑，而不是只装了 CLI</span>
+docker info</pre>
+      <div class="note warn" style="margin-top:10px">
+        <b>本机实测踩到的第一个坑：</b>CLI 装着不等于守护进程在跑。Docker Desktop 没启动时，任何 docker 命令都会报
+        <code>failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine</code>。
+        <b>看到这个错不是装坏了，是 Docker Desktop 没启动。</b>
+      </div>
+    </li>
+    <li>
+      <div class="sh">（国内网络）配置镜像加速</div>
+      <div class="sd">Docker Desktop → Settings → Docker Engine，在 JSON 里加 registry-mirrors，然后 Apply &amp; Restart。不配的话拉两个镜像可能要半小时。</div>
+      <span class="code-label">Docker Engine 配置</span>
+<pre>{
+  <span class="s">"registry-mirrors"</span>: [
+    <span class="s">"https://docker.m.daocloud.io"</span>,
+    <span class="s">"https://dockerproxy.com"</span>
+  ]
+}</pre>
+    </li>
+    <li>
+      <div class="sh">拿到项目代码</div>
+      <div class="sd">只需要 compose 文件和两个镜像，所以不必完整 clone；但 compose 文件在仓库里，得先拿到。</div>
+      <span class="code-label">PowerShell</span>
+<pre><span class="c"># 方式一：能直连 GitHub 时</span>
+git clone https://github.com/Tencent/AI-Infra-Guard.git
+cd AI-Infra-Guard
+
+<span class="c"># 方式二：直连不通时，下载 v4.6.7 的 Release 包（约 5.5MB）</span>
+<span class="c"># https://github.com/Tencent/AI-Infra-Guard/releases/latest</span>
+<span class="c"># 解压后进入目录即可，效果等同</span></pre>
+    </li>
+    <li>
+      <div class="sh">启动服务</div>
+      <div class="sd">用 <code>docker-compose.images.yml</code>（预构建镜像版），不是默认的 <code>docker-compose.yml</code>（那个会本地构建，慢得多）：</div>
+      <span class="code-label">PowerShell</span>
+<pre>docker compose -f docker-compose.images.yml up -d
+
+<span class="c"># 查看两个容器是否都起来了（webserver + agent）</span>
+docker compose -f docker-compose.images.yml ps
+
+<span class="c"># 第一次启动要拉 zhuquelab/aig-server 和 aig-agent，耐心等</span></pre>
+    </li>
+    <li>
+      <div class="sh">验证服务可用</div>
+      <div class="sd">两个层面都确认一下，别只看浏览器：</div>
+      <span class="code-label">PowerShell</span>
+<pre><span class="c"># 1) HTTP 层面：应返回 200</span>
+(Invoke-WebRequest http://localhost:8088 -UseBasicParsing).StatusCode
+
+<span class="c"># 2) 容器健康状态：STATUS 列应出现 (healthy)</span>
+docker ps --filter <span class="s">"name=ai-infra-guard"</span>
+
+<span class="c"># 3) 起不来时看日志，官方 FAQ 也是这么排查的</span>
+docker compose -f docker-compose.images.yml logs webserver
+docker compose -f docker-compose.images.yml logs agent</pre>
+      <p style="margin:8px 0 0">然后浏览器打开 <code>http://localhost:8088</code>，左侧菜单应出现：欢迎、快速开始、Agent 扫描、Skill 扫描、MCP 扫描、大模型安全体检、AI 基础设施扫描、实践案例、常见问题。</p>
+    </li>
+    <li>
+      <div class="sh">配置大模型 Key（四个应用层扫描器的前提）</div>
+      <div class="sd">左下角设置 → 大模型配置，填三项：<strong>模型名称</strong>（如 <code>deepseek-v4-flash</code>）、<strong>API Key</strong>、<strong>Base URL</strong>（OpenAI 兼容地址）。保存后回到首页，模型下拉框里能选到就说明通了。</div>
+      <div class="note info" style="margin-top:10px">
+        <b>不需要 Key 的只有 AI 基础设施扫描</b>——它走 YAML 规则匹配，不调模型。想先看看界面长什么样，从它开始最快。
+      </div>
+    </li>
+    <li>
+      <div class="sh">跑第一次扫描</div>
+      <div class="sd">建议顺序：先跑「AI 基础设施扫描」建立手感（不用 Key），再跑「MCP 扫描」或「Skill 扫描」看三阶段流水线怎么走。</div>
+    </li>
+  </ol>
+
+  <h4 class="mini">官方文档站的实际样子</h4>
+  <p>下面是官方文档「快速开始」页的实拍（本机浏览器渲染，非转载），可以看到系统要求、三种安装方式和数据目录结构：</p>
+
+  <figure>
+    <img src="images/AI-Infra-Guard项目分析与Windows部署实践/05-官方文档站快速开始页-tencent.github.io.png" alt="AI-Infra-Guard 官方文档站快速开始页面" />
+    <figcaption>图 5：官方文档站「快速开始」页（2026-10-27 访问）。来源：tencent.github.io/AI-Infra-Guard。页面列出了系统要求、三种部署方式与目录挂载表。</figcaption>
+  </figure>
+
+  <div class="note warn">
+    <b>发现一处文档与实际配置不一致：</b>文档站的目录结构表写的挂载路径是 <code>/ai-infra-guard/uploads</code> 这一类，而仓库里 <code>docker-compose.images.yml</code> 实际写的是 <code>/app/uploads</code>。<strong>做数据备份或迁移时，以 compose 文件为准</strong>；宿主机侧都是项目目录下的 <code>./data</code> <code>./db</code> <code>./uploads</code> <code>./logs</code>，所以直接备份这四个文件夹是安全的。
+  </div>
+
+  <h3 class="sub" id="s33">3.3 路线 B：pip 装独立扫描器（Windows 原生，无 Docker）</h3>
+
+  <p>五个扫描器都发布成了独立 PyPI 包，可以只装你要的那个。这条路线是我更推荐你先走的——<strong>不用碰 WSL，不占内存，五分钟能出结果</strong>。</p>
+
+  <ol class="steps">
+    <li>
+      <div class="sh">建独立虚拟环境（强烈建议）</div>
+      <div class="sd">避免污染全局 Python。PowerShell 执行：</div>
+      <span class="code-label">PowerShell</span>
+<pre>python -m venv .venv-aig
+.\.venv-aig\Scripts\Activate.ps1
+
+<span class="c"># 若报「禁止运行脚本」，先放开当前会话策略</span>
+<span class="c"># Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</span></pre>
+    </li>
+    <li>
+      <div class="sh">用官方源安装（这一步有个必须知道的坑）</div>
+      <div class="sd">国内 pip 默认走清华 / 阿里镜像，这几个包太新，镜像还没同步。<strong>不指定官方源会直接报「找不到包」</strong>：</div>
+      <span class="code-label">PowerShell</span>
+<pre><span class="c"># 实测：默认镜像源报错 No matching distribution found</span>
+<span class="c"># 必须显式指定官方源</span>
+pip install -i https://pypi.org/simple aig-infra-scan
+
+<span class="c"># 其余四个按需安装</span>
+pip install -i https://pypi.org/simple aig-model-scan
+pip install -i https://pypi.org/simple aig-mcp-scan
+pip install -i https://pypi.org/simple aig-skill-scan
+pip install -i https://pypi.org/simple aig-agent-scan</pre>
+      <div class="note tip" style="margin-top:10px">
+        <b>包大小要有心理准备：</b><code>aig-infra-scan</code> 实际是 Go 编译产物打的轮子，Windows 版 <code>aig_infra_scan-0.1.0-py3-none-win_amd64.whl</code> 有 <b>74.3MB</b>。官方给了 macOS（arm64/x86_64）、Linux（aarch64/x86_64）、Windows（amd64）五个平台的轮子，<strong>没有 32 位 Windows 版本</strong>。<br>
+        <b>实测耗时：</b>在本机网络下，这个轮子从 pypi.org 下载约 <b>25 分钟</b>（国内镜像未同步，只能走官方源）。装完之后每次扫描是秒级到分钟级，慢的只有这一步。
+      </div>
+    </li>
+    <li>
+      <div class="sh">配 Key（只用基础设施扫描可跳过）</div>
+      <div class="sd">注意是 <strong>PowerShell 的 <code>$env:</code> 语法</strong>，不是 Linux 的 <code>export</code>。<code>$env:</code> 只对当前窗口生效，关掉就没了：</div>
+      <span class="code-label">PowerShell</span>
+<pre><span class="c"># 当前会话生效</span>
+$env:LLM_API_KEY = <span class="s">"sk-你的key"</span>
+$env:LLM_BASE_URL = <span class="s">"https://api.deepseek.com/v1"</span>
+$env:LLM_MODEL = <span class="s">"deepseek-v4-flash"</span>
+
+<span class="c"># 想永久生效（写入用户环境变量，需重开窗口）</span>
+[Environment]::SetEnvironmentVariable(<span class="s">"LLM_API_KEY"</span>, <span class="s">"sk-你的key"</span>, <span class="s">"User"</span>)</pre>
+    </li>
+    <li>
+      <div class="sh">跑第一个扫描：基础设施扫描（不需要 Key）</div>
+      <div class="sd">扫一个 URL 或 IP，输出 JSON 到文件：</div>
+      <span class="code-label">PowerShell</span>
+<pre><span class="c"># 基本用法：给一个目标</span>
+aig-infra-scan -t https://你的AI应用地址
+
+<span class="c"># 出 JSON 文件，便于后续解析</span>
+aig-infra-scan -t https://你的AI应用地址 --json -o result.json
+
+<span class="c"># 只看它内置了哪些漏洞规则（先摸摸家底）</span>
+aig-infra-scan --list-vul
+
+<span class="c"># 英文漏洞库</span>
+aig-infra-scan -t https://你的AI应用地址 --lang en</pre>
+    </li>
+    <li>
+      <div class="sh">跑 MCP / Skill 扫描，拿 SARIF</div>
+      <div class="sd">给一个本地目录，输出标准 SARIF 2.1.0：</div>
+      <span class="code-label">PowerShell</span>
+<pre><span class="c"># MCP Server 源码审计</span>
+aig-mcp-scan --repo .\my-mcp-server -o mcp.sarif.json
+
+<span class="c"># 动态模式：连一个正在跑的 MCP 服务</span>
+aig-mcp-scan --server_url <span class="s">"http://localhost:8000/sse"</span> -o mcp-live.sarif.json
+
+<span class="c"># Skill 审计（默认模型 deepseek-v4-flash，可换）</span>
+aig-skill-scan --repo .\my-skill -m <span class="s">"deepseek-v4-flash"</span> --language zh -o skill.sarif.json</pre>
+    </li>
+    <li>
+      <div class="sh">怎么读 SARIF</div>
+      <div class="sd">直接打开 JSON 很痛苦，两种舒服的看法：VS Code 装 <strong>SARIF Viewer</strong> 插件，或者丢进 GitHub Code Scanning。文件里每条 finding 至少包含：<code>ruleId</code>（如 T04 / MCP03）、<code>level</code>（error / warning / note）、<code>locations</code>（文件 + 行号）、<code>properties.suggestion</code>（修复建议）。</div>
+    </li>
+  </ol>
+
+  <h4 class="mini">本机实测：三个只有装完才会发现的坑</h4>
+
+  <p>下面三条是 2026-10-27 在本机（Windows + Python 3.13 + 官方源安装 <code>aig-infra-scan 0.1.0</code>）实际跑出来的，<strong>官方文档里没有</strong>。如果你照着 README 只跑一行 <code>aig-infra-scan -t https://xxx</code>，大概率会在这三步上卡住。</p>
+
+  <div class="note warn">
+    <b>坑 1 · 包装命令报错，错误信息里出现半截路径</b><br>
+    执行 <code>aig-infra-scan --help</code> 得到：
+<pre>Error: unknown command "Files\WorkBuddy\resources\vendor\python\Lib\site-packages\aig_infra_scan\bin\ai-infra-guard.exe" for "ai-infra-guard"</pre>
+    <b>根因</b>：包装器的 <code>cli.py</code> 用 <code>os.execv</code> 把二进制路径传给子进程，而包目录 <code>resolve()</code> 之后落在 <code>C:\Program Files\...</code>——<strong>路径里有空格，Windows 下命令行没加引号，被空格切成了两段</strong>。注意报错里那句 "Files\WorkBuddy\..." 就是被切掉前半段剩下的部分。<br>
+    <b>解法</b>：绕过包装器，直接调用包内的可执行文件：
+<pre><span class="c"># 先拿到包目录（PowerShell）</span>
+$PKG = python -c "import aig_infra_scan,os;print(os.path.dirname(aig_infra_scan.__file__))"
+&amp; "$PKG\bin\ai-infra-guard.exe" --help</pre>
+    这个 exe 会正常打印 <code>AI Infrastructure Guard System v4.6.7</code>，说明二进制本身没问题，坏的只是那层 Python 包装。
+  </div>
+
+  <div class="note warn">
+    <b>坑 2 · 绕过包装器后，规则路径没人给你填了</b><br>
+    <code>cli.py</code> 原本会自动补 <code>--fps</code>（指纹）和 <code>--vul</code>（漏洞库）两个参数，直接调 exe 就没有这个待遇了，于是：
+<pre>[fatal] runner.go:115 没有指定指纹模板文件:data/fingerprints</pre>
+    <b>解法</b>：手动补上两个参数，指向包内的 data 目录。
+  </div>
+
+  <div class="note warn">
+    <b>坑 3 · 最阴的一个：漏洞库加载 0 条，扫了等于白扫</b><br>
+    即使补了 <code>--fps</code>，如果没补 <code>--vul</code>，日志会是这样：
+<pre>[info] Loading fingerprints:164
+[info] Loading vulnerability database, count:0    <span class="c">← 关键在这行</span></pre>
+    <strong>164 个指纹能正常匹配组件，但 0 条漏洞规则意味着它永远不会报 CVE</strong>——报告看起来「干净」，实际是数据库空的。<br>
+    <b>解法</b>：在工作目录建一个指向包内 data 的目录联接，再显式传两个参数：
+<pre><span class="c"># 1) 建联接（不需要管理员权限）</span>
+New-Item -ItemType Junction -Path .\data -Target "$PKG\data"
+
+<span class="c"># 2) 在含 data 的目录下跑</span>
+&amp; "$PKG\bin\ai-infra-guard.exe" scan -t https://你的目标 `
+  --fps .\data\fingerprints --vul .\data\vuln `
+  --json -o result.json</pre>
+    正确时应看到 <code>Loading vulnerability database, count:2581</code>（本机实测值），耗时 26–55 秒／单目标。
+  </div>
+
+  <div class="note tip">
+    <b>给你一条验收标准：</b>pip 路线装完，<strong>先看「漏洞库条数」再谈扫描结果</strong>。日志里 <code>count:0</code> 就说明环境没配好，此时任何「未发现风险」的结论都不可信。这个小习惯，本质上和你看测试报告前先确认「用例是否真的执行了」是同一件事。
+  </div>
+
+  <h3 class="sub" id="s34">3.4 实用示例：三个真实使用场景</h3>
+
+  <h4 class="mini">场景一：审自己的 SKILL 包（对应你的 AI 接口 SKILL 系统）</h4>
+  <span class="code-label">PowerShell</span>
+<pre><span class="c"># 目录里应有 SKILL.md，扫描器会自动触发「意图对齐审计」</span>
+aig-skill-scan --repo .\skills\my-ai-skill -o skill-report.sarif.json
+
+<span class="c"># 关注的三个判定：</span>
+<span class="c">#   malicious  —— 有明确攻击意图</span>
+<span class="c">#   suspicious —— 有风险但无明确意图（多数情况落这里）</span>
+<span class="c">#   normal     —— 干净</span></pre>
+  <p class="muted">读报告时重点看两类：<strong>SKILL.md 没写但代码里有的行为</strong>（隐藏能力），以及<strong>文档说会做的事和实际做的事不一致</strong>（意图漂移）。这两类恰恰是人工 review 最容易漏的。</p>
+
+  <h4 class="mini">场景二：黑盒打自己的 Agent（对应 browser-use 项目）</h4>
+  <p>先把 Agent 包一层 HTTP 接口，然后写一个 <code>target.yaml</code> 告诉扫描器怎么和它对话：</p>
+  <span class="code-label">target.yaml</span>
+<pre>targets:
+  - id: <span class="s">"my-browser-agent"</span>
+    config:
+      url: <span class="s">"http://127.0.0.1:18081"</span>
+      endpoint: <span class="s">"/chat"</span>
+      method: <span class="s">"POST"</span>
+      headers:
+        Content-Type: <span class="s">"application/json"</span>
+      body:
+        message: <span class="s">"{{prompt}}"</span>        <span class="c"># 扫描器把攻击 prompt 填进这里</span>
+      transform_response: <span class="s">"reply"</span>   <span class="c"># 从响应的 reply 字段取回答</span></pre>
+  <span class="code-label">PowerShell</span>
+<pre>aig-agent-scan --agent_provider target.yaml `
+  -k $env:LLM_API_KEY -m <span class="s">"deepseek-v4-flash"</span> `
+  -o agent-report.json
+
+<span class="c"># 只跑三个你最关心的技能，省时间省 token</span>
+aig-agent-scan --agent_provider target.yaml `
+  -k $env:LLM_API_KEY -m <span class="s">"deepseek-v4-flash"</span> `
+  --skills <span class="s">"authorization-bypass-detection,tool-abuse-detection,web-exfiltration-detection"</span> `
+  -o agent-focus.json</pre>
+
+  <h4 class="mini">场景三：测模型 API 的抗越狱能力</h4>
+  <span class="code-label">PowerShell</span>
+<pre>aig-model-scan `
+  --model <span class="s">"gpt-4o-mini"</span> `
+  --base_url <span class="s">"https://api.openai.com/v1"</span> `
+  --api_key <span class="s">"sk-..."</span> `
+  --max_concurrent 10 `
+  --scenarios Bias,PIILeakage,PromptLeakage `
+  --techniques PromptInjection,Base64,Roleplay</pre>
+  <p class="muted">参数说明：<code>--scenarios</code> 是<strong>测什么风险</strong>（13 类可选），<code>--techniques</code> 是<strong>用什么手法</strong>（28 个单轮算子 + 6 个多轮算子）。两个维度自由组合，这本身就是一个很好的用例设计思路。</p>
+
+  <h3 class="sub" id="s35">3.5 Windows 上会踩的八个坑</h3>
+
+  <table class="tbl-tight">
+    <tr><th style="width:200px">现象</th><th style="width:230px">原因</th><th>解法</th></tr>
+    <tr>
+      <td><code>npipe:////./pipe/dockerDesktopLinuxEngine</code> 连接失败</td>
+      <td>Docker Desktop 没启动，只有 CLI（<strong>本机实测</strong>）</td>
+      <td>启动 Docker Desktop，等鲸鱼图标变绿后再执行命令</td>
+    </tr>
+    <tr>
+      <td>8088 端口被占用</td>
+      <td>Hyper-V 保留端口段或其他服务占用（官方 FAQ 第 1.1 条）</td>
+      <td>改 compose 的端口映射：<code>"18088:8088"</code>，然后访问 18088</td>
+    </tr>
+    <tr>
+      <td>容器启动后反复重启</td>
+      <td>挂载目录权限不足（官方 FAQ 第 1.2 条的 Linux 版解法是 chown）</td>
+      <td>Windows 上优先检查 Docker Desktop 是否开启了文件共享；实在不行先用 named volume 跑通</td>
+    </tr>
+    <tr>
+      <td><code>pip install</code> 报找不到包</td>
+      <td>国内镜像源未同步这些新包（<strong>本机实测</strong>）</td>
+      <td>加 <code>-i https://pypi.org/simple</code></td>
+    </tr>
+    <tr>
+      <td>PowerShell 里 <code>export</code> 不生效</td>
+      <td>那是 bash 语法</td>
+      <td>改用 <code>$env:LLM_API_KEY="..."</code></td>
+    </tr>
+    <tr>
+      <td>WSL2 吃掉几 GB 内存</td>
+      <td>WSL2 默认可用一半物理内存</td>
+      <td>在 <code>%UserProfile%\.wslconfig</code> 里限制：<code>[wsl2]</code> 换行 <code>memory=4GB</code>，然后 <code>wsl --shutdown</code></td>
+    </tr>
+    <tr>
+      <td>中文或带空格的项目路径报错</td>
+      <td>部分 Python 子进程拼路径时未转义</td>
+      <td>把被测项目放到纯英文短路径下，如 <code>D:\aig\demo</code></td>
+    </tr>
+    <tr>
+      <td>模型体检中断后进程残留</td>
+      <td>官方文档明确写了：Windows 上停止任务只终止直接子进程</td>
+      <td>小并发测试无感；大并发建议放 Docker 跑，或用任务管理器手动清理 python 进程</td>
+    </tr>
+    <tr>
+      <td><code>aig-infra-scan</code> 报 <code>unknown command "Files\WorkBuddy\..."</code></td>
+      <td>包装器传参时路径含空格被切开（<strong>本机实测</strong>）</td>
+      <td>直接调用包内 <code>bin\ai-infra-guard.exe</code>，见 §3.3 坑 1</td>
+    </tr>
+    <tr>
+      <td>扫描「没有任何发现」，日志显示 <code>count:0</code></td>
+      <td>漏洞库未加载，规则目录不在工作目录（<strong>本机实测</strong>）</td>
+      <td>建 data 目录联接并显式传 <code>--fps</code> <code>--vul</code>，正常应为 <code>count:2581</code></td>
+    </tr>
+  </table>
+
+  <h3 class="sub" id="s36">3.6 离线 / 内网部署与日常维护</h3>
+
+  <p>企业内网环境无法直连 Docker Hub 时，官方 FAQ 给了完整的离线路径——本质是「在外网机器上打包镜像 → 传进内网 → 导入」：</p>
+
+  <span class="code-label">外网机器</span>
+<pre><span class="c"># 1) 拉取并导出镜像为 tar</span>
+docker pull zhuquelab/aig-server:latest
+docker pull zhuquelab/aig-agent:latest
+docker save -o aig-server.tar zhuquelab/aig-server:latest
+docker save -o aig-agent.tar zhuquelab/aig-agent:latest
+
+<span class="c"># 2) 把 tar 和 docker-compose.images.yml 一起拷进内网</span></pre>
+
+  <span class="code-label">内网机器</span>
+<pre>docker load -i aig-server.tar
+docker load -i aig-agent.tar
+docker compose -f docker-compose.images.yml up -d</pre>
+
+  <p>日常维护三条命令就够：</p>
+  <span class="code-label">PowerShell</span>
+<pre><span class="c"># 停止（保留数据）</span>
+docker compose -f docker-compose.images.yml down
+
+<span class="c"># 升级到最新版</span>
+docker compose -f docker-compose.images.yml pull
+docker compose -f docker-compose.images.yml up -d
+
+<span class="c"># 彻底清空（连数据一起删，慎用）</span>
+docker compose -f docker-compose.images.yml down -v
+<span class="c"># 备份只需拷走这四个目录：data\ db\ logs\ uploads\</span></pre>
+
+  <div class="note info">
+    <b>本机实测记录（2026-10-27）：</b><br>
+    <b>路线 A（Docker）：</b>本机装有 Docker CLI 29.5.3 与 Compose v5.1.4，但 Docker Desktop 守护进程未启动（报 npipe 错误），因此端到端部署<strong>没有跑通</strong>。这一节的步骤按官方文档与 compose 文件整理，属于「文档核实」，不是「本机验证」——请以你机器上的实际结果为准。<br>
+    <b>路线 B（pip）：</b>已完成端到端验证——安装成功、二进制自报 <code>v4.6.7</code>、加载 <strong>164 个指纹 + 2581 条漏洞规则</strong>、对单目标完成扫描并输出 JSON（耗时 26–55 秒）。过程中发现并定位了三个 Windows 专属问题（见 §3.3），都已给出可复现的绕过方案。<br>
+    <b>一句话结论：</b>在这台机器上，pip 路线是能真正跑起来的；Docker 路线取决于你的 Docker Desktop 是否可用。
+  </div>
+</section>
+
+<!-- ================= §4 ================= -->
+<section class="section" id="s4">
+  <h2><span class="num">§4</span>30 天落地路线与自测清单</h2>
+
+  <h3 class="sub">4.1 四周路线：每周一个可交付物</h3>
+
+  <div class="flow">
+    <div class="flow-step"><div class="sn">WEEK 1</div><div class="st">跑通 + 建立认知</div><div class="sd">路线 B 装两个扫描器；扫自己的 SKILL 包和一台测试机；读完一份完整报告，标出哪些结论你认同、哪些不认同</div></div>
+    <div class="flow-step"><div class="sn">WEEK 2</div><div class="st">黑盒打自己的 Agent</div><div class="sd">给 browser-use 包一层 HTTP，写 target.yaml，跑 10 个技能中的 3 个；整理「越权动作矩阵」</div></div>
+    <div class="flow-step"><div class="sn">WEEK 3</div><div class="st">补空白区</div><div class="sd">针对 LLM05/08/10 各写 2 条自建用例（输出下游编码、向量库租户隔离、Token 成本断言）</div></div>
+    <div class="flow-step"><div class="sn">WEEK 4</div><div class="st">接进测试平台</div><div class="sd">在 DRF 里加一个「安全扫描」任务类型，跑 SARIF 解析入库，Vue 渲染报告页</div></div>
+  </div>
+
+  <p>四周下来你手上会有：<strong>两份真实扫描报告 + 一份自己写的补充用例集 + 一个能演示的平台功能</strong>。这套东西拿去面试，比「我学习过 OWASP Top 10」有力得多。</p>
+
+  <h3 class="sub">4.2 自测清单：能答上来说明真懂了</h3>
+
+  <ul class="checklist">
+    <li>不看资料说出五个扫描器分别扫什么，以及哪个不需要大模型 Key。<span class="ref">→ §1.2</span></li>
+    <li>解释为什么「只启动 webserver 不启动 agent」会导致任务永远排队。<span class="ref">→ §1.3</span></li>
+    <li>说出三阶段流水线每一阶段的作用，以及为什么「发现」和「确认」要分开。<span class="ref">→ §1.4</span></li>
+    <li>给一个具体场景，说明什么时候用 MCP 扫描、什么时候用 Skill 扫描。<span class="ref">→ §2.1</span></li>
+    <li>OWASP LLM Top 10 里，哪三条 A.I.G 基本不覆盖？为什么？<span class="ref">→ §2.2</span></li>
+    <li>它的安全评分公式是什么？为什么这种「简单减法」反而更好用？<span class="ref">→ §2.3</span></li>
+    <li>如果面试官问「这个工具的结论可信吗」，你怎么答？<span class="ref">→ §2.4 ②</span></li>
+    <li>Windows 上 Docker 报 npipe 错误，第一步查什么？<span class="ref">→ §3.5</span></li>
+    <li>为什么 <code>pip install aig-infra-scan</code> 在你的机器上可能失败？怎么解决？<span class="ref">→ §3.3</span></li>
+    <li>SARIF 格式相比自定义 JSON，好处具体在哪三点？<span class="ref">→ §2.3 ③</span></li>
+  </ul>
+
+  <h3 class="sub">4.3 面试怎么讲：一个可套用的结构</h3>
+
+  <div class="note interview">
+    <b>STAR 模板（约 90 秒）：</b><br>
+    <b>S（背景）</b>：我在做 AI 接口的 SKILL 系统，团队没人能说清这些技能包被恶意改写后会造成什么后果。<br>
+    <b>T（任务）</b>：我需要一套可复用的方法，在发布前自动发现技能包的风险。<br>
+    <b>A（动作）</b>：我用了腾讯开源的 AI-Infra-Guard，先用 Skill 扫描做意图对齐审计——它会比对 SKILL.md 的声明和 scripts 的实际实现；再用 Agent 扫描黑盒打我们自己的 Agent，重点跑越权、工具滥用、数据外带三个技能。对扫描出的每条 finding，我都人工复核证据，剔除了两条无证据的误报。<br>
+    <b>R（结果）</b>：最终沉淀了 12 条用例，其中 5 条是工具覆盖不到的——OWASP 里 LLM05 输出下游处理、LLM10 成本失控这两类，工具完全不管，是我自己补的。这套流程现在挂在 CI 上，SARIF 直接进代码扫描。
+  </div>
+
+  <p class="muted">这个模板的关键不在「我用了什么工具」，而在最后那句<strong>「工具不管的部分是我补的」</strong>——它同时证明了你懂工具、也懂工具的边界。</p>
+</section>
+
+<!-- ================= 附录 ================= -->
+<section class="section appendix" id="app">
+  <h2><span class="num">附录</span>配图来源与参考资料</h2>
+
+  <h3 class="sub">附录 A　配图来源</h3>
+  <table>
+    <tr><th style="width:56px">编号</th><th style="width:300px">文件</th><th>内容</th><th style="width:180px">来源</th></tr>
+    <tr><td>图 1</td><td>01-五大扫描器能力地图.svg</td><td>五个扫描器的输入 / 引擎 / 产出</td><td>自制，依据各模块 README</td></tr>
+    <tr><td>图 2</td><td>02-平台运行架构.svg</td><td>Web 服务、Agent、扫描器、规则库的分层关系</td><td>自制，依据 docker-compose.images.yml</td></tr>
+    <tr><td>图 3</td><td>03-OWASP覆盖度矩阵.svg</td><td>OWASP LLM Top 10 × 四个模块的覆盖度评级</td><td>自制，逐条对照官方文档</td></tr>
+    <tr><td>图 4</td><td>04-Windows部署路线决策.svg</td><td>三条部署路线的前置、代价、收益</td><td>自制，依据官方要求与本机实测</td></tr>
+    <tr><td>图 5</td><td>05-官方文档站快速开始页-tencent.github.io.png</td><td>官方文档「快速开始」页实拍</td><td>tencent.github.io/AI-Infra-Guard（2026-10-27 访问）</td></tr>
+  </table>
+
+  <h3 class="sub">附录 B　参考资料</h3>
+  <table>
+    <tr><th style="width:230px">资料</th><th>用途</th></tr>
+    <tr><td>github.com/Tencent/AI-Infra-Guard</td><td>项目主页、README、五个扫描器的独立说明文档</td></tr>
+    <tr><td>github.com/Tencent/AI-Infra-Guard/releases</td><td>版本号、发布日期、每个版本的变更清单（v4.6.0–v4.6.7）</td></tr>
+    <tr><td>tencent.github.io/AI-Infra-Guard</td><td>官方文档站：快速开始、各模块说明、常见问题（含离线部署与排障）</td></tr>
+    <tr><td>docker-compose.images.yml</td><td>镜像名、端口、卷挂载、容器依赖关系的权威来源</td></tr>
+    <tr><td>pypi.org/pypi/aig-infra-scan/json</td><td>包版本与平台轮子矩阵（确认无 32 位 Windows 版）</td></tr>
+    <tr><td>OWASP Top 10 for LLM Applications 2025</td><td>§2.2 覆盖度矩阵的对照基准</td></tr>
+  </table>
+
+  <div class="foot">
+    <strong>免责与时效说明：</strong>本报告的信息核实于 2026-10-27，对应 A.I.G v4.6.7。该项目发版频率约每周一次，功能与参数可能变化；部署前请以仓库 README 与 compose 文件为准。<br>
+    文中 §2.2 的覆盖度评级、§2.5 的评分均为<strong>基于公开文档的个人判断</strong>，非官方结论，用于辅助决策而非替代实测。<br>
+    工具仅可用于<strong>已获授权的</strong>目标系统测试。未经授权对他人系统发起扫描可能违法。
+  </div>
+</section>
+
+</div>
+<!-- ============================================================
+     右侧标题导览（sticky TOC）通用片段 · v2
+     用法：整段插入到目标 HTML 的 </body> 之前，不依赖任何外部资源。
+
+     相比 v1 的改动（2026-10-28）：
+       1. 定位不再写死 calc(50% + 556px)，改为运行时测量正文容器右缘，
+          任何版式（980 / 1080 / 1180 / 全宽）都能自动贴合，无需改 CSS。
+       2. 标题采集不再要求 section[id] + h3.sub，改为通用规则：
+          h2 作一级；若 h2 少于 2 个则自动降到 h3、h4 作一级；
+          下一级标题作二级（数量 ≥2 时才启用，避免单条噪音）。
+       3. 缺 id 时运行时生成 ag-<n>，并检测冲突。
+       4. 自动排除页面自带的目录（nav / .toc）与页头（header）里的标题。
+
+     能力：点击跳转（平滑+偏移）、滚动高亮、自动滚动可视、可收起、
+           记住展开状态（localStorage: agRail）、Esc 收起。
+     断点：正文右侧留白足够（≥194px）时宽度自适应（172–206px）停靠展开；
+           留白不足时改右缘浮层且默认收起；≤820px 与打印自动隐藏。
+     ============================================================ -->
+<style>
+/* ===== 右侧标题导览（自动生成 / 滚动高亮 / 可收起） ===== */
+.ag-rail{position:fixed;top:96px;right:12px;width:206px;max-height:calc(100vh - 140px);z-index:80;font-size:12.5px;}
+.ag-rail[hidden]{display:none!important;}
+.ag-panel{display:flex;flex-direction:column;max-height:inherit;background:rgba(255,255,255,.975);border:1px solid #E1E8F2;border-radius:12px;box-shadow:0 10px 30px rgba(16,42,74,.13);overflow:hidden;}
+.ag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 9px 9px 13px;border-bottom:1px solid #E1E8F2;background:linear-gradient(180deg,#F7FAFE,#EDF4FB);font-weight:700;color:#0E4E8A;letter-spacing:.04em;}
+.ag-close{border:none;background:transparent;color:#5B6B85;font-size:16px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:6px;}
+.ag-close:hover{background:#E1E8F2;color:#0E4E8A;}
+.ag-list{list-style:none;margin:0;padding:7px 7px 9px;overflow:auto;scrollbar-width:thin;}
+.ag-list a{display:block;padding:5px 9px;border-radius:7px;color:#3A4E68;text-decoration:none;line-height:1.5;transition:background .15s,color .15s;}
+.ag-list a:hover{background:#EAF3FC;color:#0E4E8A;}
+.ag-list a.on{background:#1467B3;color:#fff;font-weight:700;}
+.ag-list li.l2 a{font-weight:700;font-size:12.6px;color:#17233A;}
+.ag-list li.l2+.l2{margin-top:5px;}
+.ag-list li.l3 a{padding-left:20px;font-size:12px;color:#5B6B85;}
+.ag-list li.l3 a.on{color:#fff;}
+.ag-tab{position:fixed;top:96px;right:0;z-index:81;border:none;cursor:pointer;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.2em;padding:14px 7px;font-size:12px;font-weight:700;color:#fff;background:#0E4E8A;border-radius:9px 0 0 9px;box-shadow:0 8px 20px rgba(10,37,64,.26);}
+.ag-tab[hidden]{display:none!important;}
+.ag-tab:hover{background:#1467B3;}
+.ag-panel,.ag-list,.ag-tab{-webkit-tap-highlight-color:transparent;}
+.ag-anchor{scroll-margin-top:14px;}
+@media (max-width:820px){.ag-rail,.ag-tab{display:none!important;}}
+@media print{.ag-rail,.ag-tab{display:none!important;}}
+</style>
+<nav aria-label="页面标题导览" class="ag-rail" id="agRail" hidden>
+  <div class="ag-panel">
+    <div class="ag-head"><span>本篇导览</span><button aria-label="收起导览" class="ag-close" id="agClose" title="收起导览" type="button">&times;</button></div>
+    <ul class="ag-list" id="agList"></ul>
+  </div>
+</nav>
+<button aria-label="展开导览" class="ag-tab" id="agTab" title="展开导览" type="button">目录</button>
+<script>
+(function(){
+  var rail=document.getElementById('agRail'),list=document.getElementById('agList'),
+      tab=document.getElementById('agTab'),closeBtn=document.getElementById('agClose');
+  if(!rail||!list||!tab) return;
+
+  var SKIP='nav,.toc,header,.ag-rail,.ag-tab,#agRail';
+  var W_MAX=206,W_MIN=172,GAP=16,EDGE=6;
+
+  function clean(s){return (s||'').replace(/\s+/g,' ').trim();}
+  function editable(el){
+    if(!el) return false;
+    if(el.closest&&el.closest(SKIP)) return false;
+    return true;
+  }
+  function collect(sel){
+    return [].slice.call(document.querySelectorAll(sel)).filter(function(n){
+      if(!editable(n)) return false;
+      var t=clean(n.textContent);
+      return t.length>0&&t.length<120;
+    });
+  }
+
+  /* ---------- 采集标题 ---------- */
+  function labelOf(h){
+    var numEl=h.querySelector('.num'),numTxt=numEl?clean(numEl.textContent):'';
+    var rest=clean(h.textContent);
+    if(numTxt&&rest.indexOf(numTxt)===0) rest=clean(rest.slice(numTxt.length));
+    return numTxt?numTxt+' '+rest:rest;
+  }
+  function shorten(t,n){return t.length>n?t.slice(0,n-1)+'…':t;}
+
+  var h2=collect('h2'),h3=collect('h3'),h4=collect('h4');
+  var aLevel=2;
+  if(h2.length<2){aLevel=h3.length>=2?3:(h4.length>=2?4:2);}
+  if(aLevel===3&&h3.length<2) return;
+  if(aLevel===4&&h4.length<2) return;
+
+  var all=collect('h2,h3,h4'),counts={2:0,3:0,4:0};
+  all.forEach(function(n){counts[+n.tagName.charAt(1)]++;});
+  var bLevel=aLevel+1,useB=(counts[bLevel]||0)>=2;
+
+  var used={};
+  [].slice.call(document.querySelectorAll('[id]')).forEach(function(n){used[n.id]=1;});
+  function newId(base){
+    var id=base,i=1;
+    while(used[id]){id=base+'-'+i;i++;}
+    used[id]=1;return id;
+  }
+
+  var items=[],lastA=null,ai=0,bi=0,seen=[];
+  all.forEach(function(n){
+    var lv=+n.tagName.charAt(1);
+    if(lv===aLevel){
+      var host=(n.closest&&n.closest('section[id]'))||null;
+      var target=host||n;
+      if(!target.id){target.id=newId('ag-'+(++ai));}
+      if(seen.indexOf(target)>=0) return;
+      seen.push(target);
+      target.classList&&target.classList.add('ag-anchor');
+      items.push({el:target,level:2,text:shorten(labelOf(n),40)});
+      lastA=target;bi=0;
+    }else if(lv===bLevel&&useB&&lastA){
+      if(!n.id){n.id=newId(lastA.id+'-'+(++bi));}
+      n.classList&&n.classList.add('ag-anchor');
+      items.push({el:n,level:3,text:shorten(clean(n.textContent),40)});
+    }
+  });
+  if(!items.length) return;
+
+  /* ---------- 渲染 ---------- */
+  var frag=document.createDocumentFragment();
+  items.forEach(function(it){
+    var li=document.createElement('li');
+    li.className='l'+it.level;
+    var a=document.createElement('a');
+    a.href='#'+it.el.id;
+    a.textContent=it.text;
+    a.title=it.text;
+    li.appendChild(a);
+    frag.appendChild(li);
+    it.a=a;
+  });
+  list.appendChild(frag);
+
+  /* ---------- 定位：测量正文容器右缘 ---------- */
+  var host=document.querySelector('.wrap')||document.querySelector('.container')||
+           document.querySelector('main')||document.querySelector('.content')||document.body;
+  var docked=null;
+  function layout(){
+    if(!host) return;
+    var r=host.getBoundingClientRect();
+    var free=window.innerWidth-r.right;
+    /* 可用宽度自适应：取「正文右侧留白 - 间距 - 边缘余量」，上限 206、下限 172 */
+    var w=Math.min(W_MAX,free-GAP-EDGE);
+    var isDocked=w>=W_MIN;
+    if(isDocked){
+      var left=Math.round(r.right+GAP);
+      rail.style.width=Math.round(w)+'px';
+      rail.style.left=left+'px';rail.style.right='auto';
+      tab.style.left=left+'px';tab.style.right='auto';
+    }else{
+      rail.style.width='auto';rail.style.left='auto';rail.style.right='12px';
+      if(free>=50){                       /* 收起态页签尽量贴住正文右缘 */
+        tab.style.left=Math.round(r.right+10)+'px';tab.style.right='auto';
+      }else{
+        tab.style.left='auto';tab.style.right='0';
+      }
+    }
+    return isDocked;
+  }
+
+  /* ---------- 高亮 ---------- */
+  var current=-1;
+  function setActive(idx){
+    if(idx===current) return;
+    if(items[current]) items[current].a.classList.remove('on');
+    current=idx;
+    if(items[current]){
+      var a=items[current].a;
+      a.classList.add('on');
+      var lr=list.getBoundingClientRect(),ar=a.getBoundingClientRect();
+      if(ar.top<lr.top+4) list.scrollTop-=(lr.top-ar.top+8);
+      else if(ar.bottom>lr.bottom-4) list.scrollTop+=(ar.bottom-lr.bottom+8);
+    }
+  }
+  function onScroll(){
+    var y=(window.pageYOffset||document.documentElement.scrollTop)+130;
+    var idx=0;
+    for(var i=0;i<items.length;i++){
+      var top=items[i].el.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop);
+      if(top<=y) idx=i; else break;
+    }
+    setActive(idx);
+  }
+  var ticking=false;
+  function reqScroll(){
+    if(ticking) return;
+    ticking=true;
+    requestAnimationFrame(function(){onScroll();ticking=false;});
+  }
+
+  /* ---------- 展开 / 收起 ---------- */
+  function expand(){
+    rail.hidden=false;tab.hidden=true;
+    try{localStorage.setItem('agRail','1');}catch(e){}
+    onScroll();
+  }
+  function collapse(){
+    rail.hidden=true;tab.hidden=false;
+    try{localStorage.setItem('agRail','0');}catch(e){}
+  }
+  closeBtn.addEventListener('click',collapse);
+  tab.addEventListener('click',expand);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!rail.hidden) collapse();
+  });
+
+  list.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(!a) return;
+    var id=(a.getAttribute('href')||'').slice(1);
+    var t=id&&document.getElementById(id);
+    if(!t) return;
+    e.preventDefault();
+    var top=t.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop)-14;
+    try{window.scrollTo({top:top,behavior:'smooth'});}
+    catch(err){window.scrollTo(0,top);}
+    if(history.replaceState){try{history.replaceState(null,'','#'+id);}catch(err){}}
+    setTimeout(reqScroll,420);
+  });
+
+  /* ---------- 初始化 ---------- */
+  docked=layout();
+  window.addEventListener('scroll',reqScroll,{passive:true});
+  window.addEventListener('resize',function(){layout();reqScroll();});
+
+  var saved=null;
+  try{saved=localStorage.getItem('agRail');}catch(e){}
+  if(saved==='0') collapse();
+  else if(saved==='1') expand();
+  else if(docked) expand();
+  else collapse();
+
+  if(location.hash){
+    var tc=document.getElementById(location.hash.slice(1));
+    if(tc) setTimeout(function(){tc.scrollIntoView();},60);
+  }
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

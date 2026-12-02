@@ -18,12 +18,12 @@
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[常用SKILL总结]] — AI测试主题关联
-- [[Harness Engineering（驾驭工程）]] — AI测试主题关联
-- [[SKILL发布L站的说明]] — AI测试主题关联
-- [[vibecoding经验总结]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[vibecoding总结]] — AI测试主题关联
-- [[AI产品测试]] — AI测试主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Harness Engineering（驾驭工程）]] — AI测试主题关联
+- [[wiki/语雀/claude-code/SKILL发布L站的说明]] — AI测试主题关联
+- [[wiki/语雀/claude-code/vibecoding经验总结]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/ai-basics/vibecoding总结]] — AI测试主题关联
+- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

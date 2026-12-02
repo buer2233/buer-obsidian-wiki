@@ -23,21 +23,21 @@ status: developing
 
 ## Dead Links
 - `Pi 极简 Coding Harness` referenced in [[AI相关学习资料/Pi与AI编程Agent对比分析]]
-- `元数据/lint-report-2026-08-27` referenced in [[hot]]
-- `学习/_index` referenced in [[index]]
-- `概念/_index` referenced in [[index]]
-- `人脉/_index` referenced in [[index]]
-- `语雀/.../X` referenced in [[log]]
-- `学习/_index` referenced in [[log]]
-- `wiki/语雀/learning/index` referenced in [[log]]
-- `元数据/lint-report-2026-08-27` referenced in [[log]]
-- `wiki/语雀/.../X` referenced in [[log]]
-- `学习` referenced in [[overview]]
-- `人脉` referenced in [[overview]]
-- `wiki/语雀/learning/index` referenced in [[语雀/关联分析]]
+- `元数据/lint-report-2026-08-27` referenced in [[wiki/hot]]
+- `学习/_index` referenced in [[wiki/index|index]]
+- `概念/_index` referenced in [[wiki/index|index]]
+- `人脉/_index` referenced in [[wiki/index|index]]
+- `语雀/.../X` referenced in [[wiki/log]]
+- `学习/_index` referenced in [[wiki/log]]
+- `wiki/语雀/learning/index` referenced in [[wiki/log]]
+- `元数据/lint-report-2026-08-27` referenced in [[wiki/log]]
+- `wiki/语雀/.../X` referenced in [[wiki/log]]
+- `学习` referenced in [[wiki/overview]]
+- `人脉` referenced in [[wiki/overview]]
+- `wiki/语雀/learning/index` referenced in [[wiki/语雀/关联分析|关联分析]]
 
 ## Cross-Reference Work Completed
 - Added `## 🔗 自动关联索引` managed sections to content pages.
 - Added or refreshed folder-level `index.md` / `_index.md` catalogs.
 - Refreshed [[index|索引]] with a full-page catalog.
-- Updated [[元数据/dashboard]] for graph and Dataview entry points.
+- Updated [[wiki/元数据/dashboard|dashboard]] for graph and Dataview entry points.

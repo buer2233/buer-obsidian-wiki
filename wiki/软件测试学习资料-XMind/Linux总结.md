@@ -12,9 +12,9 @@ tags:
 status: mature
 related:
   - "[[软件测试学习资料-XMind]]"
-  - "[[Docker]]"
-  - "[[Jenkins全攻略]]"
-  - "[[MySQL总结]]"
+  - "[[wiki/语雀/云原生/Docker]]"
+  - "[[wiki/语雀/云原生/Jenkins全攻略]]"
+  - "[[wiki/软件测试学习资料-XMind/MySQL总结]]"
 ---
 
 # Linux总结
@@ -902,19 +902,19 @@ rwxrwxrwx
 
 ## 相关链接
 
-- [[Docker]] — Docker容器技术完整指南
-- [[Jenkins全攻略]] — Jenkins CI/CD持续集成完整攻略
-- [[MySQL总结]] — MySQL数据库基础知识总结
+- [[wiki/语雀/云原生/Docker]] — Docker容器技术完整指南
+- [[wiki/语雀/云原生/Jenkins全攻略]] — Jenkins CI/CD持续集成完整攻略
+- [[wiki/软件测试学习资料-XMind/MySQL总结]] — MySQL数据库基础知识总结
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[MySQL总结]] — 云原生与运维主题关联
-- [[Docker]] — AI测试主题关联
-- [[Jenkins全攻略]] — AI测试主题关联
-- [[计算机基础总结]] — AI测试主题关联
-- [[APP测试]] — AI测试主题关联
-- [[接口自动化总结]] — AI测试主题关联
-- [[数据库面试题]] — AI测试主题关联
-- [[Python基础总结]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/MySQL总结]] — 云原生与运维主题关联
+- [[wiki/语雀/云原生/Docker]] — AI测试主题关联
+- [[wiki/语雀/云原生/Jenkins全攻略]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/计算机基础总结]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/APP测试]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/接口自动化总结]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/数据库面试题]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/Python基础总结]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

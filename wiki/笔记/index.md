@@ -14,9 +14,9 @@ status: active
 
 ## 自动页面目录
 
+- [[wiki/笔记/2026-09-23_wiki一词与Wiki知识库|2026-09-23_wiki一词与Wiki知识库]] — wiki 概念归档实录
 - [[wiki/笔记/image-example-wiki-map-view.png|image-example-wiki-map-view.png]] — image-example-wiki-map-view.png
-- [[wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录|用Obsidian+Claude Code解决Git推送问题的实战记录]] — 知识库检索解决 Git 推送问题（2026-12-02 补充「推送成功 ≠ 贡献被记录」）
-- [[wiki/笔记/2026-09-23_wiki一词与Wiki知识库|2026-09-23 wiki 概念归档实录]] — 本轮归档的过程与 4 个踩坑（vault 路径 / `.raw` 链接写法 / 1:1 映射 / 校验陷阱）
+- [[wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录|用Obsidian+Claude Code解决Git推送问题的实战记录]] — 用 Obsidian + Claude Code 解决 Git 推送问题的实战记录
 
 <!-- AUTO-CATALOG:END -->
 

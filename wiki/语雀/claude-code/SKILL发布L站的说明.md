@@ -60,12 +60,12 @@ https://github.com/buer2233/api-test-dwp
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[常用SKILL总结]] — AI测试主题关联
-- [[Claude Code学习笔记]] — AI测试主题关联
-- [[Git SSH Windows路径解析错误规避]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[安卓移动端appium环境搭建流程]] — AI测试主题关联
-- [[AI产品测试]] — AI测试主题关联
-- [[接口安全测试]] — AI测试主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Claude Code学习笔记]] — AI测试主题关联
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/UI自动化测试/安卓移动端appium环境搭建流程]] — AI测试主题关联
+- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
+- [[wiki/语雀/接口自动化测试/接口安全测试]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

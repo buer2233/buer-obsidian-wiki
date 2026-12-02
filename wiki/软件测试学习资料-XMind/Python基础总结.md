@@ -12,12 +12,12 @@ tags:
 status: mature
 related:
   - "[[软件测试学习资料-XMind]]"
-  - "[[pytest入门总结]]"
-  - "[[python+locust性能测试]]"
-  - "[[Django 学习笔记]]"
-  - "[[Flask学习笔记]]"
-  - "[[Web自动化总结]]"
-  - "[[数据结构]]"
+  - "[[wiki/语雀/接口自动化测试/pytest入门总结]]"
+  - "[[wiki/语雀/性能测试/python+locust性能测试]]"
+  - "[[wiki/语雀/测试平台开发/Django 学习笔记]]"
+  - "[[wiki/语雀/测试平台开发/Flask学习笔记]]"
+  - "[[wiki/软件测试学习资料-XMind/Web自动化总结]]"
+  - "[[wiki/语雀/数据结构、算法、设计模式/数据结构]]"
 ---
 
 # Python基础
@@ -732,22 +732,22 @@ else:
 
 ## 相关链接
 
-- [[pytest入门总结]] — pytest测试框架入门与进阶
-- [[python+locust性能测试]] — Python Locust性能测试实战
-- [[Django 学习笔记]] — Django Web框架学习笔记
-- [[Flask学习笔记]] — Flask Web框架学习笔记
-- [[Web自动化总结]] — Web自动化测试Selenium实战
-- [[数据结构]] — 常用数据结构与Python实现
+- [[wiki/语雀/接口自动化测试/pytest入门总结]] — pytest测试框架入门与进阶
+- [[wiki/语雀/性能测试/python+locust性能测试]] — Python Locust性能测试实战
+- [[wiki/语雀/测试平台开发/Django 学习笔记]] — Django Web框架学习笔记
+- [[wiki/语雀/测试平台开发/Flask学习笔记]] — Flask Web框架学习笔记
+- [[wiki/软件测试学习资料-XMind/Web自动化总结]] — Web自动化测试Selenium实战
+- [[wiki/语雀/数据结构、算法、设计模式/数据结构]] — 常用数据结构与Python实现
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[Web自动化总结]] — AI测试主题关联
-- [[python+locust性能测试]] — AI测试主题关联
-- [[Django 学习笔记]] — AI测试主题关联
-- [[Flask学习笔记]] — AI测试主题关联
-- [[Python高级总结]] — AI测试主题关联
-- [[pytest入门总结]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/Web自动化总结]] — AI测试主题关联
+- [[wiki/语雀/性能测试/python+locust性能测试]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/Django 学习笔记]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/Flask学习笔记]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/Python高级总结]] — AI测试主题关联
+- [[wiki/语雀/接口自动化测试/pytest入门总结]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

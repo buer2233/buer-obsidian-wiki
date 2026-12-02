@@ -95,9 +95,10 @@
       "wiki_path": "wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版.md"
     },
     "AI相关学习资料/大模型核心原理.md": {
-      "ingested": "2026-09-10",
-      "status": "created",
-      "wiki_path": "wiki/AI相关学习资料/大模型核心原理.md"
+      "ingested": "2026-12-02",
+      "status": "updated",
+      "wiki_path": "wiki/AI相关学习资料/大模型核心原理.md",
+      "note": "源文 §面试考点 薪酬区间修正为 18-22K，wiki 页同步"
     },
     "AI相关学习资料/大模型必学基础知识.md": {
       "ingested": "2026-09-10",
@@ -209,6 +210,68 @@
       "status": "updated",
       "wiki_path": "wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录.md",
       "note": "补充「推送成功 ≠ 贡献被记录」章节；通用命令抽为派生页 wiki/Codex/工程经验/Git提交身份与GitHub贡献图.md"
+    },
+    "AI相关学习资料/Langfuse开源LLM可观测平台学习资料.md": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/Langfuse开源LLM可观测平台学习资料.md",
+      "note": "正文来源；同目录 .html 为排版版"
+    },
+    "AI相关学习资料/Langfuse开源LLM可观测平台学习资料.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/Langfuse开源LLM可观测平台学习资料.md",
+      "note": "与同名 .md 同源，仅排版版"
+    },
+    "AI相关学习资料/多模态与OCR-大模型基础知识与常见误区.md": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/多模态与OCR-大模型基础知识与常见误区.md",
+      "note": "正文来源；同目录 .html 为排版版"
+    },
+    "AI相关学习资料/多模态与OCR-大模型基础知识与常见误区.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/多模态与OCR-大模型基础知识与常见误区.md",
+      "note": "与同名 .md 同源，仅排版版"
+    },
+    "AI相关学习资料/验证才是产能-ClaudeCode验证体系精读与落地.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/验证才是产能-ClaudeCode验证体系精读与落地.md",
+      "note": "含 1 张配图"
+    },
+    "AI相关学习资料/Super-agent设计探索与AI测试落地.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/Super-agent设计探索与AI测试落地.md"
+    },
+    "AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试.md",
+      "note": "含 12 张官方配图"
+    },
+    "AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践.md",
+      "note": "含 5 张配图（4 svg + 1 png）"
+    },
+    "AI相关学习资料/Cloudflare-security-audit-skill项目解析与学习报告.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/Cloudflare-security-audit-skill项目解析与学习报告.md"
+    },
+    "AI相关学习资料/WeKnora项目调研与E9结合方案.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/WeKnora项目调研与E9结合方案.md"
+    },
+    "AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值.html": {
+      "ingested": "2026-12-02",
+      "status": "created",
+      "wiki_path": "wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值.md"
     }
   },
   "address_map": {

@@ -13,8 +13,8 @@ tags:
   - devops
 status: mature
 related:
-  - "[[Jenkins全攻略]]"
-  - "[[Linux总结]]"
+  - "[[wiki/语雀/云原生/Jenkins全攻略]]"
+  - "[[wiki/软件测试学习资料-XMind/Linux总结]]"
 ---
 
 # Docker
@@ -586,17 +586,17 @@ CMD ["./main"]
 
 ## 相关链接
 
-- [[Linux总结]] — Linux操作系统基础知识总结
+- [[wiki/软件测试学习资料-XMind/Linux总结]] — Linux操作系统基础知识总结
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[Jenkins全攻略]] — AI测试主题关联
-- [[Linux总结]] — AI测试主题关联
-- [[Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[常用SKILL总结]] — AI测试主题关联
-- [[AI产品测试]] — AI测试主题关联
-- [[Flask学习笔记]] — AI测试主题关联
+- [[wiki/语雀/云原生/Jenkins全攻略]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/Linux总结]] — AI测试主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
+- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/Flask学习笔记]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

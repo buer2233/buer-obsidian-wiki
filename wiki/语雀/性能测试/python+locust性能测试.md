@@ -13,10 +13,10 @@ tags:
   - 分布式
 status: mature
 related:
-  - "[[性能测试基础]]"
-  - "[[性能测试学习文件]]"
-  - "[[Python基础总结]]"
-  - "[[Python高级总结]]"
+  - "[[wiki/语雀/性能测试/性能测试基础]]"
+  - "[[wiki/语雀/性能测试/性能测试学习文件]]"
+  - "[[wiki/软件测试学习资料-XMind/Python基础总结]]"
+  - "[[wiki/软件测试学习资料-XMind/Python高级总结]]"
 ---
 
 # Python+Locust性能测试
@@ -473,18 +473,18 @@ class APIUser(HttpUser):
 
 ## 相关链接
 
-- [[Python基础总结]] — Python编程基础知识总结
-- [[Python高级总结]] — Python高级特性与设计模式
+- [[wiki/软件测试学习资料-XMind/Python基础总结]] — Python编程基础知识总结
+- [[wiki/软件测试学习资料-XMind/Python高级总结]] — Python高级特性与设计模式
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[性能测试基础]] — AI测试主题关联
-- [[Python基础总结]] — AI测试主题关联
-- [[性能测试学习文件]] — AI测试主题关联
-- [[Python高级总结]] — AI测试主题关联
-- [[设计模式]] — AI测试主题关联
-- [[Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/性能测试/性能测试基础]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/Python基础总结]] — AI测试主题关联
+- [[wiki/语雀/性能测试/性能测试学习文件]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/Python高级总结]] — AI测试主题关联
+- [[wiki/语雀/数据结构、算法、设计模式/设计模式]] — AI测试主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

@@ -14,7 +14,7 @@ status: active
 
 ## 自动页面目录
 
-- [[Docker]] — Docker
-- [[Jenkins全攻略]] — Jenkins全攻略
+- [[wiki/语雀/云原生/Docker|Docker]] — Docker
+- [[wiki/语雀/云原生/Jenkins全攻略|Jenkins全攻略]] — Jenkins全攻略
 
 <!-- AUTO-CATALOG:END -->

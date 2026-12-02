@@ -45,7 +45,7 @@ Loop Engineering（如何让 AI 持续创造结果）
 |----------|---------|--------|---------|--------|---------|---------|
 | **Prompt Engineering**（提示词工程） | 通过设计提示词获得更好的输出 | 怎么问问题 | Prompt / 指令 | 单轮生成 | 提问者 | 聊天、写作、代码生成 |
 | **Context Engineering**（上下文工程） | 组织并提供完整背景信息 | 给 AI 什么信息 | 知识库、历史记录、约束条件 | 上下文理解 | 信息组织者 | RAG、AI搜索、代码助手 |
-| **[[Harness Engineering（驾驭工程）]]** | 连接模型、工具、数据形成工作流 | 如何调用能力 | 上下文 + API + 工具链 | 执行任务 | 系统设计者 | Agent、自动化流程、多工具协同 |
+| **[[wiki/语雀/claude-code/Harness Engineering（驾驭工程）]]** | 连接模型、工具、数据形成工作流 | 如何调用能力 | 上下文 + API + 工具链 | 执行任务 | 系统设计者 | Agent、自动化流程、多工具协同 |
 | **Loop Engineering**（循环工程） | 构建目标驱动的自主闭环系统 | 如何持续完成目标 | 目标、状态、记忆、验证机制 | 规划→执行→验证→修复→持续运行 | 规则制定者 | Claude Code、AI编程、自动运营 |
 
 ### 2.2 AI 编程工具的三代演进
@@ -353,7 +353,7 @@ Loop 产出代码的速度越快，你实际理解的代码比例就越低。**�
 
 ## 11. Loop Engineering vs Harness Engineering：对比分析
 
-> 详细对比参见 [[Harness Engineering（驾驭工程）]]
+> 详细对比参见 [[wiki/语雀/claude-code/Harness Engineering（驾驭工程）]]
 
 ### 11.1 相同点
 
@@ -388,7 +388,7 @@ Loop 产出代码的速度越快，你实际理解的代码比例就越低。**�
 Loop Engineering 和 Harness Engineering 不是竞争关系，而是**互补关系**——一个负责"跑起来"，一个负责"不跑偏"。
 
 **类比：**
-- **[[Harness Engineering（驾驭工程）]] = 给赛马装好缰绳、马鞍、嚼子**（确保它不会失控）
+- **[[wiki/语雀/claude-code/Harness Engineering（驾驭工程）]] = 给赛马装好缰绳、马鞍、嚼子**（确保它不会失控）
 - **Loop Engineering = 告诉赛马从起点跑到终点，中途自己调整步伐**（确保它能到达目标）
 
 **结合策略：**
@@ -427,21 +427,21 @@ Loop Engineering 和 Harness Engineering 不是竞争关系，而是**互补关�
 
 ## 🔗 关联文档
 
-- [[Harness Engineering（驾驭工程）]] — Loop Engineering 的互补概念，负责 Agent 的安全护栏
-- [[Claude Code学习笔记]] — Claude Code 核心机制，Loop Engineering 的主要实践平台
-- [[vibecoding经验总结]] — AI 编程实践经验，含 Agent 边界控制
-- [[Harness Engineering（驾驭工程）#4. 驾驭工程的四大护栏|四大护栏]] — 与 Loop 六大要素的对比参照
+- [[wiki/语雀/claude-code/Harness Engineering（驾驭工程）]] — Loop Engineering 的互补概念，负责 Agent 的安全护栏
+- [[wiki/语雀/claude-code/Claude Code学习笔记]] — Claude Code 核心机制，Loop Engineering 的主要实践平台
+- [[wiki/语雀/claude-code/vibecoding经验总结]] — AI 编程实践经验，含 Agent 边界控制
+- [[wiki/语雀/claude-code/Harness Engineering（驾驭工程）#4. 驾驭工程的四大护栏|四大护栏]] — 与 Loop 六大要素的对比参照
 - [[index|返回分类索引]]
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[Claude Code学习笔记]] — AI测试主题关联
-- [[Harness Engineering（驾驭工程）]] — AI测试主题关联
-- [[vibecoding经验总结]] — AI测试主题关联
-- [[Claude Agent SDK学习笔记]] — AI测试主题关联
-- [[SKILL发布L站的说明]] — AI测试主题关联
-- [[常用SKILL总结]] — AI测试主题关联
-- [[AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
-- [[AI产品测试进阶路线与面试考点]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Claude Code学习笔记]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Harness Engineering（驾驭工程）]] — AI测试主题关联
+- [[wiki/语雀/claude-code/vibecoding经验总结]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Claude Agent SDK学习笔记]] — AI测试主题关联
+- [[wiki/语雀/claude-code/SKILL发布L站的说明]] — AI测试主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

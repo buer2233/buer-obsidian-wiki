@@ -17,3 +17,11 @@ status: active
 
 ## 待补概念
 - **LLM Wiki 模式** — Karpathy 提出的持久化知识库维护模式（当前由 [[wiki/来源/LLM Wiki模式|来源摘要页]] 承载，后续可提升为独立概念页）
+
+<!-- AUTO-CATALOG:START -->
+
+## 自动页面目录
+
+- [[wiki/概念/wiki一词与Wiki知识库|wiki一词与Wiki知识库]] — wiki 一词与 Wiki 知识库
+
+<!-- AUTO-CATALOG:END -->

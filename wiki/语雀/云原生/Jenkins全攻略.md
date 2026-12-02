@@ -13,8 +13,8 @@ tags:
   - devops
 status: mature
 related:
-  - "[[Docker]]"
-  - "[[Linux总结]]"
+  - "[[wiki/语雀/云原生/Docker]]"
+  - "[[wiki/软件测试学习资料-XMind/Linux总结]]"
 ---
 
 # Jenkins全攻略
@@ -394,17 +394,17 @@ curl -s http://admin:token@localhost:8080/job/my-project/lastBuild/consoleText
 
 ## 相关链接
 
-- [[Linux总结]] — Linux操作系统基础知识总结
+- [[wiki/软件测试学习资料-XMind/Linux总结]] — Linux操作系统基础知识总结
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[Docker]] — AI测试主题关联
-- [[Linux总结]] — AI测试主题关联
-- [[测试平台基础]] — AI测试主题关联
-- [[AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
-- [[Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[Git SSH Windows路径解析错误规避]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/语雀/云原生/Docker]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/Linux总结]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/测试平台基础]] — AI测试主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避]] — AI测试主题关联
+- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

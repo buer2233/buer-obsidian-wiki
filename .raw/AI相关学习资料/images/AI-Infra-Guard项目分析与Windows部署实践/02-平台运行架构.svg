@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" font-family="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+  <rect x="0" y="0" width="1000" height="600" fill="#F8FAFD"/>
+  <text x="20" y="32" font-size="17" font-weight="700" fill="#0E4E8A">平台运行架构：一个 Web 服务 + 一个常驻 Agent + 五个扫描器</text>
+  <text x="980" y="32" font-size="12.5" fill="#5B6B85" text-anchor="end">对应 docker-compose.images.yml 的两个容器</text>
+
+  <!-- Layer 1 浏览器 -->
+  <rect x="300" y="54" width="400" height="58" rx="10" fill="#FFFFFF" stroke="#C9DEF5" stroke-width="1.5"/>
+  <text x="500" y="80" font-size="14" font-weight="700" fill="#17233A" text-anchor="middle">浏览器 Web UI</text>
+  <text x="500" y="99" font-size="11.5" fill="#5B6B85" text-anchor="middle">http://localhost:8088（无鉴权，仅限本机/内网）</text>
+  <path d="M500 112 V138" stroke="#1467B3" stroke-width="2"/><path d="M500 138 l-5 -8 h10 z" fill="#1467B3"/>
+  <text x="512" y="132" font-size="11" fill="#1467B3">HTTP / SSE 实时推送</text>
+
+  <!-- Layer 2 webserver -->
+  <rect x="120" y="140" width="760" height="74" rx="12" fill="#EAF3FC" stroke="#1467B3" stroke-width="1.8"/>
+  <text x="500" y="166" font-size="14.5" font-weight="700" fill="#0E4E8A" text-anchor="middle">webserver 容器（Go）：zhuquelab/aig-server:latest</text>
+  <text x="500" y="188" font-size="11.8" fill="#3A5673" text-anchor="middle">任务调度 · REST API · 静态资源托管 · SQLite 任务库 · 结果聚合与评分</text>
+  <text x="500" y="206" font-size="11.2" fill="#5B6B85" text-anchor="middle">端口 8088 · 挂载 ./data ./db ./logs ./uploads</text>
+
+  <path d="M500 214 V240" stroke="#1467B3" stroke-width="2"/><path d="M500 240 l-5 -8 h10 z" fill="#1467B3"/>
+  <text x="512" y="234" font-size="11" fill="#1467B3">dispatcher 派发任务</text>
+
+  <!-- Layer 3 agent -->
+  <rect x="120" y="242" width="760" height="74" rx="12" fill="#E2F3F3" stroke="#0B7A7A" stroke-width="1.8"/>
+  <text x="500" y="268" font-size="14.5" font-weight="700" fill="#0B5E5E" text-anchor="middle">agent 容器（Python 运行时）：zhuquelab/aig-agent:latest</text>
+  <text x="500" y="290" font-size="11.8" fill="#255C5C" text-anchor="middle">拉起扫描子进程，注入 --aig-mode，把结构化日志回传给 webserver</text>
+  <text x="500" y="308" font-size="11.2" fill="#5B6B85" text-anchor="middle">需要 SYS_ADMIN + seccomp:unconfined（扫描器内部要跑容器/命令）</text>
+
+  <path d="M500 316 V336" stroke="#0B7A7A" stroke-width="2"/><path d="M500 336 l-5 -8 h10 z" fill="#0B7A7A"/>
+
+  <!-- Layer 4 scanners -->
+  <rect x="20" y="338" width="176" height="86" rx="10" fill="#FFFFFF" stroke="#E1E8F2"/>
+  <text x="108" y="366" font-size="12.5" font-weight="700" fill="#17233A" text-anchor="middle">AI 基础设施扫描</text>
+  <text x="108" y="387" font-size="11" fill="#5B6B85" text-anchor="middle">Go + YAML 指纹</text>
+  <text x="108" y="405" font-size="11" fill="#5B6B85" text-anchor="middle">CVE 规则匹配</text>
+
+  <rect x="212" y="338" width="176" height="86" rx="10" fill="#FFFFFF" stroke="#E1E8F2"/>
+  <text x="300" y="366" font-size="12.5" font-weight="700" fill="#17233A" text-anchor="middle">大模型安全体检</text>
+  <text x="300" y="387" font-size="11" fill="#5B6B85" text-anchor="middle">Python + DeepTeam</text>
+  <text x="300" y="405" font-size="11" fill="#5B6B85" text-anchor="middle">场景 × 算子组合</text>
+
+  <rect x="404" y="338" width="176" height="86" rx="10" fill="#FFFFFF" stroke="#E1E8F2"/>
+  <text x="492" y="366" font-size="12.5" font-weight="700" fill="#17233A" text-anchor="middle">MCP 扫描</text>
+  <text x="492" y="387" font-size="11" fill="#5B6B85" text-anchor="middle">Python + LLM 审计</text>
+  <text x="492" y="405" font-size="11" fill="#5B6B85" text-anchor="middle">输出 SARIF</text>
+
+  <rect x="596" y="338" width="176" height="86" rx="10" fill="#FFFFFF" stroke="#E1E8F2"/>
+  <text x="684" y="366" font-size="12.5" font-weight="700" fill="#17233A" text-anchor="middle">Skill 扫描</text>
+  <text x="684" y="387" font-size="11" fill="#5B6B85" text-anchor="middle">Python + T01–T09</text>
+  <text x="684" y="405" font-size="11" fill="#5B6B85" text-anchor="middle">意图对齐审计</text>
+
+  <rect x="788" y="338" width="192" height="86" rx="10" fill="#FFFFFF" stroke="#E1E8F2"/>
+  <text x="884" y="366" font-size="12.5" font-weight="700" fill="#17233A" text-anchor="middle">Agent 扫描</text>
+  <text x="884" y="387" font-size="11" fill="#5B6B85" text-anchor="middle">Python + 10 技能</text>
+  <text x="884" y="405" font-size="11" fill="#5B6B85" text-anchor="middle">黑盒动态测试</text>
+
+  <!-- Layer 5 data -->
+  <path d="M500 424 V446" stroke="#9A6400" stroke-width="2"/><path d="M500 446 l-5 -8 h10 z" fill="#9A6400"/>
+  <rect x="120" y="448" width="760" height="76" rx="12" fill="#FBF1DC" stroke="#D89B1E" stroke-width="1.5"/>
+  <text x="500" y="474" font-size="14" font-weight="700" fill="#6B4600" text-anchor="middle">规则与数据层：./data（平台自动更新）</text>
+  <text x="500" y="496" font-size="11.8" fill="#6B4600" text-anchor="middle">组件指纹 YAML · CVE/GHSA 漏洞规则 · 越狱评测集 · 攻击算子 · 案例库</text>
+  <text x="500" y="514" font-size="11.2" fill="#8A6200" text-anchor="middle">v4.6.5 单周即新增 154 + 117 条 CVE 规则 —— 数据是活的，也是会滞后的</text>
+
+  <text x="20" y="558" font-size="11.5" fill="#5B6B85">读图要点：Web 界面只是壳，真正的判断全部发生在「扫描器 + 大模型」里；</text>
+  <text x="20" y="578" font-size="11.5" fill="#5B6B85">因此模型选得好不好，直接决定报告质量——这也是它最大的不确定性来源。</text>
+</svg>

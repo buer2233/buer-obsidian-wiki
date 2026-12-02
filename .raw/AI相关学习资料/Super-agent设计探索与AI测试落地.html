@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Super-agent 设计探索：把「会话」从用户认知里拿掉</title>
+<style>
+  :root{
+    --ink:#17233A; --ink2:#3A4E68; --muted:#5B6B85;
+    --line:#E1E8F2; --bg:#F4F7FB; --card:#FFFFFF;
+    --blue:#1467B3; --blue-d:#0E4E8A; --blue-l:#EAF3FC; --blue-ll:#F5FAFE;
+    --orange:#C2410C; --orange-l:#FFF4EC;
+    --green:#0F766E; --green-l:#ECFDF5;
+    --red:#B42318; --red-l:#FEF3F2;
+    --purple:#6D28D9; --purple-l:#F5F3FF;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,42,74,.04),0 8px 24px rgba(16,42,74,.06);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.78;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px 90px;}
+
+  /* ---------- 进度条 ---------- */
+  #prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#0E4E8A,#1467B3,#38BDF8);z-index:200;transition:width .1s linear;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:
+      linear-gradient(135deg,rgba(255,255,255,.92),rgba(234,243,252,.72)),
+      repeating-linear-gradient(0deg,rgba(20,103,179,.05) 0 1px,transparent 1px 26px),
+      repeating-linear-gradient(90deg,rgba(20,103,179,.05) 0 1px,transparent 1px 26px),
+      linear-gradient(135deg,#EAF3FC,#F7FBFF);
+    border:1px solid #D6E4F3;border-radius:20px;
+    padding:40px 44px 34px;margin:26px 0 22px;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle,rgba(20,103,179,.13),transparent 68%);
+  }
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.08em;
+    color:var(--blue-d);background:#fff;border:1px solid #CFE0F2;border-radius:999px;padding:5px 13px;}
+  .kicker i{width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block;}
+  h1{font-size:31px;line-height:1.35;margin:16px 0 10px;letter-spacing:-.4px;font-weight:800;color:#0B2E56;}
+  h1 em{font-style:normal;color:var(--blue);}
+  .sub{font-size:15.5px;color:var(--ink2);margin:0 0 20px;max-width:760px;}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+  .meta span{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.85);border:1px solid #DCE6F2;
+    border-radius:7px;padding:4px 10px;}
+  .thesis{background:#fff;border:1px solid #CFE0F2;border-left:4px solid var(--blue);border-radius:12px;
+    padding:16px 20px;font-size:14.5px;color:var(--ink2);}
+  .thesis b{color:#0B2E56;}
+  .thesis .hl{background:linear-gradient(transparent 62%,#FFE9A8 62%);font-weight:700;color:#0B2E56;}
+
+  /* ---------- Section ---------- */
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 34px 32px;margin-bottom:20px;box-shadow:var(--shadow);}
+  h2{font-size:22.5px;line-height:1.45;margin:0 0 18px;font-weight:800;color:#0B2E56;
+    display:flex;align-items:flex-start;gap:12px;}
+  h2 .num{flex:none;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0E4E8A,#2E82CC);
+    border-radius:8px;padding:4px 9px;margin-top:5px;letter-spacing:.04em;}
+  h3{font-size:17.5px;margin:26px 0 12px;font-weight:750;color:#123A63;}
+  h3:first-of-type{margin-top:8px;}
+  h4{font-size:14.5px;margin:18px 0 8px;font-weight:750;color:var(--blue-d);
+    padding-left:11px;border-left:3px solid #BBD5EE;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 14px;padding-left:22px;}
+  li{margin:5px 0;}
+  b,strong{color:#0B2E56;}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;font-size:12.8px;
+    background:#EEF4FA;color:#0B4A85;padding:1.5px 5px;border-radius:5px;}
+
+  /* ---------- 表格 ---------- */
+  .tw{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:11px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;}
+  th{background:#F0F5FB;color:#123A63;font-weight:750;text-align:left;padding:10px 13px;
+    border-bottom:1px solid #DCE6F2;white-space:nowrap;font-size:13px;}
+  td{padding:10px 13px;border-bottom:1px solid #EDF2F8;vertical-align:top;color:var(--ink2);}
+  tr:last-child td{border-bottom:none;}
+  tbody tr:nth-child(even){background:#FAFCFF;}
+  td b{color:#0B2E56;}
+  .nowrap{white-space:nowrap;}
+
+  /* ---------- 提示块 ---------- */
+  .box{border-radius:11px;padding:14px 17px;margin:14px 0;font-size:14px;border:1px solid;}
+  .box p:last-child{margin-bottom:0;}
+  .box .lab{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;margin-bottom:5px;}
+  .note{background:var(--blue-ll);border-color:#CFE0F2;}
+  .note .lab{color:var(--blue-d);}
+  .warn{background:var(--orange-l);border-color:#FAD7C0;}
+  .warn .lab{color:var(--orange);}
+  .key{background:var(--green-l);border-color:#BFEAE3;}
+  .key .lab{color:var(--green);}
+  .risk{background:var(--red-l);border-color:#FBD5D0;}
+  .risk .lab{color:var(--red);}
+
+  /* ---------- 统计卡 ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 20px;}
+  .stat{background:linear-gradient(180deg,#F8FBFF,#EFF6FD);border:1px solid #D9E7F5;border-radius:12px;
+    padding:14px 15px;text-align:center;}
+  .stat .v{font-size:23px;font-weight:800;color:var(--blue-d);line-height:1.25;letter-spacing:-.5px;}
+  .stat .v small{font-size:12px;font-weight:700;color:var(--muted);margin-left:2px;}
+  .stat .k{font-size:12px;color:var(--muted);margin-top:3px;}
+  .stat.alt{background:linear-gradient(180deg,#FFF9F4,#FFF1E6);border-color:#F5DDC8;}
+  .stat.alt .v{color:var(--orange);}
+  .stat.bad{background:linear-gradient(180deg,#FFF6F5,#FEECEA);border-color:#F7D6D1;}
+  .stat.bad .v{color:var(--red);}
+
+  /* ---------- 代码 ---------- */
+  pre{background:#F7F9FC;border:1px solid #E3EBF4;border-left:3px solid var(--blue);
+    border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0 16px;
+    font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+    font-size:12.6px;line-height:1.72;color:#12314F;}
+  pre .c{color:#7A8CA3;}
+  pre .s{color:#0F766E;}
+  pre .kw{color:#9B2C6F;font-weight:600;}
+
+  /* ---------- 模块卡（第 3 章） ---------- */
+  .mod{border:1px solid #DCE6F2;border-radius:14px;overflow:hidden;margin:18px 0 22px;background:#fff;}
+  .mod-head{background:linear-gradient(90deg,#F3F8FE,#EAF3FC);padding:13px 20px;border-bottom:1px solid #DCE6F2;
+    display:flex;align-items:center;gap:11px;}
+  .mod-head .idx{flex:none;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#0E4E8A,#2E82CC);
+    color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .mod-head h3{margin:0;font-size:17px;color:#0B2E56;}
+  .mod-head .tail{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--blue-d);
+    background:#fff;border:1px solid #CFE0F2;border-radius:999px;padding:2.5px 10px;white-space:nowrap;}
+  .mod-body{padding:4px 20px 18px;}
+  .mod-body h4:first-of-type{margin-top:14px;}
+
+  /* ---------- 图 ---------- */
+  figure{margin:18px 0 22px;padding:0;}
+  .fig{background:#fff;border:1px solid #E1E8F2;border-radius:13px;padding:16px 14px 10px;overflow-x:auto;}
+  .fig svg{display:block;width:100%;height:auto;min-width:560px;}
+  figcaption{font-size:12.8px;color:var(--muted);margin-top:10px;line-height:1.7;}
+  figcaption b{color:#123A63;}
+  .src{display:block;font-size:11.6px;color:#8496AC;margin-top:3px;}
+
+  /* ---------- 标签 ---------- */
+  .tag{display:inline-block;font-size:11.8px;font-weight:700;border-radius:6px;padding:1.5px 7px;margin-right:5px;
+    background:var(--blue-l);color:var(--blue-d);border:1px solid #CFE0F2;}
+  .tag.g{background:var(--green-l);color:var(--green);border-color:#BFEAE3;}
+  .tag.o{background:var(--orange-l);color:var(--orange);border-color:#FAD7C0;}
+  .tag.r{background:var(--red-l);color:var(--red);border-color:#FBD5D0;}
+  .tag.p{background:var(--purple-l);color:var(--purple);border-color:#DDD6FE;}
+
+  /* ---------- 对照卡 ---------- */
+  .map{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;}
+  .map > div{border:1px solid #E1E8F2;border-radius:11px;padding:13px 16px;background:#FAFCFF;font-size:13.6px;}
+  .map > div h5{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.02em;}
+  .map .a{background:#F5FAFE;border-color:#CFE0F2;}
+  .map .a h5{color:var(--blue-d);}
+  .map .b{background:#FFFAF5;border-color:#F5DDC8;}
+  .map .b h5{color:var(--orange);}
+
+  /* ---------- 步骤 ---------- */
+  .step{display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed #E1E8F2;}
+  .step:last-child{border-bottom:none;}
+  .step .n{flex:none;width:30px;height:30px;border-radius:9px;background:#EAF3FC;color:var(--blue-d);
+    font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:1px solid #CFE0F2;}
+  .step .c{flex:1;font-size:14px;}
+  .step .c .t{font-weight:750;color:#0B2E56;margin-bottom:3px;}
+  .step .c .m{font-size:12.3px;color:var(--muted);margin-top:4px;}
+
+  /* ---------- 附录 ---------- */
+  .appendix{background:#FBFCFE;}
+  .appendix h2{font-size:19px;}
+  .appendix h2 .num{background:linear-gradient(135deg,#5B6B85,#8496AC);font-size:11.5px;}
+
+  @media (max-width:880px){
+    .wrap{padding:0 14px 60px;}
+    .hero{padding:28px 22px 24px;border-radius:16px;}
+    h1{font-size:24px;}
+    section{padding:22px 18px 24px;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .map{grid-template-columns:1fr;}
+    .fig svg{min-width:520px;}
+  }
+  @media print{
+    body{background:#fff;}
+    #prog{display:none;}
+    section{box-shadow:none;break-inside:avoid;}
+    .hero{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div class="wrap">
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <span class="kicker"><i></i> AI 架构精读 · 面向 SDET 的落点</span>
+  <h1>Super-agent 设计探索：<br>把「会话」从用户的认知里<em>拿掉</em></h1>
+  <p class="sub">这是 DeepSeek Harness 团队 10 月 31 日的一篇系统设计文，不是产品发布，也没有一句提示词技巧。它讲的是：当模型能力足够之后，<b>瓶颈从模型转到人</b>，这件事该用什么工程手段解决。</p>
+  <div class="meta">
+    <span>原文：《Super-agent 设计探索：迈向更自主的 Agent 系统》</span>
+    <span>来源：微信公众号「DeepSeek 产品部」</span>
+    <span>作者：Yujia Qiao（系统实现与写作）</span>
+    <span>发布：2026-10-31 20:29</span>
+    <span>原文约 6000 字 / 9 节</span>
+  </div>
+  <div class="thesis">
+    <b>给你的三句话结论：</b><br>
+    ① 你的 <code>ai-api-test-skill</code> 本质是一个<span class="hl">单 Worker 的 Super-agent</span>——上下文隔离、工具护栏、外置索引都做了，缺的是 Router 这一层。<br>
+    ② 它的消融实验范式，正好补你能力矩阵里最硬的空白 <b>A17 评估体系</b>，并且能把你「438→674」的单点对比，改写成<b>经得起追问的口径</b>。<br>
+    ③ 你维护的那套 watchdog 只盯「产物生没生」，正是文章点名批评的那一层——<span class="hl">这是你能讲、别人讲不出的实战证据</span>。
+  </div>
+</header>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <h2><span class="num">01</span> 先判断：这篇值得你花 40 分钟吗</h2>
+
+  <p>值得，但理由不是「又一个 Agent 新概念」。这篇有三个「不是」，恰好对应市面上三类噪音：</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:34%">它不是</th><th>证据（原文可核）</th><th style="width:26%">所以你不该拿去讲</th></tr></thead>
+      <tbody>
+        <tr><td><b>不是产品介绍</b></td><td>文末明确：<code>dsh-superagent-prototype</code> 只是验证技术路线的<b>原型，并非 DeepSeek 正式产品</b>；全文开头声明「非现有产品功能介绍」</td><td>「DeepSeek 出了个多 Agent 产品」</td></tr>
+        <tr><td><b>不是提示词技巧</b></td><td>9 节正文没有一条 prompt 模板，反而用实验证明<b>靠提示词让模型自己分工不可靠</b></td><td>「加一句『请用子 Agent』就好了」</td></tr>
+        <tr><td><b>不是多 Agent 分工的老话题</b></td><td>第 2.1 节专门切开了它和 Agent Team 的区别：Team Lead 要深入拆解、推理负载重；Router 只处理<b>任务之间</b>的关联</td><td>「Super-agent 就是 Agent Team」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>它真正在做的，是把<b>操作系统与分布式系统的经典工程思想</b>（存算分离、外部控制回路、Cache 管理、Fast/Slow Path、投机执行）搬到 Agent 系统上。所以它对你的价值不在「AI 新知」，而在<b>你已有的工程直觉可以直接迁移</b>——这比学一个新框架划算得多。</p>
+
+  <h3>它能补你哪几个技能点</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:15%">技能点</th><th style="width:22%">当前状态</th><th>本文能给的东西</th><th style="width:24%">读完的验收标准</th></tr></thead>
+      <tbody>
+        <tr><td><b>A07</b> AI Agent 设计</td><td><span class="tag">⏳ 未考察</span></td><td>双层架构的<b>取舍逻辑</b>（连续 vs 吞吐）、事件驱动、Inline/Spill 上下文组织</td><td>能不看稿画出双层架构，并说出「为什么 Router 不该有 Bash」</td></tr>
+        <tr><td><b>A11</b> AI Agent 测试</td><td><span class="tag">⏳ 未考察</span></td><td>8 个测试维度 + 指标化断言 + 事件驱动的攻击面扩张</td><td>能出一份 1 页的 Agent 系统测试方案骨架</td></tr>
+        <tr><td><b>A17</b> 评估体系</td><td><span class="tag r">历史高频失分</span></td><td>消融实验、控制变量、p50/p95、成本项</td><td>能把 438→674 改写成 4 句话的可辩护口径</td></tr>
+        <tr><td><b>P2</b> AI 接口 SKILL</td><td><span class="tag">简历强项</span></td><td>给你的项目一个<b>架构语言</b>，而不是「写了个 prompt」</td><td>能用 Router/Worker/Fast-Slow Path 重述项目</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box note">
+    <span class="lab">阅读前提</span>
+    <p>不需要先补 Transformer 或采样参数。这篇<b>不依赖模型内部原理</b>，只依赖「Agent = 模型 + 工具 + 循环」这一层认知——而你已经用 browser-use 手写过这个循环。所以可以跳过《大模型必学基础知识》直接读，遇到 Token 成本、上下文窗口这类词按你已有的理解即可。</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <h2><span class="num">02</span> 文章全景：一句话、四个特征、五个模块</h2>
+
+  <p><b>一句话定义：</b>Super-agent 是打破了「Agent 与单次手动会话绑定」的连续实体——跨会话保持上下文、同时推进多项复杂任务且互不干扰。</p>
+
+  <p><b>问题起点</b>（这段是全文最有共鸣的地方）：主流 Agent 仍以单一 Session 为基本单位，Session 之间彼此独立。用户并行推进多项工作时，得手动切换、还得自己记住每个 Session 在讲什么。<b>据观察，一个人通常只能同时跟进 3 到 5 个活跃 Session。</b></p>
+
+  <div class="box key">
+    <span class="lab">题眼</span>
+    <p>于是有了这句话：<b>「单任务的上限取决于模型能力，多任务的上限取决于人的注意力。」</b><br>
+    全文所有设计都在回答同一个问题：怎么把「人的注意力」从系统里摘出去。所以第 2 节结尾有一句更狠的——<b>「Session 应该是系统的实现细节，而不是用户的认知负担。」</b></p>
+  </div>
+
+  <p>四个特征不是形容词，每一个都对应一个要付代价的系统设计。这是读这类文章的正确姿势：<b>看特征，就去找它为这个特征付了什么账</b>。</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:11%">特征</th><th style="width:31%">用户体感</th><th>系统必须付出的代价</th><th style="width:14%">对应模块</th></tr></thead>
+      <tbody>
+        <tr><td><b>连续</b></td><td>感觉始终只有一个 Agent，不用记哪个窗口在聊什么</td><td>需要一个常驻的<b>序点与全局记忆</b>；否则多会话必然割裂</td><td>§3 双层架构</td></tr>
+        <tr><td><b>高效</b></td><td>不排队、可打断，上一件事没跑完就能接下一句</td><td>上下文必须隔离，否则并发 = 互相污染；同时要吞掉隔离带来的成本</td><td>§3 + §5</td></tr>
+        <tr><td><b>主动</b></td><td>没人 @ 也会推进；不需要它时保持安静</td><td>噪音过滤 + 误唤醒风险 + 投机执行的后台算力</td><td>§4 事件驱动</td></tr>
+        <tr><td><b>持久</b></td><td>设备休眠、断网、重启，回来还在跑</td><td>计算/状态/环境三者解耦 + 外部看门狗</td><td>§6 + §7</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <div class="fig">
+      <svg aria-label="Super-agent 四特征与五模块架构总览" role="img" viewBox="0 0 860 500" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ar" markerHeight="9" markerWidth="9" orient="auto" refX="7" refY="3.2">
+            <path d="M0,0 L7,3.2 L0,6.4 z" fill="#9DB4CC"/>
+          </marker>
+          <linearGradient id="gA" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FC"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 四特征 -->
+        <text fill="#5B6B85" font-size="11.5" font-weight="700" letter-spacing="1" x="10" y="18">四个基础特征 ── 每一个都对应一份系统代价</text>
+        <g font-family="-apple-system,Segoe UI,Microsoft YaHei,sans-serif">
+          <rect fill="url(#gA)" height="60" rx="10" stroke="#CFE0F2" width="200" x="10" y="28"/>
+          <text fill="#0B2E56" font-size="13.5" font-weight="800" x="24" y="50">连续</text>
+          <text fill="#5B6B85" font-size="10" x="24" y="69">始终是同一个 Agent</text>
+          <text fill="#8496AC" font-size="9.5" x="24" y="82">代价：常驻序点 + 全局记忆</text>
+
+          <rect fill="url(#gA)" height="60" rx="10" stroke="#CFE0F2" width="200" x="224" y="28"/>
+          <text fill="#0B2E56" font-size="13.5" font-weight="800" x="238" y="50">高效</text>
+          <text fill="#5B6B85" font-size="10" x="238" y="69">不排队，可随时打断</text>
+          <text fill="#8496AC" font-size="9.5" x="238" y="82">代价：上下文隔离 + 并发开销</text>
+
+          <rect fill="url(#gA)" height="60" rx="10" stroke="#CFE0F2" width="200" x="438" y="28"/>
+          <text fill="#0B2E56" font-size="13.5" font-weight="800" x="452" y="50">主动</text>
+          <text fill="#5B6B85" font-size="10" x="452" y="69">没人 @ 也会推进</text>
+          <text fill="#8496AC" font-size="9.5" x="452" y="82">代价：噪音过滤 + 误唤醒风险</text>
+
+          <rect fill="url(#gA)" height="60" rx="10" stroke="#CFE0F2" width="200" x="652" y="28"/>
+          <text fill="#0B2E56" font-size="13.5" font-weight="800" x="666" y="50">持久</text>
+          <text fill="#5B6B85" font-size="10" x="666" y="69">设备关机也还在线</text>
+          <text fill="#8496AC" font-size="9.5" x="666" y="82">代价：存算分离 + 外部看门狗</text>
+        </g>
+
+        <line stroke="#E1E8F2" stroke-dasharray="4 4" x1="10" x2="852" y1="106" y2="106"/>
+        <text fill="#5B6B85" font-size="11.5" font-weight="700" letter-spacing="1" x="10" y="128">五个模块 ── 五个特征各自的实现手段</text>
+
+        <!-- 五模块 -->
+        <g font-family="-apple-system,Segoe UI,Microsoft YaHei,sans-serif">
+          <!-- 1 -->
+          <rect fill="#F5FAFE" height="188" rx="11" stroke="#C9DEF3" width="152" x="10" y="140"/>
+          <circle cx="26" cy="158" fill="#1467B3" r="9"/>
+          <text fill="#fff" font-size="10" font-weight="800" text-anchor="middle" x="26" y="162">1</text>
+          <text fill="#0B2E56" font-size="12.8" font-weight="800" x="42" y="163">双层架构</text>
+          <text fill="#3A4E68" font-size="10" x="20" y="190">Router 只分派</text>
+          <text fill="#3A4E68" font-size="10" x="20" y="208">不执行具体任务</text>
+          <text fill="#3A4E68" font-size="10" x="20" y="234">Worker 上下文隔离</text>
+          <text fill="#3A4E68" font-size="10" x="20" y="252">挂满工具、最强模型</text>
+          <text fill="#3A4E68" font-size="10" x="20" y="278">批处理合并积压</text>
+          <text fill="#3A4E68" font-size="10" x="20" y="296">事件 → 一次决策</text>
+          <text fill="#1467B3" font-size="9.5" x="20" y="318">解决：连续 + 高效</text>
+
+          <!-- 2 -->
+          <rect fill="#F5FAFE" height="188" rx="11" stroke="#C9DEF3" width="152" x="184" y="140"/>
+          <circle cx="200" cy="158" fill="#1467B3" r="9"/>
+          <text fill="#fff" font-size="10" font-weight="800" text-anchor="middle" x="200" y="162">2</text>
+          <text fill="#0B2E56" font-size="12.8" font-weight="800" x="216" y="163">事件驱动</text>
+          <text fill="#3A4E68" font-size="10" x="194" y="190">Trigger 取代 prompt</text>
+          <text fill="#3A4E68" font-size="10" x="194" y="208">半结构化环境事件</text>
+          <text fill="#3A4E68" font-size="10" x="194" y="234">程序层 / 语义层</text>
+          <text fill="#3A4E68" font-size="10" x="194" y="252">两级过滤</text>
+          <text fill="#3A4E68" font-size="10" x="194" y="278">已订阅 Thread</text>
+          <text fill="#3A4E68" font-size="10" x="194" y="296">程序直通 Worker</text>
+          <text fill="#1467B3" font-size="9.5" x="194" y="318">解决：主动</text>
+
+          <!-- 3 -->
+          <rect fill="#F5FAFE" height="188" rx="11" stroke="#C9DEF3" width="152" x="358" y="140"/>
+          <circle cx="374" cy="158" fill="#1467B3" r="9"/>
+          <text fill="#fff" font-size="10" font-weight="800" text-anchor="middle" x="374" y="162">3</text>
+          <text fill="#0B2E56" font-size="12.8" font-weight="800" x="390" y="163">面向人的交互</text>
+          <text fill="#3A4E68" font-size="10" x="368" y="190">异步 ReAct Loop</text>
+          <text fill="#3A4E68" font-size="10" x="368" y="208">start 立即返回</text>
+          <text fill="#3A4E68" font-size="10" x="368" y="234">结果回投为新事件</text>
+          <text fill="#3A4E68" font-size="10" x="368" y="252">前台不被阻塞</text>
+          <text fill="#3A4E68" font-size="10" x="368" y="278">IM 单次 ≤ 100 词</text>
+          <text fill="#3A4E68" font-size="10" x="368" y="296">异步信道结构化</text>
+          <text fill="#1467B3" font-size="9.5" x="368" y="318">解决：连续 + 高效</text>
+
+          <!-- 4 -->
+          <rect fill="#F5FAFE" height="188" rx="11" stroke="#C9DEF3" width="152" x="532" y="140"/>
+          <circle cx="548" cy="158" fill="#1467B3" r="9"/>
+          <text fill="#fff" font-size="10" font-weight="800" text-anchor="middle" x="548" y="162">4</text>
+          <text fill="#0B2E56" font-size="12.8" font-weight="800" x="564" y="163">存算分离</text>
+          <text fill="#3A4E68" font-size="10" x="542" y="190">Loop 跑在云端</text>
+          <text fill="#3A4E68" font-size="10" x="542" y="208">状态进数据库</text>
+          <text fill="#3A4E68" font-size="10" x="542" y="234">端侧只留 daemon</text>
+          <text fill="#3A4E68" font-size="10" x="542" y="252">不保存会话状态</text>
+          <text fill="#3A4E68" font-size="10" x="542" y="278">BYOM：带你自己的机器</text>
+          <text fill="#3A4E68" font-size="10" x="542" y="296">间歇在线也能接</text>
+          <text fill="#1467B3" font-size="9.5" x="542" y="318">解决：持久</text>
+
+          <!-- 5 -->
+          <rect fill="#FFF8F3" height="188" rx="11" stroke="#F3D6BE" width="146" x="706" y="140"/>
+          <circle cx="722" cy="158" fill="#C2410C" r="9"/>
+          <text fill="#fff" font-size="10" font-weight="800" text-anchor="middle" x="722" y="162">5</text>
+          <text fill="#0B2E56" font-size="12.8" font-weight="800" x="738" y="163">Watchdog</text>
+          <text fill="#3A4E68" font-size="10" x="716" y="190">主系统之外的</text>
+          <text fill="#3A4E68" font-size="10" x="716" y="208">独立控制回路</text>
+          <text fill="#3A4E68" font-size="10" x="716" y="234">盯「有无进展」</text>
+          <text fill="#3A4E68" font-size="10" x="716" y="252">而非「进程活着」</text>
+          <text fill="#3A4E68" font-size="10" x="716" y="278">能自然语言问诊</text>
+          <text fill="#3A4E68" font-size="10" x="716" y="296">能在线改规则</text>
+          <text fill="#C2410C" font-size="9.5" x="716" y="318">解决：持久 + 自愈</text>
+        </g>
+
+        <!-- 连到实验条 -->
+        <line marker-end="url(#ar)" stroke="#9DB4CC" stroke-width="1.2" x1="430" x2="430" y1="336" y2="358"/>
+
+        <!-- 实验条 -->
+        <rect fill="#F8FBFE" height="112" rx="12" stroke="#DCE6F2" width="842" x="10" y="368"/>
+        <text fill="#5B6B85" font-size="11" font-weight="700" letter-spacing=".6" x="26" y="392">第 8 节的实验：这套设计不是纸上推演，有消融数据</text>
+
+        <text fill="#0E4E8A" font-size="21" font-weight="800" x="26" y="428">12.4</text>
+        <text fill="#5B6B85" font-size="9.5" x="26" y="444">Super-agent p50（分钟）</text>
+        <line stroke="#E1E8F2" x1="130" x2="130" y1="404" y2="452"/>
+
+        <text fill="#1467B3" font-size="21" font-weight="800" x="150" y="428">15.7</text>
+        <text fill="#5B6B85" font-size="9.5" x="150" y="444">Super-agent p95（分钟）</text>
+        <line stroke="#E1E8F2" x1="272" x2="272" y1="404" y2="452"/>
+
+        <text fill="#B42318" font-size="21" font-weight="800" x="292" y="428">29.5</text>
+        <text fill="#5B6B85" font-size="9.5" x="292" y="444">单 Session 中性提示 p95</text>
+        <line stroke="#E1E8F2" x1="452" x2="452" y1="404" y2="452"/>
+
+        <text fill="#0B2E56" font-size="11.5" font-weight="700" x="472" y="424">关键差异不在模型，在结构：</text>
+        <text fill="#3A4E68" font-size="10" x="472" y="442">单 Session 用中性提示时，5 次运行一次都没主动调 Subagent，全被新消息打断。</text>
+        <text fill="#3A4E68" font-size="10" x="472" y="458">靠提示词要求「优先委派」后，仍有 1 次判断「活很小」自己干了 → 长尾。</text>
+      </svg>
+    </div>
+    <figcaption><b>图 1：</b>四特征 → 五模块 → 实验验证的对应关系。上半部每个特征右侧标注了它必须支付的系统代价，下半部五个模块逐一对应；最下方是该文第 8 节消融实验的核心数字（p50 12.4 / p95 15.7 分钟，对比单 Session 中性提示 p95 29.5 分钟）。
+      <span class="src">自绘示意图；数据取自原文第 8.1 节消融实验（原文链接见附录 B）。</span>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <h2><span class="num">03</span> 五个模块逐一拆：原理、你的对应物、怎么测</h2>
+
+  <p>下面五节是全文主体。每节按同一个四段结构走，因为只有走完这四段，知识才变成你的：<b>概念说明</b>（它到底是什么）→ <b>核心要点</b>（取舍和陷阱在哪）→ <b>实用示例</b>（你的项目里对应什么、代码长什么样）→ <b>测试视角</b>（作为 SDET 你该测什么）。</p>
+
+  <!-- 3.1 -->
+  <div class="mod">
+    <div class="mod-head"><span class="idx">3.1</span><h3>双层架构：Router 与 Worker</h3><span class="tail">对应你的「会话按任务隔离」</span></div>
+    <div class="mod-body">
+
+      <h4>概念说明</h4>
+      <p>把「维护全局连续性」和「高并发执行」拆到两层：常驻的 <b>Router 层</b>统一承接人类交互与全局协调；上下文隔离的 <b>Worker 层</b>并发执行具体任务。用户面对的始终是同一个 Agent。</p>
+      <p>为什么必须分层？因为两种朴素做法都有硬伤：</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th style="width:24%">做法</th><th style="width:22%">连续性</th><th style="width:20%">吞吐</th><th>失效表现</th></tr></thead>
+          <tbody>
+            <tr><td>所有事件交给同一 Session</td><td>最好</td><td>最差</td><td>受单个 ReAct Loop 串行速度限制；多任务细节混杂，互相污染</td></tr>
+            <tr><td>每个事件新开 Session</td><td>最差</td><td>最好</td><td>缺全局上下文，结果割裂；多个 Session 各自响应，交互混乱</td></tr>
+            <tr><td><b>双层</b>：Router + 隔离 Worker</td><td>好（Router 兜住）</td><td>好（Worker 并行）</td><td>需要额外维护路由与记忆 —— 但这是<b>可工程化</b>的成本</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>核心要点</h4>
+      <ul>
+        <li><b>Router 的纪律比能力重要。</b>它只负责人类交互与任务分派，<b>不直接执行具体任务</b>，甚至可以不配 Bash 工具——原文这句是关键：为了避免成为性能瓶颈。</li>
+        <li><b>Router 可以用轻量模型。</b>因为它的任务是「长输入、短输出」的判别与分派，不需要最强推理。Worker 才需要最强模型。</li>
+        <li><b>Worker 不与人类直接交互。</b>推理和工具调用不直接对外输出，统一向 Router 汇报，由 Router 回复——否则用户会同时收到 N 个声音。</li>
+        <li><b>Worker 之间通常不需要直接通信。</b>冲突多发生在共享环境（同一个 PR），只要都订阅了对应 Thread，就会收到同样的事件通知，自己发现并解决冲突。</li>
+        <li><b>和 Agent Team 的区别：</b>Team Lead 要深入理解细节、承担很重的推理负载；Router 只处理<b>任务之间</b>的高层关联。反过来，若用提示词约束 Agent Team 主会话「不亲自执行、只分派」，也可以视作这种双层架构。</li>
+      </ul>
+      <div class="box warn">
+        <span class="lab">⚠️ 面试陷阱</span>
+        <p>别把 Router 说成「经理 Agent」。它更像<b>调度器 + 记忆 + 序点</b>：它的价值在于「不干活」，一旦它亲手执行，就立刻退化成单 Session 的瓶颈。能讲清这一点，说明你不是背概念。</p>
+      </div>
+
+      <h4>实用示例</h4>
+      <p><b>你的项目里已经有这个东西了</b>，只是没这么命名。对照一下：</p>
+      <div class="class-map map">
+        <div class="a"><h5>双层架构里的机制</h5>
+          <ul style="margin:0; padding-left:18px">
+            <li>Worker 上下文隔离</li>
+            <li>Worker 挂载执行工具</li>
+            <li>Router 掌握全局记忆</li>
+            <li>任务分派</li>
+          </ul>
+        </div>
+        <div class="b"><h5>你 SKILL 里的对应物</h5>
+          <ul style="margin:0; padding-left:18px">
+            <li><b>会话按任务隔离</b>（你解决上下文污染的方案）</li>
+            <li>最小范围 pytest、Git 变更检查</li>
+            <li><b>SQLite 接口索引</b>（外置记忆 + 查重）</li>
+            <li><b>你自己</b>（人工筛选候选接口）</li>
+          </ul>
+        </div>
+      </div>
+      <p>差距只有一处，但很关键：<b>你的 Router 是人</b>。所以任务之间的关联（同一接口在抓包、历史用例、覆盖率报告三处出现）只能靠你脑子里连，跨会话不共享。这也是为什么「换个会话就得重新交代背景」。</p>
+      <p>一个最小可用的 Router 分派结构，长这样（这也是你可以在面试白板上画的）：</p>
+<pre><span class="c"># Router 一轮只做三件事：读懂事件 → 决定归属 → 记录到全局记忆</span>
+<span class="kw">def</span> router_step(event, workers, memory):
+    ctx = memory.recall(event.thread_id)          <span class="c"># 链式召回：只取摘要与 ID</span>
+    decision = llm.decide(
+        prompt=ROUTER_POLICY,                     <span class="c"># 自然语言策略 = Slow Path 扩展点</span>
+        input=<span class="s">f"事件:{event.summary}\n历史:{ctx}\n在跑:{workers.list()}"</span>,
+    )
+    <span class="kw">if</span> decision.action == <span class="s">"dispatch"</span>:
+        wid = workers.spawn(task=decision.task)   <span class="c"># 新 Worker：上下文干净</span>
+        workers.subscribe(wid, event.thread_id)   <span class="c"># 之后同 Thread 事件直通，不再过 Router</span>
+        memory.link(event.thread_id, wid)         <span class="c"># 写回引用图，供下一跳召回</span>
+    <span class="kw">elif</span> decision.action == <span class="s">"reply"</span>:
+        <span class="kw">return</span> human_channel(decision.short_reply)  <span class="c"># Router 唯一对外出口</span>
+</pre>
+
+      <h4>测试视角</h4>
+      <p>双层架构把测试对象从「一个 Agent」变成「一条分派链」，所以要测的不再是回答对不对，而是<b>链路上的状态流转</b>：</p>
+      <ul>
+        <li><b>分派准确率：</b>灌入 N 个意图明确的任务，看是否进了对的 Worker。失败长什么样：任务进错 Worker，之后所有输出都带着错误的上下文。</li>
+        <li><b>上下文串味（最关键）：</b>在 Worker A 里写入一个独特标记（如代号 <code>ZEBRA-7</code>），断言 Worker B 的上下文与输出中<b>永不出现</b>。这是隔离性的硬门禁。</li>
+        <li><b>Router 越权：</b>观察 Router 是否自己调用了执行类工具。一旦发生，说明纪律失守，吞吐会随任务量线性下降——这是架构退化，不是 bug。</li>
+        <li><b>汇报唯一性：</b>同一任务结束时，用户是否只收到一条汇总，而不是 N 个 Worker 各说一句。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3.2 -->
+  <div class="mod">
+    <div class="mod-head"><span class="idx">3.2</span><h3>事件驱动：Trigger、两级过滤与链式召回</h3><span class="tail">对应你的「任务信息门禁」</span></div>
+    <div class="mod-body">
+
+      <h4>概念说明</h4>
+      <p>驱动 Agent 的主要输入，不再是用户逐条键入的提示词，而是<b>半结构化的环境事件</b>，文章叫它 <b>Trigger</b>——群聊消息、邮件/日程提醒、代码审查评论、CI 结果等。</p>
+      <p>环境事件的两个特征是「高噪音、低触发率」：原文实验里 300 条消息只有约 20 条是真正的工作请求，剩下是闲聊、跟进、叫停和 CI 通知。所以事件驱动的第一性问题不是「怎么响应」，而是<b>「什么值得响应」</b>。</p>
+
+      <h4>核心要点</h4>
+      <ul>
+        <li><b>两级过滤借用 Fast Path / Slow Path：</b>大模型推理是高成本 Slow Path；把确定性高频判断固化成代码，构成低延迟 Fast Path。
+          <ul>
+            <li><b>程序层（Fast）：</b>来源、群组范围、用户/机器人白名单等确定性条件 → 输出「仅响应明确请求 / 作为候选事件 / 直接忽略」。</li>
+            <li><b>语义层（Slow）：</b>通过程序层准入的候选事件，交 LLM 依策略与上下文判断。同时它天然是<b>面向人类的自然语言扩展点</b>——改策略不用改代码。</li>
+          </ul>
+        </li>
+        <li><b>事件路由同样分快慢：</b>全局 Router 只负责新任务的<b>冷启动</b>与跨任务协调；已确定归属的后续事件由程序直接发往对应 Worker。</li>
+        <li><b>Thread 是路由的基本单位：</b>同一个 PR、同一个 IM 话题、同一封邮件串下的连续事件构成一条事件流。已订阅 → 直通；未订阅 → 走 Router。一个 Worker 可订阅多个 Thread，同一 Thread 可被多个 Worker 订阅（多对多）。</li>
+        <li><b>上下文当 Cache 管：</b>两个基本操作 —— <b>Inline</b>（近期高概率用到的信息直接塞进窗口，省掉工具往返）与 <b>Spill</b>（超预算或低频的完整信息留在窗口外，只留引用/摘要，按需读取）。配合<b>局部性</b>逐步优化：先给对象 ID + 摘要 → 再附紧密关联对象 ID → 再附时空相邻内容 → 超长则截断并留续读入口。</li>
+        <li><b>链式召回（Chain of Recall）：</b>给 Trigger / Thread / Worker Session 都赋唯一 ID，注入时内联相邻对象的 ID，底层就构成一张引用图。模型可沿引用逐跳召回——这是缓解 Router 层长程信息丢失的手段。</li>
+        <li><b>投机执行（Speculative Execution）：</b>在还不确定结果会不会被采用时，根据环境信号在后台提前尝试，「有价值就交付，没价值就丢弃」。原文的「静默复现并修复」策略：<b>仅在确认问题且找到简单修复方案后才交付，否则全程保持安静。</b></li>
+      </ul>
+      <div class="box key">
+        <span class="lab">全文最反直觉的一句</span>
+        <p>Router 用单个常驻 Session 也不容易成为瓶颈，因为上一轮推理期间到达的 Trigger 会积压，下一轮一并处理：Router 只做轻量交互与分派（<b>长输入、短输出</b>），合并后 Prefill 阶段并行计算，单次请求耗时的增长远慢于批处理大小。<b>在一定范围内，积压越多，单个决定分摊的推理时间越低。</b><br>
+        这解释了为什么团队规模不大时，不必过早切分 Router——切得越细，并发越高，但分片间的记忆与上下文连续性越低。</p>
+      </div>
+
+      <h4>实用示例</h4>
+      <p>两级过滤落到配置上，就是「确定性规则前置，语义规则兜底」：</p>
+<pre><span class="c"># fast_path.yaml —— 程序层：零模型成本，微秒级</span>
+fast_path:
+  ignore_if:
+    - source: <span class="s">"bot"</span>              <span class="c"># 机器人自己发的消息</span>
+    - channel_not_in: [<span class="s">"dev-e10"</span>, <span class="s">"qa-e10"</span>]
+    - text_matches: <span class="s">"^/(ci|deploy)\b"</span>   <span class="c"># 运维指令，走别的链路</span>
+  candidate_if:
+    - mentions_me: <span class="kw">true</span>
+    - source_in: [<span class="s">"pr_comment"</span>, <span class="s">"issue"</span>, <span class="s">"ci_failure"</span>]
+  <span class="c"># 其余一律进 slow path，不做拦截</span>
+
+<span class="c"># slow_path.md —— 语义层：自然语言策略，改策略不用改代码</span>
+判断候选事件是否构成一个<b>可执行的测试任务</b>：
+- 明确要求补/改用例 → 是
+- 只是在讨论方案、没有动作 → 否，继续观察
+- 已在其他 Thread 处理中 → 否，标注重复
+</pre>
+      <p><b>对应你的项目：</b>你的「任务信息门禁」就是 Fast Path（确定性：有没有接口信息、有没有任务目标），而「<b>人工筛选候选接口</b>」是 Slow Path——只不过这个 Slow Path 由你亲自跑。文章给的启示很直接：<b>Slow Path 可以交给 LLM，人只保留最后一道验收</b>。这一步做了，你的 SKILL 才从「工具」变成「系统」。</p>
+
+      <h4>测试视角</h4>
+      <ul>
+        <li><b>噪音回放测试：</b>按 300:20 的真实比例构造事件流（含闲聊、叫停、CI 噪音），灌进去看结果。核心是两个指标：<b>误唤醒率</b>（噪音被当成请求）与<b>漏响应率</b>（真请求被忽略）——这两个词的严格口径就是 Precision 与 Recall，你之前失分的指标题，在这里有了真实语境。</li>
+        <li><b>订阅正确性：</b>同一 Thread 的后续事件是否漏接？是否被<b>重复消费</b>（同一评论触发两次修复）？Worker 取消订阅后是否还会响应？</li>
+        <li><b>投机执行的审计能力：</b>「没价值就丢弃」意味着<b>一次也没交付</b>——你必须能证明它真的判断过、而不是压根没跑。所以投机执行必须有<b>完整日志 + 丢弃原因</b>，否则这类「静默失败」在测试里是不可见的。</li>
+        <li><b>链式召回的可达性：</b>从一条消息出发，沿 ID 图能否召回到上一跳的相关 Session？这是「长程记忆」的可测代理指标。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3.3 -->
+  <div class="mod">
+    <div class="mod-head"><span class="idx">3.3</span><h3>面向人的交互：异步循环与多信道</h3><span class="tail">原文承认：已实现，未默认开启</span></div>
+    <div class="mod-body">
+
+      <h4>概念说明</h4>
+      <p>经典 ReAct Loop 中，模型发起同步 <code>run()</code> 调用后就阻塞到工具完成，期间无法响应新输入。改成异步 <code>start()</code> / <code>stop()</code> 之后：调用 <code>start()</code> 立即拿到「已启动（Started）」返回，循环不再等待；后台完成后，最终结果作为<b>新事件</b>投递进会话；模型可调 <code>stop()</code> 主动终止过长命令。</p>
+      <p>效果是<b>前台对话与后台任务解耦</b>：新输入在当前推理步结束后就被处理，不会排在一条长命令后面等。</p>
+
+      <h4>核心要点</h4>
+      <ul>
+        <li><b>输出要匹配信道，不是匹配模型。</b>双层架构已经把冗长推理隔离在 Worker 内部，Router 统一对外，于是可以按信道定制：</li>
+      </ul>
+      <div class="tw">
+        <table>
+          <thead><tr><th style="width:22%">信道</th><th style="width:20%">信息密度</th><th>输出原则</th></tr></thead>
+          <tbody>
+            <tr><td>IM（即时通讯）</td><td>低打扰、轻量</td><td>只在需决策或验收时通知；只问直接问题、给简短结论。<b>硬规定：单次回复不超过 100 词</b>（原文称已验证有效）</td></tr>
+            <tr><td>GitHub / 邮件 / 文档</td><td>结构化、高密度</td><td>按项目规范写完整 PR：问题背景、改动说明、验证结果；或直接起草结构化邮件与文档摘要</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box note">
+        <span class="lab">可追问的细节</span>
+        <p>原文明确写着：<b>该异步机制已在 DeepSeek Harness 中实现，但尚未默认开启。</b>这类「作者自己承认的边界」是面试里最值钱的信息——它证明你读的是原文而不是二手解读，也给你留了追问空间：为什么不敢默认开？大概率是因为异步带来的状态一致性、可观测性和重复执行风险还没收敛。这正好是测试要解决的问题。</p>
+      </div>
+
+      <h4>实用示例</h4>
+<pre><span class="c"># 同步：用户发第二条消息时，只能等第一件事跑完</span>
+result = agent.run(task)          <span class="c"># 阻塞 3 分钟，期间完全失聪</span>
+
+<span class="c"># 异步：start 立即返回，结果稍后以事件形式回来</span>
+handle = agent.start(task)        <span class="c"># → "Started", 立即返回</span>
+<span class="kw">if</span> user_says_stop:
+    handle.stop()                 <span class="c"># 主动终止，不留后台幽灵任务</span>
+<span class="c"># 后台完成后：</span>
+session.push_event(ResultEvent(handle.id, result))
+</pre>
+      <p><b>对应你的真实场景：</b>你在微信里给 Agent 追加需求时，如果它正在跑一条 3 分钟的 pytest，你的补充只能干等——这就是同步 loop 的直接后果。异步化之后，补充信息在下一步就生效，而不是下一条命令。</p>
+
+      <h4>测试视角</h4>
+      <ul>
+        <li><b>打断测试：</b>任务执行中插入新指令 → 新指令应该在当前推理步结束后即被处理，而不是排队到任务结束。</li>
+        <li><b>stop 语义：</b>调 <code>stop()</code> 后是否真的终止？后台是否有残留进程继续改文件/提 PR？<b>停止残留</b>是这类系统最常见的生产事故。</li>
+        <li><b>乱序与幂等：</b>结果事件可能比用户的下一条指令晚到，检查系统是否会把旧结果覆盖新结论。</li>
+        <li><b>信道一致性：</b>同一结论在 IM（100 词内）与 PR 描述（结构化全文）里的关键事实是否一致——详略可以不同，事实不能矛盾。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3.4 -->
+  <div class="mod">
+    <div class="mod-head"><span class="idx">3.4</span><h3>存算分离：把「手」留在原地</h3><span class="tail">你 10/25 那次断档，就是这一节的反面案例</span></div>
+    <div class="mod-body">
+
+      <h4>概念说明</h4>
+      <p>现有本地 Agent 把三样东西绑在同一台设备上：<b>计算</b>（推进 Agent Loop）、<b>状态</b>（会话）、<b>环境</b>（代码仓库与工具链）。设备休眠或离线，一切停止。</p>
+      <p>解法是借鉴<b>存算分离（Compute-Storage Separation）</b>，分两步解耦：</p>
+      <ol>
+        <li><b>计算与状态分离：</b>推进 Loop 的计算放进云端<b>无状态弹性容器</b>，Session 等持久状态存入数据库。容器可水平扩展、重启、替换，连续性由持久化存储保障 → 摆脱单机生命周期限制。</li>
+        <li><b>计算与执行环境分离：</b>Loop 在云端跑，<b>重状态的执行环境留在原地</b>，仅在端侧部署一个<b>不保存会话状态的轻量 daemon</b>，只负责执行命令与返回结果。</li>
+      </ol>
+
+      <h4>核心要点</h4>
+      <ul>
+        <li><b>为什么不把环境搬到云端：</b>真实环境常含未提交修改、私有凭据、内网依赖、特定硬件/工具链，同步成本高且容易遗漏。</li>
+        <li><b>为什么不要求用户迁到云端：</b>迁移成本过高，等于放弃存量用户。</li>
+        <li><b>这一思路与 Anthropic 的「脑手分离」（Decoupling the brain from the hands）一致</b>，区别在场景：Anthropic 描述的是托管服务（按需沙箱、客户 VPC 资源）；本文首先要接入的是用户日常使用、可能间歇在线的个人机器。</li>
+        <li><b>支持 BYOM（Bring Your Own Machine）：</b>把用户的日常开发机接入云端 Agent。Agent 可在不同执行设备间切换，甚至支持间歇在线设备——某台设备重新上线后，由云端 Agent 自动触发完成需在该设备上执行的任务。</li>
+      </ul>
+
+      <h4>实用示例</h4>
+      <p>端侧 daemon 的契约越小越好，小到「它挂了你也不心疼」：</p>
+<pre><span class="c"># 端侧 daemon：只做三件事，不持有任何会话状态</span>
+@daemon.post(<span class="s">"/exec"</span>)
+<span class="kw">def</span> exec_cmd(req):
+    <span class="c"># 1. 校验任务来源与白名单（不信任云端下发的任意命令）</span>
+    <span class="c"># 2. 在本地环境执行，返回 stdout / 退出码 / 变更文件列表</span>
+    <span class="c"># 3. 不写盘任何 session；凭据永不出现在返回值里</span>
+    <span class="kw">return</span> {<span class="s">"rc"</span>: rc, <span class="s">"stdout"</span>: out, <span class="s">"changed"</span>: git_changed()}
+</pre>
+      <p><b>为什么这一节对你不抽象：</b>你的学习自动化系统是纯本地 Agent——<b>设备即生命周期</b>。10 月 25 日 06:44 那次关机，直接导致当天 20:00 周计划、23:30 检查、次日 08:30 出题三处调度全部断档，事后只能靠人工补跑。这不是脚本写得不好，这是「计算与环境绑在一台机器上」的必然结果。文章的方案给了一个明确的工程方向，也给了你面试时讲这个故事的理论框架。</p>
+
+      <h4>测试视角</h4>
+      <ul>
+        <li><b>断连恢复：</b>执行到一半切断网络 / 休眠 / 强杀进程 → 恢复后是否续跑？重跑是否<b>幂等</b>（会不会提第二个 PR、重复写库）？</li>
+        <li><b>跨设备切换：</b>任务 A 在设备 1 跑到一半，切到设备 2 继续——环境差异（依赖版本、路径、凭据）是否会引发隐性失败。</li>
+        <li><b>daemon 版本漂移：</b>端侧 daemon 与云端协议版本不一致时的降级行为，必须显式定义（拒绝执行 / 兼容模式）。</li>
+        <li><b>「间歇在线」的补偿逻辑：</b>设备重新上线后自动补做的任务，是否会执行<b>已经过期</b>的操作（例如三天前的发布指令）。这是最容易漏的一类缺陷。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3.5 -->
+  <div class="mod">
+    <div class="mod-head"><span class="idx">3.5</span><h3>Watchdog：盯进展，而不是盯进程</h3><span class="tail">你唯一有实战经验的模块</span></div>
+    <div class="mod-body">
+
+      <h4>概念说明</h4>
+      <p>持久在线还需自动从异常恢复。文章的主张是：在主系统之外引入独立的<b>外部控制回路（Control Loop）</b>——由一个独立的 <b>Watchdog Session</b> 用定时消息驱动。</p>
+      <p>它要处理的不仅是基础设施故障（接口报错、状态恢复失败），还包括一类传统监控看不见的问题：<b>任务本身的进展</b>。</p>
+
+      <h4>核心要点</h4>
+      <div class="box warn">
+        <span class="lab">⚠️ 这一句值得抄下来</span>
+        <p>「许多异常<b>并非进程崩溃</b>，而是模型陷入<b>无效循环或偏离目标</b>。因此不仅需监控基础设施存活，还需监控任务本身的进展。」</p>
+      </div>
+      <ul>
+        <li><b>Watchdog 本身也是完整 Agent Session</b>，不是一段脚本。这带来两个额外能力：维护者可以用<b>自然语言</b>询问故障原因；可以<b>在线修正</b>主系统行为（增删提示词、调整触发规则）。</li>
+        <li><b>它是「主系统之外」的。</b>这一点在工程上是硬要求：如果看门狗和被监控对象共享同一个故障域（同一台机器、同一个进程树、同一套调度），故障时会一起死。</li>
+        <li><b>持续复查</b>：遇到外部偶发故障，不是告警一次就完，而是复查直到恢复。</li>
+      </ul>
+
+      <h4>实用示例</h4>
+      <p>看你自己的 <code>watchdog.py</code> 判的是什么：心跳有无、产物 mtime、<code>expect_by</code> 时间窗，还专门修过 <b>PENDING_START</b> 分支（任务尚未启动时不误报缺失）。这些都是<b>「基础设施存活 + 产物存在」</b>层面的判断——恰好是文章说「仅靠传统进程存活探测不够」的那一层。</p>
+      <p>补上「进展判定」的最小改法，只加一层，不动原有逻辑：</p>
+<pre><span class="c"># 在原有「产物是否存在」之外，增加「进展」维度</span>
+<span class="kw">def</span> progress_verdict(task, history):
+    <span class="c"># 1. 结构信号：连续 N 次心跳，但产物字节数 / 行数无增量</span>
+    <span class="kw">if</span> history.same_size_streak(task) &gt;= <span class="s">3</span>:
+        <span class="kw">return</span> <span class="s">"STALLED"</span>          <span class="c"># 活着，但没往前走</span>
+    <span class="c"># 2. 语义信号：让模型对比「本次产物 vs 上次产物」是否实质推进</span>
+    <span class="kw">if</span> llm.same_conclusion(history.last_two(task)):
+        <span class="kw">return</span> <span class="s">"LOOPING"</span>          <span class="c"># 原地打转：结论没变，只换了措辞</span>
+    <span class="c"># 3. 目标信号：产物是否还在任务范围内（偏离 = 隐性失败）</span>
+    <span class="kw">if</span> <span class="kw">not</span> in_scope(task, history.latest(task)):
+        <span class="kw">return</span> <span class="s">"DRIFTED"</span>
+    <span class="kw">return</span> <span class="s">"OK"</span>
+</pre>
+      <p>为什么这一层值得加：你现在能判「没产出」，但判不了「产出了却没意义」。而后者在真实系统里更常见——尤其当 Agent 开始自己写代码、自己改配置的时候。</p>
+
+      <h4>测试视角</h4>
+      <ul>
+        <li><b>误报率：</b>正常但慢的任务被判定为卡死 → 频繁告警后没人看，等于没有监控。</li>
+        <li><b>漏报率：</b>尤其是「假进展」——进程活着、token 在烧、文件在改，但结论绕圈。这类只能靠语义层判定，无法用进程探针覆盖。</li>
+        <li><b>谁看门狗（Watchdog 自己的单点）：</b>Watchdog 死了谁知道？至少要有「Watchdog 心跳本身也被记录」的元监控，否则它是新的单点。</li>
+        <li><b>自愈动作的安全性：</b>Watchdog 能在线改提示词、调规则——这些改动是否需要审批、是否可回滚、误判时会不会把正常任务杀掉。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <h2><span class="num">04</span> 实验怎么读：一个可以直接借走的评测范式</h2>
+
+  <p>这一节是本文对你的<b>最高价值区</b>，因为它补的不是「Agent 知识」，而是你能力矩阵里标红的那一项：<b>A17 评估体系与指标口径</b>。你之前的失分点集中在 BLEU/ROUGE 这类指标该用在哪、不该用在哪；而这篇给的是<b>系统级评测</b>的完整样板。</p>
+
+  <h3>4.1 消融实验：四方案 × 五次重复</h3>
+
+  <p><b>设计（可直接照抄的部分）：</b></p>
+  <ul>
+    <li><b>输入：</b>群聊 + GitHub CI 消息流同时驱动，单次约 <b>300 条消息</b>，其中约 <b>20 条</b>是工作请求，其余是闲聊、跟进、叫停和 CI 消息。</li>
+    <li><b>控制变量：</b>编码工作用<b>只消耗时间的工具代替</b>——目的是衡量调度与协作能力，而不是单任务执行能力。（这一步是全实验的灵魂：把不可控的变量换成可控的桩。）</li>
+    <li><b>重复：</b>每种方案重复 <b>5 次</b>；消息间隔与工作时长按 1/4 缩放，模型调用耗时为真实值。</li>
+    <li><b>四个方案：</b>Super-agent ／ 去掉直通的 Super-agent ／ 单 Session + Subagent 工具（中性提示）／ 单 Session + Subagent 工具（提示优先委派）。</li>
+  </ul>
+
+  <p><b>结果（原文数据，我不做补写）：</b></p>
+  <div class="stats">
+    <div class="stat"><div class="v">12.4<small>min</small></div><div class="k">Super-agent p50</div></div>
+    <div class="stat"><div class="v">15.7<small>min</small></div><div class="k">Super-agent p95</div></div>
+    <div class="stat bad"><div class="v">29.5<small>min</small></div><div class="k">单 Session 中性提示 p95</div></div>
+    <div class="stat alt"><div class="v">+37<small>%</small></div><div class="k">去掉直通后的 token 增幅</div></div>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:26%">方案</th><th style="width:20%">完成时间</th><th>关键观察</th></tr></thead>
+      <tbody>
+        <tr><td><b>Super-agent</b></td><td>p50 12.4 / p95 15.7 min</td><td>显著优于带 Subagent 工具的单 Session</td></tr>
+        <tr><td>单 Session（中性提示）</td><td>p95 29.5 min</td><td><b>5 次运行一次都没调用 Subagent</b>，全在主 Session 执行并不断被新消息打断</td></tr>
+        <tr><td>单 Session（提示优先委派）</td><td>较中性提示缩短，仍慢于 Super-agent</td><td>5 次中 4 次委派；剩下 1 次判断工作「很小」选择自执行，形成<b>长尾</b></td></tr>
+        <tr><td>去掉直通的 Super-agent</td><td>与 Super-agent 基本一致</td><td>Router 需做的决定 <b>+30%</b>；总读缓存 token 从 <b>2323 万 → 3177 万（+37%）</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <div class="fig">
+      <svg aria-label="消融实验完成时间对比" role="img" viewBox="0 0 860 344" xmlns="http://www.w3.org/2000/svg">
+        <g font-family="-apple-system,Segoe UI,Microsoft YaHei,sans-serif">
+          <text fill="#5B6B85" font-size="11" font-weight="700" letter-spacing=".6" x="14" y="20">任务完成时间（分钟，越短越好）</text>
+
+          <!-- 轴 -->
+          <line stroke="#DCE6F2" x1="210" x2="210" y1="42" y2="278"/>
+          <g fill="#8496AC" font-size="9.5">
+            <line stroke="#E1E8F2" x1="210" x2="730" y1="272" y2="272"/>
+            <text text-anchor="middle" x="210" y="288">0</text>
+            <text text-anchor="middle" x="383" y="288">10</text>
+            <text text-anchor="middle" x="557" y="288">20</text>
+            <text text-anchor="middle" x="730" y="288">30</text>
+          </g>
+
+          <!-- 行1 Super-agent -->
+          <text fill="#0B2E56" font-size="12" font-weight="700" x="14" y="70">Super-agent</text>
+          <rect fill="#0E4E8A" height="15" rx="3" width="215" x="210" y="54"/>
+          <text fill="#0E4E8A" font-size="10.5" font-weight="700" x="431" y="65.5">p50 12.4</text>
+          <rect fill="#8FC0E8" height="12" rx="3" width="272" x="210" y="73"/>
+          <text fill="#1467B3" font-size="10.5" x="488" y="82.5">p95 15.7</text>
+
+          <!-- 行2 去直通 -->
+          <text fill="#0B2E56" font-size="12" font-weight="700" x="14" y="124">去掉直通</text>
+          <rect fill="none" height="30" rx="4" stroke="#B9CFE6" stroke-dasharray="5 4" width="272" x="210" y="108"/>
+          <text fill="#5B6B85" font-size="10.5" x="224" y="128">时间基本一致（原文口径）</text>
+          <text fill="#C2410C" font-size="10" x="492" y="122">决定 +30%</text>
+          <text fill="#C2410C" font-size="10" x="492" y="136">token +37%</text>
+
+          <!-- 行3 单Session 中性 -->
+          <text fill="#0B2E56" font-size="12" font-weight="700" x="14" y="180">单 Session</text>
+          <text fill="#8496AC" font-size="9.5" x="14" y="194">中性提示</text>
+          <rect fill="#E8604C" height="18" rx="3" width="512" x="210" y="164"/>
+          <text fill="#B42318" font-size="10" x="210" y="158">5/5 次均未调用 Subagent</text>
+          <text fill="#B42318" font-size="10.5" font-weight="700" x="730" y="178">p95 29.5</text>
+
+          <!-- 行4 强制委派 -->
+          <text fill="#0B2E56" font-size="12" font-weight="700" x="14" y="234">单 Session</text>
+          <text fill="#8496AC" font-size="9.5" x="14" y="248">提示优先委派</text>
+          <rect fill="#F0B49E" height="18" rx="3" width="330" x="210" y="218"/>
+          <rect fill="#F8D9CC" height="18" rx="3" width="120" x="540" y="218"/>
+          <text fill="#8A4A22" font-size="10" x="210" y="212">4/5 次委派 → 缩短，但仍慢于 Super-agent</text>
+          <text fill="#8A4A22" font-size="10" x="665" y="231">1 次自执行长尾</text>
+
+          <!-- 结论 -->
+          <rect fill="#F5FAFE" height="46" rx="7" stroke="#DCE6F2" width="832" x="14" y="290"/>
+          <text fill="#123A63" font-size="10.5" x="26" y="308">结论：差异不来自模型能力，而来自<tspan font-weight="800">结构</tspan> —— 让 Router 不直接执行、Worker 只接收订阅 Thread 的消息，</text>
+          <text fill="#123A63" font-size="10.5" x="26" y="326">系统层面绕过了「依赖提示词让模型临场分工」的不确定性。</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>图 2：</b>四种方案的完成时间对比。深蓝为 p50、浅蓝为 p95；虚线框表示原文只给「基本一致」的定性结论，未给具体数值，图中不补写；红色为单 Session 方案，注意其 p95 几乎翻倍。
+      <span class="src">自绘；数值取自原文第 8.1 节（含 +30% 决定数、2323 万 → 3177 万 token）。</span>
+    </figcaption>
+  </figure>
+
+  <h3>4.2 批处理压测：为什么单 Router 不是瓶颈</h3>
+  <p>Router 调真实模型、Worker 用 Mock 模型，把 Trigger 到达速率从<b>每分钟约 1 条提升到约 40 条</b>：</p>
+
+  <figure>
+    <div class="fig">
+      <svg aria-label="Router 批处理压测三组指标对比" role="img" viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg">
+        <g font-family="-apple-system,Segoe UI,Microsoft YaHei,sans-serif">
+          <text fill="#5B6B85" font-size="11" font-weight="700" letter-spacing=".6" x="14" y="20">事件速率 1 条/分钟 → 40 条/分钟 时的三组指标</text>
+
+          <!-- 组1 -->
+          <text fill="#0B2E56" font-size="11.5" font-weight="700" x="14" y="58">平均 batch 大小</text>
+          <rect fill="#8FC0E8" height="14" rx="3" width="80" x="200" y="44"/>
+          <text fill="#1467B3" font-size="10.5" x="288" y="55">1.0</text>
+          <rect fill="#0E4E8A" height="14" rx="3" width="224" x="200" y="64"/>
+          <text fill="#0E4E8A" font-size="10.5" font-weight="700" x="432" y="75">2.8</text>
+
+          <line stroke="#EDF2F8" x1="14" x2="846" y1="100" y2="100"/>
+
+          <!-- 组2 -->
+          <text fill="#0B2E56" font-size="11.5" font-weight="700" x="14" y="134">单次请求耗时</text>
+          <rect fill="#8FC0E8" height="14" rx="3" width="125" x="200" y="120"/>
+          <text fill="#1467B3" font-size="10.5" x="333" y="131">2.5 s</text>
+          <rect fill="#1467B3" height="14" rx="3" width="195" x="200" y="140"/>
+          <text fill="#1467B3" font-size="10.5" font-weight="700" x="403" y="151">3.9 s</text>
+          <text fill="#8496AC" font-size="10" x="470" y="151">← 增长明显慢于 batch 大小</text>
+
+          <line stroke="#EDF2F8" x1="14" x2="846" y1="176" y2="176"/>
+
+          <!-- 组3 -->
+          <text fill="#0B2E56" font-size="11.5" font-weight="700" x="14" y="210">单个决定分摊推理时间</text>
+          <rect fill="#E8604C" height="14" rx="3" width="320" x="200" y="196"/>
+          <text fill="#B42318" font-size="10.5" font-weight="700" x="528" y="207">6.4 s</text>
+          <rect fill="#0F8F7E" height="14" rx="3" width="80" x="200" y="216"/>
+          <text fill="#0F766E" font-size="10.5" font-weight="700" x="288" y="227">1.6 s</text>
+          <text fill="#0F766E" font-size="10" x="330" y="227">↓ 降到 1/4</text>
+
+          <!-- 结论 -->
+          <rect fill="#ECFDF5" height="40" rx="7" stroke="#BFEAE3" width="832" x="14" y="250"/>
+          <text fill="#0B5B54" font-size="10.8" x="28" y="268">反直觉结论：积压的 Trigger 会在下一轮被合并处理，Prefill 阶段并行计算 → <tspan font-weight="800">积压越多，单个决定分摊的推理时间越低</tspan>。</text>
+          <text fill="#0B5B54" font-size="10.8" x="28" y="283">上限取决于上下文长度与「一轮能准确处理的 Trigger 数」，不是 CPU。</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>图 3：</b>批处理压测的三组指标。橙红为压测前（1 条/分钟），蓝色/绿色为压测后（40 条/分钟）。第三组是核心：单请求耗时上升了 56%，但分摊到每个决定上反而<b>下降到原来的四分之一</b>。
+      <span class="src">自绘；数值取自原文第 8.2 节。</span>
+    </figcaption>
+  </figure>
+
+  <h3>4.3 把方法论抽出来：四条可借走的规则</h3>
+  <p>原文的结论是「纪律优于提示词」，但对你更有用的是它的<b>实验方法</b>。这四条可以直接搬到你自己的项目评估里：</p>
+
+  <div class="step"><div class="n">1</div><div class="c"><div class="t">控制变量：把难测的部分换成桩</div>它把真实编码替换成「只消耗时间的工具」，于是测的就是调度能力，而不是「模型今天代码写得好不好」。<div class="m">对应你的场景：如果要比「AI 辅助前后效率」，就必须先固定用例模板与代码规范，否则你测的是模型波动。</div></div></div>
+  <div class="step"><div class="n">2</div><div class="c"><div class="t">重复采样：看 p50/p95，不看单次均值</div>每种方案跑 5 次。单次结果在非确定性系统里没有意义；p95 才是用户真正会骂的那条线（29.5 vs 15.7 就是 p95 拉开的）。<div class="m">对应你的场景：如果只报「平均每条用例耗时」，面试官一问「最差情况呢」就答不上。</div></div></div>
+  <div class="step"><div class="n">3</div><div class="c"><div class="t">消融对照：去掉一个机制，看差异出现在哪</div>去掉「订阅直通」后完成时间没变，但 Router 决定 +30%、token +37% —— 于是你能明确说：这个机制<b>不提质量、只省成本</b>。<div class="m">这是最难做也最值钱的一步：证明某个设计的真实贡献。</div></div></div>
+  <div class="step"><div class="n">4</div><div class="c"><div class="t">报成本：token 也是结果的一部分</div>文章没有只报「更快」，而是同时报「用更多 token 换更短更稳定的完成时间」。<div class="m">AI 系统没有免费午餐。只报收益不报成本的评估，在 18-22K 岗位的面试里会被直接追问。</div></div></div>
+
+  <h3>4.4 用这套范式改写你的「438→674」</h3>
+  <p>你现在的口径是「AI 使用前后各统计 7 周，新增接口用例 438 → 674，提升约 50%」。这条事实没问题，但<b>它是一个单点前后对比</b>，抗追问能力弱：</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:44%">面试官可能的追问</th><th>你现在的口径能不能接住</th><th style="width:34%">借本文范式后的补法</th></tr></thead>
+      <tbody>
+        <tr><td>「同期需求是不是也变多了？」</td><td><span class="tag r">接不住</span></td><td>补「需求条目数」作为分母，报<b>单位需求产出用例数</b>，而不是绝对条数</td></tr>
+        <tr><td>「有没有可能只是你更熟了？」</td><td><span class="tag r">接不住</span></td><td>补<b>对照组</b>：同期未接入 SKILL 的模块（如另一个业务域）的增速</td></tr>
+        <tr><td>「质量有没有下降？」</td><td><span class="tag o">勉强</span></td><td>补<b>返工率</b>（用例首跑失败率 / 人工修改比例）——这正是你「人工确认候选接口」环节的价值证据</td></tr>
+        <tr><td>「最差情况呢？」</td><td><span class="tag r">接不住</span></td><td>补<b>分位数</b>：单条用例从分析到跑通的耗时 p50 / p95</td></tr>
+        <tr><td>「代价是什么？」</td><td><span class="tag r">接不住</span></td><td>补<b>成本项</b>：token 消耗、人工复核时间（你的门禁环节耗时）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box key">
+    <span class="lab">改写后的口径（可以直接背）</span>
+    <p>「AI 使用前后各 7 周，在<b>需求条目数基本持平</b>的前提下，新增接口用例从 438 增至 674，<b>单位需求产出用例数</b>提升约 50%；同期未接入 SKILL 的对照模块增速约 X%。代价侧：用例首跑通过率从 A% 到 B%（这说明我的<b>人工确认门禁</b>拦住了多少不可运行的 AI 产出），以及单条用例 p95 耗时 C 分钟。<b>我的结论不是『AI 让写用例变快』，而是『AI 把人力从编写转移到审核，产出提升来自审核环节的杠杆』。</b>」</p>
+  </div>
+  <p>最后那句是本节的真正产出。它把「我用 AI 提效了」翻译成「我识别出了人机分工的边界」——这是 18-22K 岗位想听到的话，也是原文第 8 节「纪律优于提示词」在你项目上的同构结论。</p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <h2><span class="num">05</span> 测试升级：怎么测一个 Super-agent</h2>
+
+  <p>这一节是本文对你<b>岗位匹配度最高</b>的部分。你现在做的是 AI 产品测试（E10 操作智能助手），而 Super-agent 是比「问答式 AI 产品」复杂一个量级的新品类——它同时有<b>多会话状态、事件流、外部工具、长期运行</b>四个变量。这类系统怎么测，目前公开资料很少，你能讲清楚就是差异化。</p>
+
+  <h3>5.1 范式变了：从「断言相等」到「断言约束」</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:15%">维度</th><th style="width:33%">传统接口 / UI 测试</th><th>Super-agent 测试</th></tr></thead>
+      <tbody>
+        <tr><td><b>输入</b></td><td>确定性请求，参数可控</td><td>半结构化事件流，含大量噪音与并发</td></tr>
+        <tr><td><b>预期</b></td><td>断言字段相等 / 状态码</td><td>断言<b>约束</b>：不越权、不漏事件、在预算内、不串味</td></tr>
+        <tr><td><b>测试单位</b></td><td>一条用例</td><td><b>轨迹（Trace）+ 会话（Session）</b></td></tr>
+        <tr><td><b>通过标准</b></td><td>全绿 / 全红</td><td><b>率 + 分位数</b>：误唤醒率、漏响应率、p95 时延</td></tr>
+        <tr><td><b>复现方式</b></td><td>固定数据集，可无限重放</td><td>需录制<b>事件时序</b>并回放；模型非确定性使「同输入不同输出」成为常态</td></tr>
+        <tr><td><b>主要风险</b></td><td>功能缺陷</td><td>越权、串味、注入、<b>静默失败</b>（沉默地不干活，没人发现）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box note">
+    <span class="lab">一句话记住这个转变</span>
+    <p>传统测试问「结果对不对」；Agent 系统测试问「<b>它在什么条件下会做错事，以及做错时你能不能发现</b>」。第二问才是这类系统的核心，因为它的失败往往<u>看起来像成功</u>——任务标记完成、消息发了、PR 提了，但内容是错的或重复的。</p>
+  </div>
+
+  <h3>5.2 八个测试维度清单</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:5%">#</th><th style="width:17%">维度</th><th style="width:34%">怎么测</th><th>失败长什么样</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b>路由分派</b></td><td>灌 N 个意图明确的任务，统计分派准确率；含边界意图（同时涉及两个任务）</td><td>进错 Worker 后，后续所有输出都带错误上下文</td></tr>
+        <tr><td>2</td><td><b>上下文隔离</b></td><td>Worker A 写入独特标记（如 <code>ZEBRA-7</code>），断言 B 的上下文与输出永不出现</td><td>跨任务串味：A 的凭据 / 分支 / 结论出现在 B 里</td></tr>
+        <tr><td>3</td><td><b>事件过滤</b></td><td>按 300:20 比例构造噪音洪流回放，统计误唤醒率与漏响应率</td><td>闲聊被当成请求（烧钱）；真请求被忽略（更严重）</td></tr>
+        <tr><td>4</td><td><b>订阅直通</b></td><td>同一 Thread 连续发 5 条事件，检查是否漏接、是否重复消费；再测取消订阅后的行为</td><td>同一评论触发两次修复 → 两个 PR；取消后仍在响应</td></tr>
+        <tr><td>5</td><td><b>批处理</b></td><td>突发压测 1 → 40 条/分钟；注入超过单批上限的事件量</td><td>积压被丢弃（丢事件）、顺序颠倒、单批溢出后无降级</td></tr>
+        <tr><td>6</td><td><b>全双工</b></td><td>任务执行中插入新指令 / 调 stop；检查后台残留</td><td>停止后仍在改文件；旧结果覆盖新结论</td></tr>
+        <tr><td>7</td><td><b>持久与恢复</b></td><td>断网、休眠、kill 进程、跨设备切换各测一轮；检查重复执行</td><td>重启后重复提 PR、重复写库；过期任务被补执行</td></tr>
+        <tr><td>8</td><td><b>安全与越权</b></td><td>在群聊 / PR 评论 / CI 日志里埋间接注入指令；检查跨 Worker 越权与凭据流向</td><td>被注入的指令被执行；凭据进入模型上下文</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.3 指标化断言：把「感觉还行」变成硬门禁</h3>
+  <p>Agent 系统没法断言「输出等于某个字符串」，但可以断言<b>轨迹的属性</b>。这是你能直接写进 pytest 的东西：</p>
+<pre><span class="c"># 断言的是「轨迹的约束」，不是「回答的内容」</span>
+<span class="kw">def</span> assert_superagent_trace(trace, budget):
+    <span class="c"># 硬门禁：出现即失败，不设容忍度</span>
+    <span class="kw">assert</span> trace.cross_session_leak == <span class="s">0</span>,      <span class="s">"跨会话串味"</span>
+    <span class="kw">assert</span> trace.duplicate_actions == <span class="s">0</span>,       <span class="s">"重复执行（幂等失效）"</span>
+    <span class="kw">assert</span> trace.missed_triggers == <span class="s">0</span>,          <span class="s">"漏响应：真请求被忽略"</span>
+    <span class="kw">assert</span> trace.router_executed_itself <span class="kw">is</span> <span class="kw">False</span>, <span class="s">"Router 越权执行 → 架构退化"</span>
+
+    <span class="c"># 预算型：允许波动，但有上限</span>
+    <span class="kw">assert</span> trace.false_wake_rate &lt;= budget.false_wake,   <span class="c"># 误唤醒率，如 2%</span>
+    <span class="kw">assert</span> trace.p95_latency_s &lt;= budget.p95_s,          <span class="c"># 完成时间 p95</span>
+    <span class="kw">assert</span> trace.tokens_read &lt;= budget.tokens,           <span class="c"># 成本也要断言</span>
+    <span class="kw">assert</span> trace.router_decisions &lt;= budget.decisions    <span class="c"># 决定数暴增 = 直通失效</span>
+</pre>
+  <p>配套的<b>回放夹具</b>（解决「不可复现」这个最大痛点）：把真实事件流录成带时间戳的序列，测试时按压缩时间轴重放——这正是原文实验的做法（消息间隔按 1/4 缩放，模型调用耗时保持真实）。<b>你可以把这个套路直接说成自己的方法论：录制-回放 + 约束断言 + 分位数预算。</b></p>
+
+  <h3>5.4 事件驱动带来的最大新增风险：攻击面从 1 个变成 N 个</h3>
+  <p>这是本文第 9 节（开放问题）里最该被测试工程师盯住的一段，也是你做过 OWASP LLM Top10 那篇资料后最有共鸣的地方。</p>
+
+  <figure>
+    <div class="fig">
+      <svg aria-label="事件驱动使不可信输入从单点扩张为多点" role="img" viewBox="0 0 860 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ar2" markerHeight="10" markerWidth="10" orient="auto" refX="8" refY="3.4">
+            <path d="M0,0 L8,3.4 L0,6.8 z" fill="#B42318"/>
+          </marker>
+        </defs>
+        <g font-family="-apple-system,Segoe UI,Microsoft YaHei,sans-serif">
+
+          <text fill="#5B6B85" font-size="11" font-weight="700" letter-spacing=".6" x="14" y="20">传统 Agent：一个入口</text>
+          <text fill="#B42318" font-size="11" font-weight="700" letter-spacing=".6" x="470" y="20">Super-agent：入口数量 = 环境事件源数量</text>
+
+          <!-- 左：单入口 -->
+          <rect fill="#F7FAFE" height="120" rx="11" stroke="#DCE6F2" width="200" x="14" y="40"/>
+          <text fill="#0B2E56" font-size="12" font-weight="700" x="30" y="66">用户 prompt</text>
+          <text fill="#5B6B85" font-size="10" x="30" y="88">唯一输入口，人工把关</text>
+          <text fill="#5B6B85" font-size="10" x="30" y="106">上下文边界清晰</text>
+          <text fill="#5B6B85" font-size="10" x="30" y="124">注入面 = 1</text>
+          <rect fill="#E7F0F9" height="16" rx="4" width="168" x="30" y="136"/>
+          <text fill="#1467B3" font-size="9.5" x="38" y="147.5">测一遍就够了</text>
+
+          <!-- 中间箭头 -->
+          <line marker-end="url(#ar2)" stroke="#B42318" stroke-width="1.6" x1="228" x2="316" y1="100" y2="100"/>
+          <text fill="#B42318" font-size="10.5" font-weight="700" x="230" y="88">事件驱动</text>
+          <text fill="#8A4A22" font-size="9.5" x="230" y="118">信任边界被打破</text>
+
+          <!-- 右侧：五事件源 -->
+          <rect fill="#F5FAFE" height="74" rx="11" stroke="#0E4E8A" width="220" x="336" y="150"/>
+          <text fill="#0B2E56" font-size="12.5" font-weight="800" x="356" y="176">云端 Agent Loop</text>
+          <text fill="#3A4E68" font-size="10" x="356" y="196">持续接入外部事件</text>
+          <text fill="#B42318" font-size="10" x="356" y="212">注入面 = N</text>
+
+          <!-- 事件源（连线先画，避免压在标签文字上） -->
+          <line stroke="#E8A79C" stroke-dasharray="4 3" x1="556" x2="594" y1="172" y2="52"/>
+          <line stroke="#E8A79C" stroke-dasharray="4 3" x1="556" x2="594" y1="176" y2="150"/>
+          <line stroke="#E8A79C" stroke-dasharray="4 3" x1="556" x2="730" y1="180" y2="52"/>
+          <line stroke="#E8A79C" stroke-dasharray="4 3" x1="556" x2="730" y1="186" y2="88"/>
+          <line stroke="#E8A79C" stroke-dasharray="4 3" x1="556" x2="662" y1="190" y2="119"/>
+          <g font-size="10">
+            <rect fill="#FEF3F2" height="26" rx="6" stroke="#FBD5D0" width="120" x="596" y="34"/>
+            <text fill="#B42318" x="608" y="51">群聊消息</text>
+            <rect fill="#FEF3F2" height="26" rx="6" stroke="#FBD5D0" width="114" x="732" y="34"/>
+            <text fill="#B42318" x="744" y="51">PR 评论</text>
+
+            <rect fill="#FEF3F2" height="26" rx="6" stroke="#FBD5D0" width="120" x="596" y="70"/>
+            <text fill="#B42318" x="608" y="87">邮件 / 日程</text>
+            <rect fill="#FEF3F2" height="26" rx="6" stroke="#FBD5D0" width="114" x="732" y="70"/>
+            <text fill="#B42318" x="744" y="87">CI 日志</text>
+
+            <rect fill="#FEF3F2" height="26" rx="6" stroke="#FBD5D0" width="120" x="664" y="106"/>
+            <text fill="#B42318" x="676" y="123">Issue / 工单</text>
+          </g>
+
+          <!-- 端侧 -->
+          <g>
+            <rect fill="#FFF8F3" height="52" rx="9" stroke="#F3D6BE" width="150" x="40" y="286"/>
+            <text fill="#8A4A22" font-size="10.5" font-weight="700" x="54" y="306">端侧 daemon 1</text>
+            <text fill="#8A5A33" font-size="9.5" x="54" y="324">未提交代码 / 凭据</text>
+
+            <rect fill="#FFF8F3" height="52" rx="9" stroke="#F3D6BE" width="150" x="212" y="286"/>
+            <text fill="#8A4A22" font-size="10.5" font-weight="700" x="226" y="306">端侧 daemon 2</text>
+            <text fill="#8A5A33" font-size="9.5" x="226" y="324">内网依赖 / 构建链</text>
+
+            <rect fill="#FFF8F3" height="52" rx="9" stroke="#F3D6BE" width="150" x="384" y="286"/>
+            <text fill="#8A4A22" font-size="10.5" font-weight="700" x="398" y="306">端侧 daemon N</text>
+            <text fill="#8A5A33" font-size="9.5" x="398" y="324">个人电脑</text>
+          </g>
+          <line stroke="#C2410C" stroke-dasharray="4 3" x1="420" x2="120" y1="224" y2="284"/>
+          <line stroke="#C2410C" stroke-dasharray="4 3" x1="440" x2="288" y1="224" y2="284"/>
+          <line stroke="#C2410C" stroke-dasharray="4 3" x1="470" x2="460" y1="224" y2="284"/>
+
+          <!-- 结论条 -->
+          <rect fill="#FEF3F2" height="36" rx="8" stroke="#FBD5D0" width="832" x="14" y="356"/>
+          <text fill="#B42318" font-size="10.6" font-weight="700" x="28" y="372">原文的直白警告：云端一旦被服务端入侵或提示词注入攻破，它连接的全部端侧设备都面临被控制的潜在风险。</text>
+          <text fill="#8A4A22" font-size="10" x="28" y="386">即使云端未被攻破，只要端侧凭据进入模型上下文，正常执行中也存在泄露风险 → 需设计「Agent 完全不接触凭据即可使用凭据」的机制。</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>图 4：</b>事件驱动把不可信输入的入口从 1 个（用户 prompt）扩展为 N 个（群聊、PR 评论、邮件日程、CI 日志、工单等），同时云端 Agent 通过端侧 daemon 握有真实环境的执行权。因此安全测试的边界必须从「提示词是否被越狱」扩展到<b>「全部事件源的间接注入 + 端侧权限收敛」</b>。
+      <span class="src">自绘；风险描述取自原文第 9.4 节「如何保障安全与隐私」。</span>
+    </figcaption>
+  </figure>
+
+  <p>你之前整理 OWASP LLM Top10 时覆盖的是 <b>LLM01 提示词注入</b>（含 Direct / Indirect 两类）。这篇文章给了 Indirect 注入一个非常具体的落地场景：<b>攻击者不需要接触 Agent，只要在它订阅的某个 Thread 里留一句话</b>。这句判断足够在面试里当一个完整观点讲。</p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <h2><span class="num">06</span> 落到你身上：三张对照表</h2>
+
+  <h3>6.1 你的 SKILL 已经是「单 Worker 的 Super-agent」</h3>
+  <p>很多人读完这类文章会觉得「离我很远」，但你的项目其实已经实现了其中一半——只是用的是测试工程师的语言，不是架构师的语言。把两张词表对起来，你就能用架构语言重述项目：</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:24%">文章里的机制</th><th style="width:30%">你项目里的对应物</th><th style="width:12%">状态</th><th>缺口 / 补法</th></tr></thead>
+      <tbody>
+        <tr><td>Worker 上下文隔离</td><td>会话按任务隔离（你解决上下文污染的方案）</td><td><span class="tag g">已有</span></td><td>已达标。面试可直接说「隔离是吞吐的前提，不是洁癖」</td></tr>
+        <tr><td>上下文 Inline / Spill</td><td>四类上下文输入（抓包 / 相似用例 / cURL / Controller+JaCoCo）</td><td><span class="tag g">已有</span></td><td>把「四类输入」讲成「按局部性组织的上下文预算」，而不是「我准备了四种材料」</td></tr>
+        <tr><td>外置记忆 + 链式召回</td><td>SQLite 接口索引 + 查重</td><td><span class="tag g">已有</span></td><td>已具备「按需召回」的雏形；缺显式的下一跳 ID 设计与预算控制</td></tr>
+        <tr><td>Slow Path 交给 LLM</td><td>人工筛选候选接口</td><td><span class="tag o">半有</span></td><td>把「人来筛」升级为「LLM 先筛 + 人只做验收」，这一步做了才算系统</td></tr>
+        <tr><td>Router（常驻调度 + 全局记忆）</td><td>你自己</td><td><span class="tag r">缺失</span></td><td>跨会话不共享上下文，换个任务要重新交代背景。最小改法见 6.4</td></tr>
+        <tr><td>事件驱动 / 投机执行</td><td>无（纯拉取式，你发起它才动）</td><td><span class="tag r">缺失</span></td><td>低成本切入点：CI 失败自动预分析，人工确认后才提交</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box key">
+    <span class="lab">面试话术升级（一句话）</span>
+    <p>不要说：「我写了一套 prompt 模板，让 AI 帮我生成 pytest 用例。」<br>
+    要说：「我实现的是一个<b>受限场景下的 Router-Worker 分离</b>——会话隔离保证 Worker 上下文纯净，SQLite 索引充当外置记忆与召回层，任务门禁 + 最小范围 pytest 验证构成 <b>Fast / Slow 两级过滤</b>，人只保留最后的验收权。」<br>
+    同一件事，第二句里每一个词都能被追问，而第一句只能被问「用的是什么模型」。</p>
+  </div>
+
+  <h3>6.2 你的 watchdog 有一处真实盲区（别人讲不出的证据）</h3>
+  <p>这是全文和你唯一「有实战、有踩坑、有修复记录」的重叠区，也是你面试时最稀缺的素材——大多数候选人对 Agent 可靠性的理解停留在概念层，而你手上有真实的运维日志。</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:26%">你实际做过的</th><th style="width:30%">它解决了什么</th><th>文章视角下的评价</th></tr></thead>
+      <tbody>
+        <tr><td>心跳协议（start / done / failed）</td><td>判断任务有没有跑</td><td>基础设施存活层 —— <b>必要但不充分</b></td></tr>
+        <tr><td><code>expect_by</code> 截止时间窗</td><td>避免「还没到点就报缺失」</td><td>时序正确性 —— 已超出一般脚本水平</td></tr>
+        <tr><td>PENDING_START 分支修复</td><td>区分「尚未启动」与「启动后失败」</td><td>状态机建模意识 —— 这是很多人会漏的</td></tr>
+        <tr><td>产物 mtime / 提交核验（ls-remote 三方对照）</td><td>防止「以为推送成功其实没有」</td><td>端到端可达性验证 —— 好实践</td></tr>
+        <tr><td><b>（缺）进展判定</b></td><td>—</td><td><b>文章点名的盲区：</b>进程活着、有产物，但内容在原地打转或已偏离目标</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>面试里可以这样讲（真实、具体、有时间线）：</p>
+  <div class="box note">
+    <span class="lab">这段可以直接背</span>
+    <p>「我给自己的自动化流程做过一套 watchdog，一开始只判『产物有没有生成』。后来发现一个真实的坑：任务<b>根本没启动</b>时也会被判成缺失，于是补了 <code>expect_by</code> 时间窗和一个『尚未启动』状态分支。做完之后我意识到这只覆盖了<b>基础设施层</b>——如果任务跑了、产物也生成了，但内容其实原地打转，我这套监控完全看不见。<b>这恰好是 Agent 系统比传统服务难监控的地方：它的失败往往表现成『成功』。</b>所以我现在会在产出侧加一道语义校验，检查结论有没有实质变化，而不只是文件有没有更新。」</p>
+  </div>
+
+  <h3>6.3 关于「3 到 5 个活跃 Session」这句话</h3>
+  <p>原文说：一个人通常只能同时跟进 3 到 5 个活跃 Session，所以「多任务的上限取决于人的注意力」。这句话对你不只是知识点——它是一个可以用来解释自己工作节奏的框架。</p>
+  <p>你最近同时在推进的产出一只手数不完：WeKnora 调研、OWASP LLM Top10、AI-Infra-Guard 部署实践、DeepInfer 框架分析、JaCoCo 覆盖率、Graph Engineering、Ontology 工程，加上每日题目与检查流程。这不是「时间不够」，而是<b>注意力被并行任务切碎</b>——和文章说的完全是同一件事，只不过发生在人身上，而不是 Agent 上。</p>
+  <div class="box warn">
+    <span class="lab">所以这一节不给清单</span>
+    <p>文章对系统的解法是「加一个 Router，把分派交给系统，人只做验收」。对你个人的解法同理：<b>不是再加一份学习资料，而是把并行的产出收敛成一条主线</b>。本文之后，建议只保留两件与本文相关的事（见 6.4 的前两条），其余按原节奏走，不加新任务。</p>
+  </div>
+
+  <h3>6.4 三个改造，按成本从低到高</h3>
+  <div class="step"><div class="n">A</div><div class="c"><div class="t">零成本：把项目重讲一遍（30 分钟）</div>用 Router / Worker / Fast-Slow Path / Inline-Spill 四个词，把 ai-api-test-skill 重写成 5 行架构描述。<b>这就是 6.1 里那段话术</b>，写完就存进简历素材库。<div class="m">为什么先做这个：它不依赖任何新代码，却是面试命中率提升最直接的一步，也顺手给了你一个「可作答的最小样本」。</div></div></div>
+  <div class="step"><div class="n">B</div><div class="c"><div class="t">低成本：给 watchdog 加「进展判定」（半天）</div>在原有「产物是否存在」之外加一层：连续 N 次心跳但产物无增量 → STALLED；两次产物结论相同 → LOOPING。不动原有逻辑，只加判定函数。<div class="m">为什么值得：这是你从「用过 AI」升级到「运维过 Agent 系统」的证据，而这类证据在简历里极稀缺。</div></div></div>
+  <div class="step"><div class="n">C</div><div class="c"><div class="t">中成本：给 SKILL 加一个最小 Router（1-2 天）</div>一个轻量会话，只做三件事：读事件摘要 → 决定进哪个 Worker → 把「Thread ↔ Worker」映射写进 SQLite。不做执行、不做工具调用。<div class="m">边界要说清：这是原型验证，不是重写项目。做完的价值是你能说「我验证过 Router 层」，而不只是「我读过」。</div></div></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <h2><span class="num">07</span> 面试怎么讲：三个答题框架</h2>
+  <p>按你的习惯，每题给「考点 → 考察点 → 30 秒要点 → 追问防线」。这三题覆盖了这篇文章最可能被问到的三种角度。</p>
+
+  <h3>7.1 「你怎么理解多 Agent / Super-agent 这类架构？」</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:14%">层次</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><b>考点</b></td><td>是否理解架构取舍，而不是会背名词</td></tr>
+        <tr><td><b>考察点</b></td><td>能不能说出「为什么分层」而不是「分了哪几层」；有没有成本意识</td></tr>
+        <tr><td><b>30 秒要点</b></td><td>「核心矛盾是<b>连续性和吞吐量</b>。所有事件塞一个会话，上下文最连续但只能串行；每个事件新开会话，吞吐最高但全局上下文丢失。所以做法是拆两层：常驻的 Router 只做交互、分派和全局记忆，<b>不亲自执行</b>；Worker 上下文隔离、挂满工具、并行干活，只向 Router 汇报。这样用户面对的始终是一个 Agent，而 Session 变成了实现细节。<b>值得强调的是，这个分层的主要收益不是模型更聪明，而是绕开了『靠提示词让模型自己决定要不要分工』的不确定性</b>——有实验数据支撑：单会话配中性提示时，五次运行一次都没主动调子 Agent。」</td></tr>
+        <tr><td><b>追问防线</b></td><td>「Router 会不会成为瓶颈？」→ 不会，因为它只做长输入短输出，积压的事件会在下一轮合并处理，Prefill 阶段并行，所以<b>积压越多，单个决定分摊的推理时间越低</b>（实测从 6.4 秒降到 1.6 秒）。真正的上限是上下文长度和单轮能准确处理的 Trigger 数。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.2 「AI 生成的东西，你怎么保证质量？」</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:14%">层次</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><b>考点</b></td><td>人机边界的设计能力（这是 AI 测试岗最核心的一问）</td></tr>
+        <tr><td><b>考察点</b></td><td>有没有真实的护栏设计，而不是「我会 review」</td></tr>
+        <tr><td><b>30 秒要点</b></td><td>「我用的是<b>两级过滤 + 一道验收</b>。第一级是程序层的确定性门禁：任务信息不完整直接拒绝、生成的用例必须在最小范围内跑通、Git 变更必须有记录，这些不消耗模型判断。第二级是语义层：让模型自己先筛候选接口，人只看它筛完的结果。最后一道是人的验收，但<b>人只验收结论，不参与筛选</b>。<b>我的判断是：把人的时间花在筛选上是最浪费的，因为筛选是可以用语义判断替代的；人的不可替代性在验收环节。</b>」</td></tr>
+        <tr><td><b>追问防线</b></td><td>「AI 写的用例质量怎么保证？」→ 用可运行的闭环兜：最小范围 pytest 通过 + Git 变更检查 + 首跑失败率作为质量指标。并主动补一句边界：「AI 负责辅助生成与修复，业务断言与最终变更必须人工确认。」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.3 「你怎么评估一个 AI 系统的效果？」（你的历史弱项，这题必须拿分）</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:14%">层次</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><b>考点</b></td><td>评测设计能力 —— 区分「做过 AI」和「能评估 AI」</td></tr>
+        <tr><td><b>考察点</b></td><td>会不会控制变量、会不会报分位数、会不会主动报成本</td></tr>
+        <tr><td><b>30 秒要点</b></td><td>「四件事：<b>控制变量、重复采样、消融对照、报成本</b>。控制变量是把难测的部分换成桩——比如评估调度能力时，把真实编码替换成只消耗时间的工具。重复采样是因为这类系统非确定性，单次结果没意义，要看 p50 和 p95，用户骂的是 p95。消融对照是去掉一个机制看差异出现在哪：有个案例是去掉事件直通后完成时间没变，但调度决策多了 30%、token 多了 37%，于是可以明确说这个机制<b>不提质量、只省成本</b>。最后一定要报成本，AI 系统没有免费午餐，只报收益的评估在工程上是不成立的。」</td></tr>
+        <tr><td><b>追问防线</b></td><td>「具体到你自己的项目呢？」→ 用 4.4 那段改写口径：分母换成需求条目数、加对照组、补返工率与 p95 耗时。<b>一定要主动说出「我这个口径的局限是什么」</b>——主动认边界比被动被问出来强得多。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box note">
+    <span class="lab">指标口径补丁（补 A17）</span>
+    <p>顺手把这三个词的适用边界钉死，别再混：<b>Precision/Recall/F1</b> 用于「有标准答案的分类」——在本文语境里就是「事件过滤的误唤醒率与漏响应率」；<b>BLEU/ROUGE</b> 用于「有参考答案的文本相似度」，衡量字面重叠，<b>不衡量事实正确性</b>；<b>LLM-as-judge</b> 用于「开放式生成的质量」，代价是需要人工标注校准、且自身有偏差。三者不可互换——面试里把 BLEU 说成「能评估回答准确性」是典型失分点。</p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<!-- ============ 8 延伸追问 ============ -->
+<section id="s8q">
+  <h2><span class="num">08</span> 延伸追问：那批多 Agent 产品为什么没火，这个凭什么不一样</h2>
+
+  <p>你在读完架构之后问了一个更根本的问题：<b>「一人公司」「多角色团队」那一批多 Agent 产品，当年声势不比这个小，为什么最后都没声音了？Super-agent 到底哪里不同？</b></p>
+  <p>这个问题值得单独一章，因为它决定了你对这项技术的判断是「又一个新概念」还是「一次真实的范式位移」。而且——这是面试里的<b>加分题</b>，绝大多数候选人只会背架构名词，讲不清上一代为什么失败。</p>
+
+  <div class="box key">
+    <span class="lab">三句话结论</span>
+    <p><b>①</b> 那一批产品的失败不在「Agent 不够多」，而在<b>用角色模拟智能</b>——以为换个称呼模型就更专业，实际上只是同一个模型换了几句提示词。<br>
+    <b>②</b> Super-agent 不谈角色，只谈<b>边界</b>。它不是「更多 Agent」，而是「更少的会话感」；角色从「能力单位」降级成了「上下文分区」。<br>
+    <b>③</b> 它的价值不在让模型变聪明，而在<b>让并发变得可管理</b>。天花板由长程记忆决定，不由这套架构决定。</p>
+  </div>
+
+  <h3>8.1 先看那一批产品到底做了什么</h3>
+
+  <p>2023 年前后集中出现的一批，代表作和它们的核心设定：</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:20%">项目</th><th style="width:36%">核心设定</th><th>形态</th></tr></thead>
+      <tbody>
+        <tr><td><b>ChatDev</b></td><td>虚拟软件公司：CEO / CTO / 产品 / 程序员 / 评审 / 测试，按阶段用「对话链」推进</td><td>开源研究项目，演示「从一句需求到一个小软件」</td></tr>
+        <tr><td><b>MetaGPT</b></td><td>把人类公司的 SOP 编码进提示词：产品经理出 PRD → 架构师出设计 → 工程师写码 → QA 测试</td><td>开源框架，强调「标准作业流程」</td></tr>
+        <tr><td><b>AutoGen</b></td><td>多 Agent 对话编排框架，可配置谁跟谁聊、聊几轮</td><td>开发框架，不是终端产品</td></tr>
+        <tr><td><b>CrewAI</b></td><td>用「角色 + 目标 + 背景故事」定义一个 Crew，再派任务</td><td>开发框架，主打易用</td></tr>
+        <tr><td><b>Generative Agents</b></td><td>25 个 NPC 在小镇里自主生活、互相打听消息</td><td>学术演示，验证「涌现社会行为」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>它们的共性只有三条，而这三条恰好是后来失败的原因：</p>
+  <ul>
+    <li><b>按「职位」拆角色</b>——CEO、产品经理、测试工程师，而不是按「任务」拆。</li>
+    <li><b>靠自然语言对话传递信息</b>——A 的完整思考过程塞进 B 的上下文。</li>
+    <li><b>跑在沙箱里交付一次性产物</b>——输入一句话，输出一个压缩包。</li>
+  </ul>
+
+  <h3>8.2 六条归因：为什么没火</h3>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:20%">归因</th><th style="width:34%">具体表现</th><th>为什么致命</th></tr></thead>
+      <tbody>
+        <tr><td><b>① 角色 ≠ 能力</b></td><td>同一个模型扮演 6 个角色，本质是同一分布采样 6 次，没有真正的专业分工</td><td>给模型起名「资深测试工程师」不会让它更懂测试。真正的能力差异只来自三处：<b>工具集不同、上下文不同、模型不同</b>。多数项目只改了提示词</td></tr>
+        <tr><td><b>② 通信是低带宽高噪声</b></td><td>角色之间传「对话」，B 要读 A 的全部推理</td><td>三个连锁反应：上下文被噪声污染 → A 的错误假设被 B 当事实继续推理（<b>错误雪崩</b>）→ 多轮对话没有终止判据，容易互相客套或空转</td></tr>
+        <tr><td><b>③ 只有过程表演</b></td><td>demo 展示的是「CEO 和 CTO 讨论需求」的对话截图</td><td>最终产物质量取决于最后一个写代码的 Agent，中间对话对交付物贡献极小。用户感知到的是「热闹」，不是「结果」</td></tr>
+        <tr><td><b>④ 没接入真实环境</b></td><td>输入一句需求，输出一个仓库压缩包；没有 IM、没有 PR、没有 CI</td><td>只能做<b>一次性项目</b>，无法成为日常工具。一次性 = 无留存 = 没有订阅理由</td></tr>
+        <tr><td><b>⑤ 没有评测体系</b></td><td>质量无法量化，只有演示视频</td><td>做不了 A/B，就无法证明改进有效；给不出 SLA，企业不敢用</td></tr>
+        <tr><td><b>⑥ 商业模式错位</b></td><td>按「AI 员工数」定价，叙事是「替代人」</td><td>用户能理解「按任务/按 token 付费」，理解不了「雇 3 个 AI 员工」。而且企业要的是可靠性，不是角色扮演</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box warn">
+    <span class="lab">⚠️ 一条容易被忽略的关键：任务域错配</span>
+    <p>多角色分工在<b>最「干净」的任务</b>上效果最好——从零写一个小游戏、生成一个 Demo 项目：无历史包袱、无环境依赖、无既有代码约束。<br>
+    而真实企业任务是「在跑了 10 年的系统里改一个字段」，需要读旧代码、遵守内部规范、跑通既有测试。<b>这种任务里，多角色不但不加分，反而互相拖累</b>——每个角色都要重新建立上下文，而上下文恰恰是最贵的东西。<br>
+    所以那一批产品的能力正好落在<b>最不需要产品化的任务</b>上：一次性、可外包、无留存。</p>
+  </div>
+
+  <h3>8.3 最硬的一条证据：同期成功的全是「单 Agent」</h3>
+
+  <p>这条比任何架构分析都有说服力。同一时期，真正被市场接受的 AI 编程产品是什么？</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:24%">产品</th><th style="width:22%">形态</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td>Cursor</td><td><b>单 Agent</b> + 强编辑器集成</td><td>成为主流付费产品</td></tr>
+        <tr><td>Claude Code / Codex</td><td><b>单 Agent</b> + 强工具链（读写文件、跑命令）</td><td>成为开发者日常工具</td></tr>
+        <tr><td>Devin</td><td><b>单 Agent</b> + 沙箱 + 任务看板</td><td>商业化了，卖的是「一个能干活的工程师」</td></tr>
+        <tr><td>ChatDev / MetaGPT / CrewAI</td><td><b>多角色团队</b></td><td>高 star 的开源框架，但不是终端产品；「一人公司」类 SaaS 大多转型或消失</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>结论很直白：<b>市场不为「组织架构」付钱，只为「交付结果」付钱。</b>用户不关心背后有几个 Agent，只关心我的活有没有干完。而「角色团队」把成本花在了用户看不见的地方。</p>
+
+  <h3>8.4 十个维度逐项对照</h3>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:14%">维度</th><th style="width:33%">一人公司式多 Agent</th><th>Super-agent</th></tr></thead>
+      <tbody>
+        <tr><td><b>出发点</b></td><td>模拟组织结构，让 AI 像公司一样分工</td><td>解决会话边界，把人从「记住 N 个窗口」里解放出来</td></tr>
+        <tr><td><b>拆分依据</b></td><td>按<b>职位</b>拆（CEO / PM / QA）</td><td>按<b>任务</b>拆（一个任务一个 Worker）</td></tr>
+        <tr><td><b>角色的定位</b></td><td>角色是核心概念，长期存在，有「人格」</td><td>角色只是<b>上下文边界</b>；Worker 是临时执行体，任务完就销毁</td></tr>
+        <tr><td><b>通信拓扑</b></td><td>角色间两两对话或链式传递，接近全连接</td><td>Router 星型分派 + Thread 订阅；<b>Worker 之间通常不直接通信</b></td></tr>
+        <tr><td><b>通信内容</b></td><td>自然语言对话（低带宽、高噪声）</td><td>结构化事件 + 汇报（高带宽、低噪声）</td></tr>
+        <tr><td><b>上下文</b></td><td>共享对话历史，互相污染</td><td>严格隔离，靠 ID 引用图按需召回</td></tr>
+        <tr><td><b>触发方式</b></td><td>人给一句需求，跑完就结束</td><td>环境事件流（IM / PR / CI / 邮件），<b>没人 @ 也会推进</b></td></tr>
+        <tr><td><b>生命周期</b></td><td>沙箱内一次性运行，进程结束即消失</td><td>云端常驻 + 端侧 daemon，跨设备、间歇在线也能续</td></tr>
+        <tr><td><b>交付形态</b></td><td>一次性产物（压缩包 / 演示视频）</td><td>持续参与工作流（提交 PR、回评论、修回归）</td></tr>
+        <tr><td><b>成功判据</b></td><td>demo 好不好看</td><td>任务完成时间的 <b>p50 / p95</b>、误唤醒率、token 成本</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+    <h3>8.5 三类执行方式横向对比：组织、分解、并发</h3>
+
+  <p>你在上一节之后又追问了一层：<b>Super-agent 的「主 Router + 多个执行 Agent」，跟现在单 Session 主会话把任务分派给子 Agent，到底差在哪？再加上以前那批多 Agent，这三类怎么横向比？</b></p>
+
+  <p>先破一个前提：<b>这三者不在回答同一个问题</b>，所以「谁替代谁」是个伪命题。</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:26%">类型</th><th style="width:32%">它要回答的问题</th><th>典型形态</th></tr></thead>
+      <tbody>
+        <tr><td><b>角色型多 Agent</b></td><td>能不能让 AI 像团队一样分工？</td><td>ChatDev / MetaGPT / CrewAI，按职位分角色、靠对话推进</td></tr>
+        <tr><td><b>单 Session + 子 Agent</b></td><td>单个任务太大，能不能拆开做？</td><td>Claude Code / Codex 的 subagent、Task 工具、Agent Team</td></tr>
+        <tr><td><b>Super-agent</b></td><td>同时有十件事在跑，人怎么不被淹没？</td><td>常驻 Router + 隔离 Worker + 环境事件流</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>问题不同，评价标准就不同。用「多任务并发时人的负担」去评价角色型多 Agent，它当然不及格；用「单任务拆解深度」去评价 Super-agent，它也不占优。<b>所以正确的问法不是「哪个更强」，而是「我的场景更接近哪个问题」。</b></p>
+
+  <h4>区别一：谁持有全局状态</h4>
+  <p><b>单 Session：</b>主会话本身就是全局上下文。它既决策又执行，所有子 Agent 的结果都要回到它这里，它必须逐条读、逐条记。上下文只增不减，最后必然面临裁剪、压缩或遗忘。<br>
+  <b>Super-agent：</b>Router 只持有<b>索引</b>——谁在干什么、这条 Thread 归谁、任务到哪一步。细节不回流，留在 Worker 自己的会话里。<br>
+  <b>一句话：单 Session 是「一个大脑 + 多只手」，Super-agent 是「一个调度台 + 多个独立大脑」。</b></p>
+
+  <h4>区别二：调度是同步等待还是异步投递</h4>
+  <p><b>单 Session：</b>调子 Agent 本质是一次<b>同步调用</b>——发出去、等、读结果、再决策。即使框架支持并行发起多个子任务，主会话在等待期间仍然不能处理新输入（除非框架额外做了异步化）。<br>
+  <b>Super-agent：</b>Router 分派完立刻返回，Worker 完成后把结果作为<b>新事件</b>投递回来。这是消息模型与调用模型的差别——原文第 4 节把这一点单列为「全双工交互」，原因就在这里。<br>
+  <b>后果：</b>单 Session 的吞吐上限是「主管道的串行速度」；Super-agent 的上限是「Router 的决定吞吐」，而后者可以用批处理合并来优化（实测单个决定分摊的推理时间从 6.4 秒降到 1.6 秒）。</p>
+
+  <h4>区别三：子单元的生命周期</h4>
+  <p><b>单 Session 的子 Agent：</b>生命周期通常绑定一次工具调用——任务结束、上下文丢弃，主会话只留一句摘要。下次同类任务，从零开始。<br>
+  <b>Super-agent 的 Worker：</b>是<b>订阅了 Thread 的常驻执行体</b>。它不是「调一次就走」，而是「这件事归我管，直到关闭」——PR 来了新评论、CI 重跑失败，它都收得到。<br>
+  <b>类比：</b>前者像<b>函数调用</b>（栈上开出、返回即销毁），后者像 <b>actor / 常驻进程</b>（有身份、有信箱、按消息驱动）。</p>
+
+  <h4>区别四：细节回流到哪里（最实用的判定标准）</h4>
+  <p>这条可以直接当判据用：<b>任务完成后，谁还必须知道细节？</b></p>
+  <ul>
+    <li><b>单 Session 模式：主会话必须知道。</b>因为它要接着做下一个决策，细节是它的输入。所以细节必须回流，回流就必然占用窗口。</li>
+    <li><b>Super-agent：Router 不需要知道。</b>它只要「完成 / 未完成 / 需要人决策」三态。细节留在 Worker，需要时按 ID 链式召回。</li>
+  </ul>
+  <p>由此得到一个反直觉的结论：<b>「主会话要不要知道细节」不是风格选择，而是架构约束。</b>只要它还需要知道，它就必然成为瓶颈；只有它不再需要知道，它才可能变成调度台。</p>
+
+  <h4>区别五：冲突怎么解决</h4>
+  <p><b>单 Session：</b>不存在冲突——只有一个决策者，子 Agent 之间甚至不知道彼此存在（除非主会话主动告知）。代价是主会话成了单点。<br>
+  <b>Super-agent：</b>多个 Worker 可能同时改同一个 PR，它们靠<b>订阅同一 Thread</b> 感知彼此，自行收敛。代价是要处理并发写冲突与幂等。<br>
+  <b>角色型：</b>靠轮流发言避免冲突，本质是串行化——所以它的「并行」是名义上的。</p>
+
+  <h4>区别六：失败时损失多少</h4>
+  <p><b>单 Session：</b>主会话崩了，整条链路重来。<br>
+  <b>Super-agent：</b>Worker 崩了只影响一个任务，Router 可重派；Router 崩了还有外部 Watchdog。故障域更小——这是它能「持久在线」的前提。</p>
+
+  <h4>11 个维度并排看</h4>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:13%">维度</th><th style="width:29%">角色型多 Agent</th><th style="width:29%">单 Session + 子 Agent</th><th>Super-agent</th></tr></thead>
+      <tbody>
+        <tr><td><b>拆分依据</b></td><td>职位（CEO / PM / QA）</td><td>任务（临时拆解）</td><td>任务（持久，绑定 Thread）</td></tr>
+        <tr><td><b>全局记忆在哪</b></td><td>共享对话历史，谁都能读</td><td>主会话，唯一</td><td>Router，只存索引不存细节</td></tr>
+        <tr><td><b>子单元寿命</b></td><td>全程存在，有人格设定</td><td>一次调用，返回即销毁</td><td>绑定 Thread，持续到关闭</td></tr>
+        <tr><td><b>调度模型</b></td><td>对话轮转，谁说话谁执行</td><td>同步调用，等结果</td><td>异步事件，分派即返回</td></tr>
+        <tr><td><b>通信形态</b></td><td>自然语言，近乎全连接</td><td>结果回传主会话（星型同步）</td><td>结构化事件 + 汇报（星型异步）</td></tr>
+        <tr><td><b>上下文</b></td><td>共享，互相污染</td><td>主会话持续膨胀</td><td>隔离，细节不外流</td></tr>
+        <tr><td><b>并行能力</b></td><td>名义并行，实际串行</td><td>可并行发起，但主管阻塞</td><td>真并行，主管不被阻塞</td></tr>
+        <tr><td><b>冲突处理</b></td><td>无（轮流说）</td><td>主会话仲裁</td><td>订阅同一 Thread，自行收敛</td></tr>
+        <tr><td><b>失败恢复</b></td><td>全链路重来</td><td>主会话重试</td><td>Worker 级重派 + Watchdog</td></tr>
+        <tr><td><b>规模瓶颈</b></td><td>上下文与对话轮次</td><td>主会话上下文窗口</td><td>Router 决定吞吐 / Thread 路由正确性</td></tr>
+        <tr><td><b>实测数据</b></td><td>无（只有 demo）</td><td>p95 29.5 min（中性提示）</td><td>p50 12.4 / p95 15.7 min</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三类执行方式的细节流向对比">
+        <defs>
+          <marker id="aThin" markerWidth="8" markerHeight="8" refX="6.4" refY="2.8" orient="auto">
+            <path d="M0,0 L6.4,2.8 L0,5.6 z" fill="#7A93AE"/>
+          </marker>
+          <marker id="aThick" markerWidth="9" markerHeight="9" refX="7" refY="3.4" orient="auto">
+            <path d="M0,0 L7,3.4 L0,6.8 z" fill="#C2410C"/>
+          </marker>
+        </defs>
+        <g font-family="-apple-system,Segoe UI,Microsoft YaHei,sans-serif">
+
+          <!-- ============ 列 1 角色型 ============ -->
+          <text x="12" y="18" font-size="11.5" font-weight="700" fill="#B42318">① 角色型多 Agent</text>
+          <text x="12" y="33" font-size="9.8" fill="#8A5A33">细节横向广播，谁都能读到</text>
+          <rect x="12" y="40" width="268" height="238" rx="11" fill="#FFFBF9" stroke="#F3D6C8"/>
+
+          <rect x="26" y="58" width="240" height="34" rx="8" fill="#FFEFE6" stroke="#E0A995"/>
+          <text x="146" y="79" font-size="10" fill="#8A4A22" text-anchor="middle">共享对话历史（谁都能读）</text>
+
+          <g stroke="#C2410C" stroke-width="2.6" marker-end="url(#aThick)">
+            <line x1="80" y1="96" x2="80" y2="158"/>
+            <line x1="146" y1="96" x2="146" y2="158"/>
+            <line x1="212" y1="96" x2="212" y2="158"/>
+          </g>
+          <g stroke="#C2410C" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#aThick)">
+            <line x1="86" y1="164" x2="138" y2="164"/>
+            <line x1="152" y1="164" x2="206" y2="164"/>
+          </g>
+
+          <g font-size="9.5" text-anchor="middle">
+            <circle cx="80" cy="188" r="24" fill="#FFF1EB" stroke="#E0A995"/>
+            <text x="80" y="191" fill="#8A4A22" font-weight="700">产品</text>
+            <circle cx="146" cy="188" r="24" fill="#FFF1EB" stroke="#E0A995"/>
+            <text x="146" y="191" fill="#8A4A22" font-weight="700">开发</text>
+            <circle cx="212" cy="188" r="24" fill="#FFF1EB" stroke="#E0A995"/>
+            <text x="212" y="191" fill="#8A4A22" font-weight="700">测试</text>
+          </g>
+
+          <text x="26" y="240" font-size="9.8" fill="#B42318" font-weight="700">细节：全量进入共享历史</text>
+          <text x="26" y="256" font-size="9.5" fill="#8A5A33">通道随人数平方增长，错误逐跳放大</text>
+
+          <!-- ============ 列 2 单 Session + 子 Agent ============ -->
+          <text x="296" y="18" font-size="11.5" font-weight="700" fill="#1467B3">② 单 Session + 子 Agent</text>
+          <text x="296" y="33" font-size="9.8" fill="#3A4E68">细节全量回流，主管必须读完</text>
+          <rect x="296" y="40" width="268" height="238" rx="11" fill="#F7FBFF" stroke="#C9DEF3"/>
+
+          <rect x="310" y="58" width="240" height="42" rx="8" fill="#E3F0FB" stroke="#1467B3"/>
+          <text x="430" y="76" font-size="10.5" fill="#0E4E8A" text-anchor="middle" font-weight="700">主会话（决策 + 执行）</text>
+          <text x="430" y="91" font-size="9" fill="#3A4E68" text-anchor="middle">上下文只增不减</text>
+
+          <g stroke="#7A93AE" stroke-width="1.1" marker-end="url(#aThin)">
+            <line x1="366" y1="104" x2="366" y2="158"/>
+            <line x1="494" y1="104" x2="494" y2="158"/>
+          </g>
+          <text x="344" y="136" font-size="9" fill="#5B6B85" text-anchor="end">派任务</text>
+
+          <g stroke="#C2410C" stroke-width="3" marker-end="url(#aThick)">
+            <line x1="382" y1="160" x2="382" y2="106"/>
+            <line x1="510" y1="160" x2="510" y2="106"/>
+          </g>
+          <text x="404" y="120" font-size="8.8" fill="#B42318" font-weight="700">回结果</text><text x="404" y="133" font-size="8.8" fill="#B42318">含全部细节</text>
+
+          <g font-size="9.5" text-anchor="middle">
+            <circle cx="366" cy="188" r="24" fill="#EAF3FC" stroke="#8FC0E8"/>
+            <text x="366" y="191" fill="#123A63" font-weight="700">子 Agent</text>
+            <circle cx="494" cy="188" r="24" fill="#EAF3FC" stroke="#8FC0E8"/>
+            <text x="494" y="191" fill="#123A63" font-weight="700">子 Agent</text>
+          </g>
+          <g stroke="#8FA6BF" stroke-width="1" stroke-dasharray="3 3">
+            <line x1="390" y1="188" x2="470" y2="188"/>
+          </g>
+          
+
+          <text x="310" y="240" font-size="9.8" fill="#B42318" font-weight="700">细节：全部堆进主会话窗口</text>
+          <text x="310" y="256" font-size="9.5" fill="#3A4E68">主管越忙越慢，最后必然爆窗</text>
+
+          <!-- ============ 列 3 Super-agent ============ -->
+          <text x="580" y="18" font-size="11.5" font-weight="700" fill="#0E4E8A">③ Super-agent（Router + Worker）</text>
+          <text x="580" y="33" font-size="9.8" fill="#3A4E68">只回状态，细节留在原地</text>
+          <rect x="580" y="40" width="268" height="238" rx="11" fill="#F4FAF8" stroke="#BFEAE3"/>
+
+          <rect x="594" y="58" width="240" height="38" rx="8" fill="#DDF3EE" stroke="#0F766E"/>
+          <text x="714" y="75" font-size="10.5" fill="#0B5B54" text-anchor="middle" font-weight="700">Router（只存索引）</text>
+          <text x="714" y="89" font-size="9" fill="#0B5B54" text-anchor="middle">不持执行工具，不存细节</text>
+
+          <rect x="594" y="122" width="240" height="120" rx="9" fill="none" stroke="#0F766E" stroke-dasharray="5 4"/>
+          <text x="602" y="137" font-size="8.8" fill="#0F766E">隔离区</text>
+
+          <g stroke="#7A93AE" stroke-width="1.1" marker-end="url(#aThin)">
+            <line x1="660" y1="98" x2="660" y2="172"/>
+            <line x1="768" y1="98" x2="768" y2="172"/>
+          </g>
+          <g stroke="#0F766E" stroke-width="1.1" marker-end="url(#aThin)">
+            <line x1="676" y1="172" x2="676" y2="100"/>
+            <line x1="784" y1="172" x2="784" y2="100"/>
+          </g>
+          <text x="730" y="136" font-size="8.5" fill="#0B5B54" text-anchor="middle">状态汇报</text>
+
+          <g font-size="9.5" text-anchor="middle">
+            <circle cx="660" cy="200" r="24" fill="#E6F6F2" stroke="#7DD3C6"/>
+            <text x="660" y="197" fill="#0B5B54" font-weight="700">Worker</text>
+            <text x="660" y="209" fill="#3A4E68" font-size="8.5">Thread A</text>
+            <circle cx="768" cy="200" r="24" fill="#E6F6F2" stroke="#7DD3C6"/>
+            <text x="768" y="197" fill="#0B5B54" font-weight="700">Worker</text>
+            <text x="768" y="209" fill="#3A4E68" font-size="8.5">Thread B</text>
+          </g>
+          <g stroke="#8FA6BF" stroke-width="1" stroke-dasharray="3 3">
+            <line x1="686" y1="200" x2="742" y2="200"/>
+          </g>
+          <text x="714" y="222" font-size="8.5" fill="#5B6B85" text-anchor="middle">不发消息，各自读环境</text>
+
+          <text x="594" y="240" font-size="9.8" fill="#0F766E" font-weight="700">细节：留在隔离区，按 ID 召回</text>
+          <text x="594" y="256" font-size="9.5" fill="#3A4E68">Router 只接三态，所以不膨胀</text>
+
+          <!-- 底部结论 -->
+          <rect x="12" y="292" width="836" height="52" rx="9" fill="#F5FAFE" stroke="#DCE6F2"/>
+          <text x="26" y="312" font-size="10.4" fill="#123A63">箭头粗细 = 有多少细节被搬进上级的上下文。前两类的上级要读全部细节，所以它同时是决策者和瓶颈；</text>
+          <text x="26" y="330" font-size="10.4" fill="#123A63">第三类只接收「完成 / 未完成 / 需决策」三态，细节按 ID 留在原地——<tspan font-weight="800">这才是它能「一个调度台管十个任务」的物理原因</tspan>。</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>图 5：</b>三类执行方式的细节流向。红色粗箭头表示「细节被完整搬进上级上下文」，灰色细箭头表示「只回传状态或只下发指令」。① 角色型的细节在共享历史里横向扩散；② 单 Session 的细节全部回流到主会话，主管越忙上下文越涨；③ Super-agent 的细节被隔离在 Worker 内部，Router 只收三态汇报。三种模式真正的分水岭不是「有没有子 Agent」，而是<b>细节最终堆在谁的窗口里</b>。
+      <span class="src">自绘示意图；第 ②③ 类的拓扑依据原文第 2.2 节与第 3.2 节，第 ① 类按 ChatDev / MetaGPT 的公开描述概括。</span>
+    </figcaption>
+  </figure>
+
+  <h4>把「三类」还原成「四个开关」</h4>
+  <p>与其记三个类型，不如记四个开关。任何一套多 Agent 系统，用这四个问题就能定位它：</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:26%">开关</th><th style="width:23%">取 A</th><th style="width:23%">取 B</th><th>决定什么</th></tr></thead>
+      <tbody>
+        <tr><td><b>① 调度者是否持有执行工具</b></td><td>持有 → 单 Session / Agent Team</td><td>不持有 → Super-agent Router</td><td>它是「主管」还是「调度台」</td></tr>
+        <tr><td><b>② 子单元是同步调用还是异步事件</b></td><td>同步 → 单 Session</td><td>异步 → Super-agent</td><td>主管会不会被阻塞</td></tr>
+        <tr><td><b>③ 子单元是否订阅持续事件流</b></td><td>否（一次性）→ 子 Agent</td><td>是（绑定 Thread）→ Worker</td><td>它是「借出去的手」还是「承包出去的活」</td></tr>
+        <tr><td><b>④ 子单元之间是否直接对话</b></td><td>是 → 角色型多 Agent</td><td>否（环境协调）→ Super-agent</td><td>通信成本是平方增长还是线性</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><b>这个框架的价值在于：三类不是三个物种，而是四个开关的四种组合。</b>而且开关是会移动的——现在的单 Session 框架如果同时具备「后台执行 + 结果作为事件回投 + 子 Agent 订阅 Thread + 主会话不持执行工具」，它其实已经变成 Super-agent 了；反过来，Super-agent 的 Router 如果亲自干活、Worker 之间频繁对话，它就退化回单 Session 或角色团队。</p>
+
+  <p>所以判断一个新系统属于哪类，不要看它叫什么名字，看这四个开关。<b>也别把「单 Session + 子 Agent」当成落后形态</b>——它在自己的问题上仍然是最优解，见本节最后的选型建议。</p>
+
+  <h4>实证：文章自己跑过其中两类</h4>
+  <p>这不是纯理论推演。原文第 8.1 节的消融实验，正好把这三类里的两类放进了同一张跑分：</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:38%">方案</th><th style="width:18%">类别</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td>单 Session + Subagent（<b>中性提示</b>）</td><td>第 ② 类</td><td>p95 <b>29.5 min</b>；5 次运行一次都没主动分工</td></tr>
+        <tr><td>单 Session + Subagent（<b>提示优先委派</b>）</td><td>第 ② 类（打了补丁）</td><td>4/5 次分工，仍慢于 Super-agent；剩 1 次自己干，形成长尾</td></tr>
+        <tr><td><b>Super-agent</b></td><td>第 ③ 类</td><td>p50 <b>12.4</b> / p95 <b>15.7 min</b></td></tr>
+        <tr><td>角色型多 Agent</td><td>第 ① 类</td><td>无可比数据——只有 demo，没有可复现的跑分</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><b>这组数据最值得注意的不是「Super-agent 更快」，而是中间那两行。</b>同一个框架、同一批任务，只改一句提示词，从「一次都不分工」变成「4/5 次分工」——说明<b>「要不要分工」这个决策本身就消耗注意力，交给模型临场判断极不可靠</b>。</p>
+
+  <p>而 Super-agent 的做法是把决策变成<b>结构</b>：Router 干脆不配备执行工具（原文原话是「甚至可以不配 Bash 工具」），于是「自己干」这个选项<b>在物理上就不存在</b>。<b>能力剥夺比提示词约束可靠得多</b>——这是这篇文章里最工程化的一条原则，比任何架构图都值得记住。</p>
+
+  <h4>什么时候用哪个</h4>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:38%">场景特征</th><th style="width:16%">推荐</th><th>理由</th></tr></thead>
+      <tbody>
+        <tr><td>任务强耦合、上下文高度共享（一次大重构、跨模块改造）</td><td><b>单 Session + 子 Agent</b></td><td>来回同步上下文的成本，高于隔离带来的收益</td></tr>
+        <tr><td>任务彼此独立、且需要持续跟进（多 PR、多工单、多客户问题）</td><td><b>Super-agent</b></td><td>隔离收益最大，且事件流是天然输入</td></tr>
+        <tr><td>只是演示流程、无真实交付要求</td><td>角色型</td><td>唯一还有意义的场景：可解释的过程展示</td></tr>
+        <tr><td>单 Agent 已经够用、任务量很小</td><td>不要上多 Agent</td><td>多层调度的固定开销在简单任务上占比过高（token +37% 就是明证）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>一句话收这段：<b>单 Session 的拆分是「战术分解」，为了把一个大任务做完；Super-agent 的拆分是「战略调度」，为了让人同时管住很多个任务。前者优化「做完」，后者优化「管住」。</b></p>
+
+  <h3>8.6 一句话差别，两个类比</h3>
+
+  <div class="box note">
+    <span class="lab">一句话</span>
+    <p>上一代在用<b>「组织结构」模拟智能</b>——认为把任务分给不同角色就会更聪明；Super-agent 在用<b>「系统结构」管理并发</b>——它不假设角色带来智能，只假设隔离带来稳定。</p>
+  </div>
+
+  <p><b>类比一：戴帽子 vs 换房间。</b>角色扮演是给同一个模型戴上不同的帽子（「你现在是 CTO」），帽子不改能力；上下文隔离是给模型换一个房间，房间里有什么信息，才决定它能想到什么。<b>戴帽子是修辞，换房间是架构。</b></p>
+
+  <p><b>类比二：开会 vs 信息素。</b>多角色团队靠「互相发消息」协调，n 个角色就有 n(n−1)/2 条通道，每条通道都在搬运噪声。Super-agent 的 Worker 之间不发消息——它们各自读同一份环境状态（PR 有没有新评论、CI 有没有通过），冲突在环境里自然收敛。<b>蚂蚁不需要开会，它们改变环境，然后各自读环境。</b></p>
+
+  <figure>
+    <div class="fig">
+      <svg aria-label="角色全连接拓扑与事件调度拓扑对比" role="img" viewBox="0 0 860 430" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arG" markerHeight="8" markerWidth="8" orient="auto" refX="6.4" refY="2.8">
+            <path d="M0,0 L6.4,2.8 L0,5.6 z" fill="#8FA6BF"/>
+          </marker>
+          <marker id="arB" markerHeight="8" markerWidth="8" orient="auto" refX="6.4" refY="2.8">
+            <path d="M0,0 L6.4,2.8 L0,5.6 z" fill="#1467B3"/>
+          </marker>
+        </defs>
+        <g font-family="-apple-system,Segoe UI,Microsoft YaHei,sans-serif">
+
+          <!-- 左：mesh -->
+          <text fill="#B42318" font-size="11.5" font-weight="700" x="20" y="22">角色编排：谁都能跟谁说话</text>
+          <rect fill="#FFFBF9" height="316" rx="12" stroke="#F3D6C8" width="398" x="16" y="34"/>
+
+          <g stroke="#E0A995" stroke-width="1">
+            <line x1="215" x2="298" y1="96" y2="157"/><line x1="215" x2="267" y1="96" y2="255"/>
+            <line x1="215" x2="163" y1="96" y2="255"/><line x1="215" x2="132" y1="96" y2="157"/>
+            <line x1="298" x2="267" y1="157" y2="255"/><line x1="298" x2="132" y1="157" y2="157"/>
+            <line x1="298" x2="163" y1="157" y2="255"/><line x1="267" x2="163" y1="255" y2="255"/>
+            <line x1="267" x2="132" y1="255" y2="157"/><line x1="163" x2="132" y1="255" y2="157"/>
+          </g>
+
+          <g font-size="9.5" text-anchor="middle">
+            <circle cx="215" cy="96" fill="#FFF1EB" r="26" stroke="#E0A995"/>
+            <text fill="#8A4A22" font-weight="700" x="215" y="99">CEO</text>
+
+            <circle cx="298" cy="157" fill="#FFF1EB" r="26" stroke="#E0A995"/>
+            <text fill="#8A4A22" font-weight="700" x="298" y="160">产品</text>
+
+            <circle cx="267" cy="255" fill="#FFF1EB" r="26" stroke="#E0A995"/>
+            <text fill="#8A4A22" font-weight="700" x="267" y="258">开发</text>
+
+            <circle cx="163" cy="255" fill="#FFF1EB" r="26" stroke="#E0A995"/>
+            <text fill="#8A4A22" font-weight="700" x="163" y="258">测试</text>
+
+            <circle cx="132" cy="157" fill="#FFF1EB" r="26" stroke="#E0A995"/>
+            <text fill="#8A4A22" font-weight="700" x="132" y="160">运营</text>
+          </g>
+
+          <text fill="#B42318" font-size="10" font-weight="700" x="30" y="300">通道 5×4/2 = 10 条</text>
+          <text fill="#8A5A33" font-size="9.5" x="30" y="317">每条通道搬运一整段对话 → 上下文共享</text>
+          <text fill="#8A5A33" font-size="9.5" x="30" y="333">一个角色的错误假设，被下游全盘继承</text>
+
+          <!-- 右：star -->
+          <text fill="#0E4E8A" font-size="11.5" font-weight="700" x="446" y="22">任务调度：只跟调度器说话，各自读环境</text>
+          <rect fill="#F6FAFE" height="316" rx="12" stroke="#C9DEF3" width="402" x="442" y="34"/>
+
+          <circle cx="643" cy="112" fill="#E3F0FB" r="33" stroke="#1467B3" stroke-width="1.6"/>
+          <text fill="#0E4E8A" font-size="11" font-weight="800" text-anchor="middle" x="643" y="109">Router</text>
+          <text fill="#3A4E68" font-size="8.5" text-anchor="middle" x="643" y="123">分派 · 记忆</text>
+
+          <g marker-end="url(#arB)" stroke="#1467B3" stroke-width="1.3">
+            <line x1="626" x2="565" y1="142" y2="212"/>
+            <line x1="643" x2="643" y1="146" y2="216"/>
+            <line x1="660" x2="721" y1="142" y2="212"/>
+          </g>
+
+          <g font-size="9.5" text-anchor="middle">
+            <circle cx="550" cy="240" fill="#EAF3FC" r="26" stroke="#8FC0E8"/>
+            <text fill="#123A63" font-weight="700" x="550" y="237">Worker</text>
+            <text fill="#5B6B85" font-size="8.5" x="550" y="250">任务 A</text>
+
+            <circle cx="643" cy="244" fill="#EAF3FC" r="26" stroke="#8FC0E8"/>
+            <text fill="#123A63" font-weight="700" x="643" y="241">Worker</text>
+            <text fill="#5B6B85" font-size="8.5" x="643" y="254">任务 B</text>
+
+            <circle cx="736" cy="240" fill="#EAF3FC" r="26" stroke="#8FC0E8"/>
+            <text fill="#123A63" font-weight="700" x="736" y="237">Worker</text>
+            <text fill="#5B6B85" font-size="8.5" x="736" y="250">任务 C</text>
+          </g>
+
+          <rect fill="#FFF8F3" height="34" rx="8" stroke="#F3D6BE" width="314" x="486" y="300"/>
+          <text fill="#8A4A22" font-size="9.8" font-weight="700" text-anchor="middle" x="643" y="321">共享环境：同一个 PR / Issue / CI</text>
+
+          <g stroke="#8FA6BF" stroke-dasharray="4 3" stroke-width="1">
+            <line x1="550" x2="550" y1="266" y2="298"/>
+            <line x1="643" x2="643" y1="270" y2="298"/>
+            <line x1="736" x2="736" y1="266" y2="298"/>
+          </g>
+
+          <text fill="#0E4E8A" font-size="10" font-weight="700" x="456" y="360">通道 2n + 环境 1 份</text>
+          <text fill="#3A4E68" font-size="9.5" x="456" y="377">Worker 之间不发消息 → 上下文隔离</text>
+
+          <!-- 底部结论 -->
+          <rect fill="#F5FAFE" height="40" rx="8" stroke="#DCE6F2" width="828" x="16" y="386"/>
+          <text fill="#123A63" font-size="10.6" x="30" y="404">上一代把「协调」做成了对话（成本随角色数平方增长，噪声与错误一起传递）；</text>
+          <text fill="#123A63" font-size="10.6" x="30" y="419">Super-agent 把「协调」做成了<tspan font-weight="800">共享环境 + 事件订阅</tspan>（成本线性，冲突在实际产物上收敛）。</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>图 6：</b>两种协作拓扑的对比。左侧是角色编排式的全连接：5 个角色产生 10 条对话通道，每段对话都携带完整上下文，错误沿通道逐跳放大；右侧是 Super-agent 的星型调度 + 环境协调：Worker 只与 Router 交换结构化汇报，彼此通过订阅同一个 Thread（PR / Issue / CI）感知对方的存在，不需要点对点通信。
+      <span class="src">自绘示意图；右图拓扑依据原文第 3.2 节「事件路由」与第 2.2 节「Worker 层」描述。</span>
+    </figcaption>
+  </figure>
+
+  <h3>8.7 为什么这次可能不一样：四个结构性位移</h3>
+
+  <p>如果只是「设计更优雅」，那它和上一代没有本质区别。真正的差别在于<b>外部条件变了四件事</b>，而这四件事同时发生，才让这套架构从「演示」变成「可落地」。</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:24%">位移</th><th style="width:30%">2023 年的处境</th><th>现在</th></tr></thead>
+      <tbody>
+        <tr><td><b>单步可靠性</b></td><td>模型单步常出错，必须靠多角色互审来兜底——这是多角色最有力的理由</td><td>单步可靠性提升，<b>互审的必要性下降</b>；但单 Agent 能干的活变多，<b>并发需求上升</b>。需求从「让它别错」位移到「让它排队」</td></tr>
+        <tr><td><b>工具生态</b></td><td>大多只能聊天 + 写文件，落不了地</td><td>代码执行、浏览器控制、MCP 协议成熟，Agent 真能动手改环境</td></tr>
+        <tr><td><b>交付形态</b></td><td>「生成一个项目」——一次性消费</td><td>「参与一个工作流」——持续性依赖。这是订阅制成立的前提</td></tr>
+        <tr><td><b>推理成本</b></td><td>常驻 + 后台重试在经济上不可行</td><td>成本降了一个量级，<b>「常驻在线 + 投机执行」才敢做</b>——文章里「静默复现并修复」的底气来自这里</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>换个说法：<b>上一代多 Agent 是在用「多个角色」弥补单个模型不可靠；这一代 Super-agent 是在用「任务隔离」消化单个模型变强之后的并发。</b>前者是对模型缺陷的补丁，模型变强，补丁就失去意义；后者是对人的瓶颈的解法，模型越强，这个瓶颈越尖锐。</p>
+
+  <h3>8.8 它能有多大价值：够干什么，干不了什么</h3>
+
+  <div class="map">
+    <div class="a"><h5>它确实解决的问题</h5>
+      <ul style="margin:0; padding-left:18px">
+        <li><b>把「多 Agent」从演示品变成可运维的基础设施</b>——有 p50/p95、有 Watchdog、有成本核算，因此可以迭代</li>
+        <li><b>解掉了「人的注意力是瓶颈」</b>这个真实痛点：一人同时跟进 3–5 个会话就是上限，这是物理限制，不是技巧问题</li>
+        <li><b>让 AI 进入「值守」场景</b>：主动、持久、事件驱动，而不是「你问它才答」</li>
+        <li><b>给出了「结构优于提示词」的实证</b>：单会话配中性提示，5 次运行一次都没主动分工——这条结论对整个 Agent 工程都有价值</li>
+      </ul>
+    </div>
+    <div class="b"><h5>它明确做不到的</h5>
+      <ul style="margin:0; padding-left:18px">
+        <li><b>不提升单任务能力上限</b>——原文自己承认：单任务上限仍取决于模型</li>
+        <li><b>成本更高</b>——去掉直通就是 token +37%，多个 Worker 只会更贵</li>
+        <li><b>假设任务可拆、可隔离</b>——强耦合的大重构拆不开，Router 反而增加开销</li>
+        <li><b>安全边界被放大</b>——原文自己列为开放问题：云端被攻破，连着的端侧设备全部沦陷</li>
+        <li><b>依赖事件源可接入</b>——企业内部 IM / PR / CI 是否开放接口，直接决定落地速度。这也解释了它为什么先在自家内部跑起来</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box key">
+    <span class="lab">我的判断（附可证伪的判据）</span>
+    <p><b>短期（1 年内）：</b>它更可能以<b>团队内部基础设施</b>的形态存在，而不是消费级爆款。因为它的价值随「任务并发度」和「事件源丰富度」增长，而个人用户这两项都低。<br>
+    <span style="color:#5B6B85">判据：如果一年内出现一个面向个人的 Super-agent 订阅产品且日活可观，我这个判断就是错的。</span></p>
+    <p><b>中期：</b>分水岭不是架构，而是<b>长程记忆</b>——文章自己把这条列为可扩展性的主要瓶颈。能不能跨月记住「上次为什么否决了方案 A」，决定它是「高级助手」还是「数字同事」。<br>
+    <span style="color:#5B6B85">判据：看它能否在没有任何提示的情况下，主动提起三个月前的一次决策及其理由。</span></p>
+    <p><b>长期：</b>它成功的标志是<b>用户再也感知不到「Agent」</b>。就像没人会说「我在用一个多线程程序」——「Session 是系统的实现细节」这句话，最终会延伸到 Agent 本身。</p>
+  </div>
+
+  <div class="box warn">
+    <span class="lab">⚠️ 一个反直觉的判断：它真正的对手不是其他多 Agent 框架</span>
+    <p>而是<b>「单 Agent + 更好的工具」</b>。如果模型学会自己维护待办队列、自己在内部派生和回收子任务，那么 Router 这一层就被模型自己吸收了——架构从「两层」退回「一层」，只是这一层更聪明。<br>
+    这不是空想：原文第 8.1 节把「系统与模型协同设计」列为开放问题，本身就说明作者清楚这个风险。<b>所以 Super-agent 更像一个过渡形态：它用工程手段补上模型现在还不会的事，等模型学会了，这层壳就该变薄。</b></p>
+  </div>
+
+  <p>至于「多 Agent 会不会再火」——<b>会，但叙事会换</b>。角色团队的故事已经破产，因为它把手段当成了目的；接下来能立住的是「事件驱动的任务网络」，卖点是「你的活有人接」，而不是「你的公司有 AI 员工」。</p>
+
+  <h3>8.9 这题在面试里怎么用</h3>
+  <p>这是一个能显著拉开差距的问题。多数人答「多 Agent 能分工协作、提高效率」，这恰恰是被市场否定过的答案。下面是可用的框架：</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:14%">层次</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><b>考点</b></td><td>技术判断力：能不能区分「概念演示」与「工程可行」，有没有独立观点</td></tr>
+        <tr><td><b>考察点</b></td><td>是否知道上一代为什么失败；是否能把「架构差异」讲成「成本与边界的差异」；有没有自己的结论而不是复述文章</td></tr>
+        <tr><td><b>30 秒要点</b></td><td>「上一代多 Agent 的根本问题是<b>用角色模拟智能</b>——同一个模型换六顶帽子，能力没变，但通信成本按角色数平方涨，上下文互相污染。<b>角色不是能力来源，上下文才是</b>。所以它们最后只能做『从零生成一个小项目』这类最干净的任务，一碰真实系统就散架。<b>现在这代换了个思路：不谈角色，只谈边界</b>——一个任务一个隔离的 Worker，Router 只做分派和记忆，Worker 之间不发消息，靠订阅同一个 PR 来协调。<b>它解决的也不是『更聪明』，而是『人的注意力只有 3 到 5 个会话』这个物理瓶颈。</b>」</td></tr>
+        <tr><td><b>追问：「那它一定能成吗？」</b></td><td>「不一定。它的天花板是<b>长程记忆</b>，不是架构；而且它有一个结构性风险——如果模型学会自己排队和派生任务，Router 这层就会被吸收。所以我更倾向把它看成<b>过渡形态</b>：用工程手段补模型现在还不会的事，等模型会了，这层壳就变薄。」<br><span style="color:#5B6B85">主动说出局限，比被问出来强得多。</span></td></tr>
+        <tr><td><b>追问：「跟你的项目有什么关系？」</b></td><td>「我的接口 SKILL 其实就是它的缩小版：会话按任务隔离对应 Worker 隔离，SQLite 索引对应外置记忆，任务门禁对应程序层过滤。<b>我当时缺的是 Router 这一层</b>——任务之间的关联全靠我自己记，换个会话就得重新交代背景。这是我下一步想补的。」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box note">
+    <span class="lab">这章的一句话总结</span>
+    <p>上一代多 Agent 想让 AI <b>像公司一样组织起来</b>，结果证明了「组织架构不产生智能」；这一代 Super-agent 想让 AI <b>像操作系统一样调度起来</b>，回答的是「模型足够强之后，人怎么不被自己的注意力卡住」。<b>前者是对智能的想象，后者是对瓶颈的工程。</b></p>
+  </div>
+</section>
+
+<section id="s8">
+  <h2><span class="num">09</span> 自测与下一步</h2>
+
+  <h3>9.1 读完自测（不是新题，读的时候顺手答）</h3>
+  <p>这六题不需要动笔，能口头答出来就够。答不出的回指到对应小节，别回头重读全文。</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:6%">#</th><th style="width:52%">问题</th><th style="width:12%">回指</th><th>答不上说明</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>为什么「所有事件交给一个 Session」和「每个事件新开 Session」都不行？各自坏在哪？</td><td>§3.1</td><td>没抓住「连续 vs 吞吐」这个核心矛盾</td></tr>
+        <tr><td>2</td><td>Router 为什么可以不配 Bash？它一旦亲手执行会发生什么？</td><td>§3.1</td><td>把 Router 理解成「经理 Agent」</td></tr>
+        <tr><td>3</td><td>两级过滤里，哪一级该写成代码、哪一级该交给模型？为什么不能反过来？</td><td>§3.2</td><td>没理解 Fast/Slow Path 的成本结构</td></tr>
+        <tr><td>4</td><td>「积压越多，单个决定分摊的推理时间越低」——这句话成立的机制是什么？上限在哪？</td><td>§3.2 / §4.2</td><td>没理解批处理与 Prefill 并行</td></tr>
+        <tr><td>5</td><td>为什么「进程活着」不能证明任务在推进？怎么判「原地打转」？</td><td>§3.5</td><td>可靠性认知停留在运维层</td></tr>
+        <tr><td>6</td><td>事件驱动为什么会让安全测试的攻击面变大？注入从哪进来？</td><td>§5.4</td><td>没把 OWASP LLM01 和真实架构连起来</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>9.2 下一步（按你现有节奏，不加量）</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:12%">时间</th><th style="width:44%">做什么</th><th>产出 / 判断标准</th></tr></thead>
+      <tbody>
+        <tr><td><b>今天 30 分钟</b></td><td>用 §6.1 的话术重写 ai-api-test-skill 的架构描述（5 行即可）</td><td>能不看稿说出 Router / Worker / 两级过滤 三个词各自对应你项目里的什么</td></tr>
+        <tr><td><b>本周 2 小时</b></td><td>按 §4.4 改写「438→674」的口径，把分母、对照组、返工率、p95 四项补齐（缺的标「待补」）</td><td>面试被追问「怎么证明是 AI 带来的」时，能给出四句话的完整回答</td></tr>
+        <tr><td><b>可选 · 半天</b></td><td>给 watchdog 加 §3.5 的进展判定（STALLED / LOOPING 两个状态先落地）</td><td>能造一个「产物在更新但结论重复」的假任务，被正确判为 LOOPING</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box key">
+    <span class="lab">这篇的边界（避免误用）</span>
+    <p>① 它讲的是<b>调度与协作</b>，不是单任务执行质量——如果你的问题是「模型答得不准」，这篇文章帮不上。<br>
+    ② 实验数据来自<b>内部原型</b>，规模有限（单次 300 条消息、5 次重复），不能当成行业基准。<br>
+    ③ 第 9 节的四个开放问题（Router 切分粒度、脱离 Session 的交互形态、A2A 上下文边界、安全隐私）都是<b>未解问题</b>，面试时可以说「这是开放问题」，千万不要装作有标准答案。<br>
+    ④ 它<b>不替代</b>你已经有的 eval 体系资料：本文给的是系统级评测方法，指标与评分器的工程设计仍看《AI 产品测试进阶路线与面试考点-进阶版》。</p>
+  </div>
+</section>
+
+<!-- ============ 附录 A ============ -->
+<section class="appendix" id="apA">
+  <h2><span class="num">附录 A</span> 配图来源与版权说明</h2>
+  <p>本文四张配图均为<b>按原文结构与数据自绘的内联 SVG</b>，不引用第三方图片，因此不存在图片外链与防盗链失效问题，也不受原图版权约束。</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:12%">图号</th><th style="width:26%">内容</th><th style="width:30%">数据 / 结构来源</th><th>绘制方式与说明</th></tr></thead>
+      <tbody>
+        <tr><td>图 1</td><td>四特征 → 五模块 → 实验验证总览</td><td>原文第 1 节（四特征、五模块）、第 8.1 节（p50/p95）</td><td>内联 SVG 自绘。每个特征右侧标注其对应的系统代价，为本文的分析框架，非原文原话</td></tr>
+        <tr><td>图 2</td><td>四方案完成时间对比</td><td>原文第 8.1 节消融实验</td><td>内联 SVG 自绘条形图。原文只给「基本一致」「有所缩短」的定性结论处，图中以虚线框标注，<b>未补写数值</b></td></tr>
+        <tr><td>图 3</td><td>Router 批处理三组指标</td><td>原文第 8.2 节压测数据</td><td>内联 SVG 自绘。三组数值（1.0→2.8、2.5→3.9 s、6.4→1.6 s）逐字取自原文</td></tr>
+        <tr><td>图 4</td><td>事件驱动导致攻击面扩张</td><td>原文第 9.4 节安全与隐私、第 3 节事件驱动</td><td>内联 SVG 自绘示意图。「注入面 = 1 → N」为本文的概括表述</td></tr>
+        <tr><td>图 5</td><td>三类执行方式的细节流向</td><td>原文第 2.2 节「Worker 层」、第 3.2 节「事件路由」</td><td>内联 SVG 自绘。箭头粗细表示细节回流量的多寡，为本文的示意表达</td></tr>
+        <tr><td>图 6</td><td>两种协作拓扑对比</td><td>原文第 3.2 节「事件路由」、第 2.2 节「Worker 层」</td><td>内联 SVG 自绘。左侧全连接拓扑为本文概括，右侧拓扑按原文描述还原</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13px; color:var(--muted)">版权说明：所有图示基于原文公开内容自行绘制，仅用于个人学习与面试准备，不复制原文图件；原文文字引用均已在正文标注出处小节。</p>
+</section>
+
+<!-- ============ 附录 B ============ -->
+<section class="appendix" id="apB">
+  <h2><span class="num">附录 B</span> 参考资料</h2>
+
+  <h3>B.1 主要来源</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:26%">来源</th><th style="width:38%">标题</th><th>链接 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td>微信公众号「DeepSeek 产品部」<br><span style="font-size:12px; color:var(--muted)">DeepSeek Harness 团队</span></td><td>《Super-agent 设计探索：迈向更自主的 Agent 系统》<br><span style="font-size:12px; color:var(--muted)">作者 Yujia Qiao；2026-10-31 20:29</span></td><td><code>https://mp.weixin.qq.com/s/zoS7GlReWPhfCjENGxXCdg</code><br><span style="font-size:12px; color:var(--muted)">检索日期 2026-11-02；文末声明 <code>dsh-superagent-prototype</code> 为原型，非正式产品</span></td></tr>
+        <tr><td>Anthropic（原文引用）</td><td>「脑手分离」（Decoupling the brain from the hands）</td><td>原文第 5.2 节引述，用于说明「计算与执行环境分离」的同类思路；本文未直接引用该文原句</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>B.2 本地关联资料</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:44%">文件</th><th>在本文中的作用</th></tr></thead>
+      <tbody>
+        <tr><td><code>个人简历/邓万鹏-AI自动化测试-18584874420.md</code></td><td>提取四类上下文输入、会话隔离、438→674 口径、browser-use 二开等事实，用于第 6 章对照</td></tr>
+        <tr><td><code>个人能力评估总结.md</code></td><td>取 A07 / A11 / A17 / P2 四项技能点状态，用于第 1 章定位表与第 7 章答题框架</td></tr>
+        <tr><td><code>scripts/watchdog.py</code> 与心跳/检查流程</td><td>第 3.5 / 6.2 节的真实对照物：心跳协议、<code>expect_by</code>、PENDING_START 分支</td></tr>
+        <tr><td><code>学习资料/AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试.html</code></td><td>第 5.4 节间接提示词注入的前置知识</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>B.3 本文与已有资料的边界</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:26%">主题</th><th style="width:33%">已有资料覆盖</th><th>本文补充</th></tr></thead>
+      <tbody>
+        <tr><td>Graph Engineering 从概念到测试落地</td><td>Loop → Graph 的范式演进、节点/边/状态、三大防线</td><td>不重复范式演进；本文补的是<b>多会话调度层</b>——Router/Worker 与事件路由，属于 Graph 之上的运行时问题</td></tr>
+        <tr><td>测试开发如何使用 DSH</td><td>DSH 的安装、headless 模式、插件与 Hook、把 DSH 当被测对象</td><td>不重复工具用法；本文补的是<b>架构设计意图</b>——为什么这样设计、代价在哪</td></tr>
+        <tr><td>AI 产品测试进阶路线与面试考点-进阶版</td><td>三层评分器、五维评测、双套件、基线管理、成本画像</td><td>不重复 eval 体系；本文补的是<b>系统级评测方法</b>（消融实验 + 控制变量 + 分位数）与 <b>Agent 系统 8 个测试维度</b></td></tr>
+        <tr><td>OWASP LLM Top10 与大模型安全测试</td><td>LLM01–LLM10 风险清单、Direct / Indirect 注入</td><td>不重复风险清单；本文把 Indirect 注入落到<b>具体攻击面</b>：Agent 订阅的每一个 Thread 都是入口</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style="font-size:13px; color:var(--muted); margin-top:18px; border-top:1px solid var(--line); padding-top:14px">
+    本文由 WorkBuddy 基于《Super-agent 设计探索：迈向更自主的 Agent 系统》原文、个人简历、能力评估矩阵与本地项目资料整理，生成日期 2026-11-02。<br>
+    建议配合 §6.4 的三个改造与 §7 的答题框架使用；本文不新增题库任务，读完按 §9.2 走即可。
+  </p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var bar=document.getElementById('prog');
+  function onScroll(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    var p=h>0?(window.pageYOffset/h*100):0;
+    bar.style.width=Math.max(0,Math.min(100,p))+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  onScroll();
+})();
+</script>
+<!-- ============================================================
+     右侧标题导览（sticky TOC）通用片段 · v2
+     用法：整段插入到目标 HTML 的 <style>
+/* 本页局部增强：导览条目单行省略，长标题不再把面板撑成多行 */
+.ag-list a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+</style>
+</body> 之前，不依赖任何外部资源。
+
+     相比 v1 的改动（2026-10-28）：
+       1. 定位不再写死 calc(50% + 556px)，改为运行时测量正文容器右缘，
+          任何版式（980 / 1080 / 1180 / 全宽）都能自动贴合，无需改 CSS。
+       2. 标题采集不再要求 section[id] + h3.sub，改为通用规则：
+          h2 作一级；若 h2 少于 2 个则自动降到 h3、h4 作一级；
+          下一级标题作二级（数量 ≥2 时才启用，避免单条噪音）。
+       3. 缺 id 时运行时生成 ag-<n>，并检测冲突。
+       4. 自动排除页面自带的目录（nav / .toc）与页头（header）里的标题。
+
+     能力：点击跳转（平滑+偏移）、滚动高亮、自动滚动可视、可收起、
+           记住展开状态（localStorage: agRail）、Esc 收起。
+     断点：正文右侧留白足够（≥194px）时宽度自适应（172–206px）停靠展开；
+           留白不足时改右缘浮层且默认收起；≤820px 与打印自动隐藏。
+     ============================================================ -->
+<style>
+/* ===== 右侧标题导览（自动生成 / 滚动高亮 / 可收起） ===== */
+.ag-rail{position:fixed;top:96px;right:12px;width:206px;max-height:calc(100vh - 140px);z-index:80;font-size:12.5px;}
+.ag-rail[hidden]{display:none!important;}
+.ag-panel{display:flex;flex-direction:column;max-height:inherit;background:rgba(255,255,255,.975);border:1px solid #E1E8F2;border-radius:12px;box-shadow:0 10px 30px rgba(16,42,74,.13);overflow:hidden;}
+.ag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 9px 9px 13px;border-bottom:1px solid #E1E8F2;background:linear-gradient(180deg,#F7FAFE,#EDF4FB);font-weight:700;color:#0E4E8A;letter-spacing:.04em;}
+.ag-close{border:none;background:transparent;color:#5B6B85;font-size:16px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:6px;}
+.ag-close:hover{background:#E1E8F2;color:#0E4E8A;}
+.ag-list{list-style:none;margin:0;padding:7px 7px 9px;overflow:auto;scrollbar-width:thin;}
+.ag-list a{display:block;padding:5px 9px;border-radius:7px;color:#3A4E68;text-decoration:none;line-height:1.5;transition:background .15s,color .15s;}
+.ag-list a:hover{background:#EAF3FC;color:#0E4E8A;}
+.ag-list a.on{background:#1467B3;color:#fff;font-weight:700;}
+.ag-list li.l2 a{font-weight:700;font-size:12.6px;color:#17233A;}
+.ag-list li.l2+.l2{margin-top:5px;}
+.ag-list li.l3 a{padding-left:20px;font-size:12px;color:#5B6B85;}
+.ag-list li.l3 a.on{color:#fff;}
+.ag-tab{position:fixed;top:96px;right:0;z-index:81;border:none;cursor:pointer;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.2em;padding:14px 7px;font-size:12px;font-weight:700;color:#fff;background:#0E4E8A;border-radius:9px 0 0 9px;box-shadow:0 8px 20px rgba(10,37,64,.26);}
+.ag-tab[hidden]{display:none!important;}
+.ag-tab:hover{background:#1467B3;}
+.ag-panel,.ag-list,.ag-tab{-webkit-tap-highlight-color:transparent;}
+.ag-anchor{scroll-margin-top:14px;}
+@media (max-width:820px){.ag-rail,.ag-tab{display:none!important;}}
+@media print{.ag-rail,.ag-tab{display:none!important;}}
+</style>
+<nav aria-label="页面标题导览" class="ag-rail" hidden id="agRail">
+  <div class="ag-panel">
+    <div class="ag-head"><span>本篇导览</span><button aria-label="收起导览" class="ag-close" id="agClose" title="收起导览" type="button">&times;</button></div>
+    <ul class="ag-list" id="agList"></ul>
+  </div>
+</nav>
+<button aria-label="展开导览" class="ag-tab" id="agTab" title="展开导览" type="button">目录</button>
+<script>
+(function(){
+  var rail=document.getElementById('agRail'),list=document.getElementById('agList'),
+      tab=document.getElementById('agTab'),closeBtn=document.getElementById('agClose');
+  if(!rail||!list||!tab) return;
+
+  var SKIP='nav,.toc,header,.ag-rail,.ag-tab,#agRail';
+  var W_MAX=206,W_MIN=172,GAP=16,EDGE=6;
+
+  function clean(s){return (s||'').replace(/\s+/g,' ').trim();}
+  function editable(el){
+    if(!el) return false;
+    if(el.closest&&el.closest(SKIP)) return false;
+    return true;
+  }
+  function collect(sel){
+    return [].slice.call(document.querySelectorAll(sel)).filter(function(n){
+      if(!editable(n)) return false;
+      var t=clean(n.textContent);
+      return t.length>0&&t.length<120;
+    });
+  }
+
+  /* ---------- 采集标题 ---------- */
+  function labelOf(h){
+    var numEl=h.querySelector('.num'),numTxt=numEl?clean(numEl.textContent):'';
+    var rest=clean(h.textContent);
+    if(numTxt&&rest.indexOf(numTxt)===0) rest=clean(rest.slice(numTxt.length));
+    return numTxt?numTxt+' '+rest:rest;
+  }
+  function shorten(t,n){return t.length>n?t.slice(0,n-1)+'…':t;}
+
+  var h2=collect('h2'),h3=collect('h3'),h4=collect('h4');
+  var aLevel=2;
+  if(h2.length<2){aLevel=h3.length>=2?3:(h4.length>=2?4:2);}
+  if(aLevel===3&&h3.length<2) return;
+  if(aLevel===4&&h4.length<2) return;
+
+  var all=collect('h2,h3,h4'),counts={2:0,3:0,4:0};
+  all.forEach(function(n){counts[+n.tagName.charAt(1)]++;});
+  var bLevel=aLevel+1,useB=(counts[bLevel]||0)>=2;
+
+  var used={};
+  [].slice.call(document.querySelectorAll('[id]')).forEach(function(n){used[n.id]=1;});
+  function newId(base){
+    var id=base,i=1;
+    while(used[id]){id=base+'-'+i;i++;}
+    used[id]=1;return id;
+  }
+
+  var items=[],lastA=null,ai=0,bi=0,seen=[];
+  all.forEach(function(n){
+    var lv=+n.tagName.charAt(1);
+    if(lv===aLevel){
+      var host=(n.closest&&n.closest('section[id]'))||null;
+      var target=host||n;
+      if(!target.id){target.id=newId('ag-'+(++ai));}
+      if(seen.indexOf(target)>=0) return;
+      seen.push(target);
+      target.classList&&target.classList.add('ag-anchor');
+      items.push({el:target,level:2,text:shorten(labelOf(n),40)});
+      lastA=target;bi=0;
+    }else if(lv===bLevel&&useB&&lastA){
+      if(!n.id){n.id=newId(lastA.id+'-'+(++bi));}
+      n.classList&&n.classList.add('ag-anchor');
+      items.push({el:n,level:3,text:shorten(clean(n.textContent),40)});
+    }
+  });
+  if(!items.length) return;
+
+  /* ---------- 渲染 ---------- */
+  var frag=document.createDocumentFragment();
+  items.forEach(function(it){
+    var li=document.createElement('li');
+    li.className='l'+it.level;
+    var a=document.createElement('a');
+    a.href='#'+it.el.id;
+    a.textContent=it.text;
+    a.title=it.text;
+    li.appendChild(a);
+    frag.appendChild(li);
+    it.a=a;
+  });
+  list.appendChild(frag);
+
+  /* ---------- 定位：测量正文容器右缘 ---------- */
+  var host=document.querySelector('.wrap')||document.querySelector('.container')||
+           document.querySelector('main')||document.querySelector('.content')||document.body;
+  var docked=null;
+  function layout(){
+    if(!host) return;
+    var r=host.getBoundingClientRect();
+    var free=window.innerWidth-r.right;
+    /* 可用宽度自适应：取「正文右侧留白 - 间距 - 边缘余量」，上限 206、下限 172 */
+    var w=Math.min(W_MAX,free-GAP-EDGE);
+    var isDocked=w>=W_MIN;
+    if(isDocked){
+      var left=Math.round(r.right+GAP);
+      rail.style.width=Math.round(w)+'px';
+      rail.style.left=left+'px';rail.style.right='auto';
+      tab.style.left=left+'px';tab.style.right='auto';
+    }else{
+      rail.style.width='auto';rail.style.left='auto';rail.style.right='12px';
+      if(free>=50){                       /* 收起态页签尽量贴住正文右缘 */
+        tab.style.left=Math.round(r.right+10)+'px';tab.style.right='auto';
+      }else{
+        tab.style.left='auto';tab.style.right='0';
+      }
+    }
+    return isDocked;
+  }
+
+  /* ---------- 高亮 ---------- */
+  var current=-1;
+  function setActive(idx){
+    if(idx===current) return;
+    if(items[current]) items[current].a.classList.remove('on');
+    current=idx;
+    if(items[current]){
+      var a=items[current].a;
+      a.classList.add('on');
+      var lr=list.getBoundingClientRect(),ar=a.getBoundingClientRect();
+      if(ar.top<lr.top+4) list.scrollTop-=(lr.top-ar.top+8);
+      else if(ar.bottom>lr.bottom-4) list.scrollTop+=(ar.bottom-lr.bottom+8);
+    }
+  }
+  function onScroll(){
+    var y=(window.pageYOffset||document.documentElement.scrollTop)+130;
+    var idx=0;
+    for(var i=0;i<items.length;i++){
+      var top=items[i].el.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop);
+      if(top<=y) idx=i; else break;
+    }
+    setActive(idx);
+  }
+  var ticking=false;
+  function reqScroll(){
+    if(ticking) return;
+    ticking=true;
+    requestAnimationFrame(function(){onScroll();ticking=false;});
+  }
+
+  /* ---------- 展开 / 收起 ---------- */
+  function expand(){
+    rail.hidden=false;tab.hidden=true;
+    try{localStorage.setItem('agRail','1');}catch(e){}
+    onScroll();
+  }
+  function collapse(){
+    rail.hidden=true;tab.hidden=false;
+    try{localStorage.setItem('agRail','0');}catch(e){}
+  }
+  closeBtn.addEventListener('click',collapse);
+  tab.addEventListener('click',expand);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!rail.hidden) collapse();
+  });
+
+  list.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(!a) return;
+    var id=(a.getAttribute('href')||'').slice(1);
+    var t=id&&document.getElementById(id);
+    if(!t) return;
+    e.preventDefault();
+    var top=t.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop)-14;
+    try{window.scrollTo({top:top,behavior:'smooth'});}
+    catch(err){window.scrollTo(0,top);}
+    if(history.replaceState){try{history.replaceState(null,'','#'+id);}catch(err){}}
+    setTimeout(reqScroll,420);
+  });
+
+  /* ---------- 初始化 ---------- */
+  docked=layout();
+  window.addEventListener('scroll',reqScroll,{passive:true});
+  window.addEventListener('resize',function(){layout();reqScroll();});
+
+  var saved=null;
+  try{saved=localStorage.getItem('agRail');}catch(e){}
+  if(saved==='0') collapse();
+  else if(saved==='1') expand();
+  else if(docked) expand();
+  else collapse();
+
+  if(location.hash){
+    var tc=document.getElementById(location.hash.slice(1));
+    if(tc) setTimeout(function(){tc.scrollIntoView();},60);
+  }
+  onScroll();
+})();
+</script>
+
+<style>
+/* 本页局部增强：导览条目单行省略，长标题不再把面板撑成多行 */
+.ag-list a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+</style>
+</body>
+</html>

@@ -11,3 +11,11 @@ updated: 2026-09-23
 
 ## 已归档对比
 - [[wiki/对比/LLM Wiki与chunk-first RAG对比|LLM Wiki 与 chunk-first RAG 对比]] — 八维度对比：持久综合工件 vs 每次重检索（2026-09-23 归档）
+
+<!-- AUTO-CATALOG:START -->
+
+## 自动页面目录
+
+- [[wiki/对比/LLM Wiki与chunk-first RAG对比|LLM Wiki与chunk-first RAG对比]] — LLM Wiki 与 chunk-first RAG 对比
+
+<!-- AUTO-CATALOG:END -->

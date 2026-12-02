@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" font-family="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+  <rect x="0" y="0" width="1000" height="620" fill="#F8FAFD"/>
+  <text x="20" y="32" font-size="17" font-weight="700" fill="#0E4E8A">Windows 上的三条部署路线：先选路线，再谈命令</text>
+  <text x="980" y="32" font-size="12.5" fill="#5B6B85" text-anchor="end">按「你要什么」而不是「哪个更高级」来选</text>
+
+  <!-- start -->
+  <rect x="340" y="54" width="320" height="52" rx="26" fill="#0E4E8A"/>
+  <text x="500" y="86" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">我想用 A.I.G 做什么？</text>
+
+  <!-- connectors -->
+  <path d="M500 106 V136" stroke="#8AA0BC" stroke-width="2"/>
+  <path d="M170 136 H830" stroke="#8AA0BC" stroke-width="2"/>
+  <path d="M170 136 V166" stroke="#8AA0BC" stroke-width="2"/><path d="M170 166 l-5 -9 h10 z" fill="#8AA0BC"/>
+  <path d="M500 136 V166" stroke="#8AA0BC" stroke-width="2"/><path d="M500 166 l-5 -9 h10 z" fill="#8AA0BC"/>
+  <path d="M830 136 V166" stroke="#8AA0BC" stroke-width="2"/><path d="M830 166 l-5 -9 h10 z" fill="#8AA0BC"/>
+
+  <!-- branch 1 -->
+  <rect x="20" y="168" width="300" height="66" rx="10" fill="#EAF3FC" stroke="#1467B3" stroke-width="1.6"/>
+  <text x="170" y="194" font-size="13.5" font-weight="700" fill="#0E4E8A" text-anchor="middle">要 Web 界面 + 五个模块全用</text>
+  <text x="170" y="216" font-size="11.5" fill="#3A5673" text-anchor="middle">看报告、跑流水线、做演示</text>
+
+  <rect x="20" y="246" width="300" height="300" rx="12" fill="#FFFFFF" stroke="#E1E8F2"/>
+  <rect x="20" y="246" width="300" height="34" rx="12" fill="#1467B3"/>
+  <rect x="20" y="268" width="300" height="12" fill="#1467B3"/>
+  <text x="170" y="269" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">路线 A · Docker Desktop</text>
+
+  <text x="36" y="302" font-size="11.5" font-weight="700" fill="#17233A">前置</text>
+  <text x="36" y="322" font-size="11.2" fill="#3A4E68">Windows 10/11 专业版或家庭版</text>
+  <text x="36" y="340" font-size="11.2" fill="#3A4E68">启用 WSL2 + 虚拟化</text>
+  <text x="36" y="358" font-size="11.2" fill="#3A4E68">内存 ≥ 8GB（官方最低 4GB）</text>
+  <text x="36" y="376" font-size="11.2" fill="#3A4E68">磁盘 ≥ 10GB（镜像约 3–4GB）</text>
+
+  <text x="36" y="404" font-size="11.5" font-weight="700" fill="#17233A">代价</text>
+  <text x="36" y="424" font-size="11.2" fill="#3A4E68">首次拉镜像 10–30 分钟</text>
+  <text x="36" y="442" font-size="11.2" fill="#3A4E68">WSL2 常驻吃 2–4GB 内存</text>
+
+  <text x="36" y="470" font-size="11.5" font-weight="700" fill="#17233A">收益</text>
+  <text x="36" y="490" font-size="11.2" fill="#3A4E68">唯一能看到完整报告的路线</text>
+  <text x="36" y="508" font-size="11.2" fill="#3A4E68">五个模块共用一套模型配置</text>
+  <text x="36" y="526" font-size="11.2" fill="#3A4E68">数据/日志落盘，可留证据</text>
+
+  <!-- branch 2 -->
+  <rect x="350" y="168" width="300" height="66" rx="10" fill="#E6F4EC" stroke="#1B7A46" stroke-width="1.6"/>
+  <text x="500" y="194" font-size="13.5" font-weight="700" fill="#0F4A2B" text-anchor="middle">只想跑一个扫描器 / 接 CI</text>
+  <text x="500" y="216" font-size="11.5" fill="#2F5E45" text-anchor="middle">先验证工具值不值得投入</text>
+
+  <rect x="350" y="246" width="300" height="300" rx="12" fill="#FFFFFF" stroke="#E1E8F2"/>
+  <rect x="350" y="246" width="300" height="34" rx="12" fill="#1B7A46"/>
+  <rect x="350" y="268" width="300" height="12" fill="#1B7A46"/>
+  <text x="500" y="269" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">路线 B · pip 独立安装</text>
+
+  <text x="366" y="302" font-size="11.5" font-weight="700" fill="#17233A">前置</text>
+  <text x="366" y="322" font-size="11.2" fill="#3A4E68">Python ≥ 3.9（3.11–3.13 均可）</text>
+  <text x="366" y="340" font-size="11.2" fill="#3A4E68">一个大模型 API Key（除基础设施扫描）</text>
+  <text x="366" y="358" font-size="11.2" fill="#3A4E68">无需 Docker、无需 WSL2</text>
+
+  <text x="366" y="386" font-size="11.5" font-weight="700" fill="#17233A">代价</text>
+  <text x="366" y="406" font-size="11.2" fill="#3A4E68">没有 Web 界面，只有 CLI + SARIF</text>
+  <text x="366" y="424" font-size="11.2" fill="#3A4E68">首次需下 74MB 轮子（本机约 25 分钟）</text>
+
+  <text x="366" y="452" font-size="11.5" font-weight="700" fill="#17233A">收益</text>
+  <text x="366" y="472" font-size="11.2" fill="#3A4E68">装完即用，不依赖 Docker / WSL2</text>
+  <text x="366" y="490" font-size="11.2" fill="#3A4E68">SARIF 直接进 GitHub / Azure 流水线</text>
+  <text x="366" y="508" font-size="11.2" fill="#3A4E68">最贴合你「测试平台」的落地方式</text>
+  <text x="366" y="526" font-size="11.2" fill="#3A4E68">不污染系统，可装在独立 venv</text>
+
+  <!-- branch 3 -->
+  <rect x="680" y="168" width="300" height="66" rx="10" fill="#FBF1DC" stroke="#D89B1E" stroke-width="1.6"/>
+  <text x="830" y="194" font-size="13.5" font-weight="700" fill="#6B4600" text-anchor="middle">要改源码 / 加自定义规则</text>
+  <text x="830" y="216" font-size="11.5" fill="#6B4600" text-anchor="middle">二次开发、做企业定制</text>
+
+  <rect x="680" y="246" width="300" height="300" rx="12" fill="#FFFFFF" stroke="#E1E8F2"/>
+  <rect x="680" y="246" width="300" height="34" rx="12" fill="#D89B1E"/>
+  <rect x="680" y="268" width="300" height="12" fill="#D89B1E"/>
+  <text x="830" y="269" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">路线 C · 源码构建</text>
+
+  <text x="696" y="302" font-size="11.5" font-weight="700" fill="#17233A">前置</text>
+  <text x="696" y="322" font-size="11.2" fill="#3A4E68">Go 1.2x + Python + Node.js</text>
+  <text x="696" y="340" font-size="11.2" fill="#3A4E68">Windows 上仍需 WSL2 跑容器</text>
+  <text x="696" y="358" font-size="11.2" fill="#3A4E68">能访问 GitHub 拉源码</text>
+
+  <text x="696" y="386" font-size="11.5" font-weight="700" fill="#17233A">代价</text>
+  <text x="696" y="406" font-size="11.2" fill="#3A4E68">构建 20–40 分钟，依赖坑最多</text>
+  <text x="696" y="424" font-size="11.2" fill="#3A4E68">升级要自己 merge</text>
+
+  <text x="696" y="452" font-size="11.5" font-weight="700" fill="#17233A">收益</text>
+  <text x="696" y="472" font-size="11.2" fill="#3A4E68">可加私有指纹 / 自定义算子</text>
+  <text x="696" y="490" font-size="11.2" fill="#3A4E68">可改评分与报告模板</text>
+
+  <rect x="696" y="500" width="268" height="32" rx="6" fill="#FBE9E7"/>
+  <text x="830" y="521" font-size="10.8" fill="#B3261E" text-anchor="middle">不建议作为你的第一步</text>
+
+  <text x="20" y="580" font-size="12.2" font-weight="700" fill="#0E4E8A">给你的建议：A → B → C。</text>
+  <text x="152" y="580" font-size="12.2" fill="#3A4E68">先用 A 建认知（看清五个模块的输入输出），再用 B 接进自己的测试平台，最后才考虑 C。</text>
+  <text x="20" y="602" font-size="11.2" fill="#8494A8">判断依据：本机实测 —— Docker CLI 已装但守护进程未启动时，任何 docker 命令都报 npipe 错误，故路线 A 的第一道门槛是「Docker Desktop 真的在跑」。</text>
+</svg>
