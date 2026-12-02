@@ -64,7 +64,7 @@ Faiss 提供三件事：**索引结构**（FLAT / IVF / PQ / HNSW 及其变体�
 - [[wiki/软件测试学习资料/10_RAG测试必背学习资料|10_RAG测试必背学习资料]] — Claude Code主题关联
 - [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
 - [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — Claude Code主题关联
-- [[wiki/语雀/性能测试/性能测试基础|性能测试基础]] — Claude Code主题关联
-- [[wiki/软件测试学习资料/03_Python测试开发框架设计学习资料|03_Python测试开发框架设计学习资料]] — Claude Code主题关联
-- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
+- [[wiki/学习简图/数据结构总览|数据结构总览]] — Claude Code主题关联
+- [[wiki/语雀/api-automation/通过AI+SKILL维护用例的测试记录|通过AI+SKILL维护用例的测试记录]] — Claude Code主题关联
+- [[wiki/语雀/learning/学习路线图|学习路线图]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

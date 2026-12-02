@@ -72,7 +72,7 @@ Jev 是本库三篇长页的共同主题，分别对应「原理 / 应用 / 接�
 - [[wiki/实体/Playwright|Playwright]] — 标签关联：产品
 - [[wiki/AI相关学习资料/TypeSafe_Jev国内使用指南(官网导航+四条接入路径+实测连通性)|TypeSafe_Jev国内使用指南(官网导航+四条接入路径+实测连通性)]] — Claude Code主题关联
 - [[wiki/实体/Faiss|Faiss]] — 标签关联：产品
-- [[wiki/实体/JaCoCo|JaCoCo]] — 标签关联：产品
 - [[wiki/实体/browser-use|browser-use]] — 标签关联：产品
 - [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — Claude Code主题关联
+- [[wiki/语雀/claude-code/Loop Engineering（循环工程）|Loop Engineering（循环工程）]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

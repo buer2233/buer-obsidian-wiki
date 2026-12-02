@@ -35,6 +35,10 @@ status: active
 - [[wiki/实体/browser-use|browser-use]] — LLM 驱动的浏览器 Agent 框架
 - [[wiki/实体/Faiss|Faiss]] — 向量相似度检索算法库（RAG 的检索内核之一）
 
+## 系统与基础设施
+
+- [[wiki/实体/Scion|Scion]] — Anthropic 自研的源代码控制系统，把 git 的「客户端可离线」假设换成「永远在线」
+
 ## 工具
 
 - [[wiki/实体/JaCoCo|JaCoCo]] — Java 代码覆盖率统计工具
@@ -63,6 +67,7 @@ status: active
 - [[wiki/实体/OMP|OMP]] — OMP
 - [[wiki/实体/Pi|Pi]] — Pi
 - [[wiki/实体/Playwright|Playwright]] — Playwright
+- [[wiki/实体/Scion|Scion]] — Scion
 - [[wiki/实体/Ward Cunningham|Ward Cunningham]] — Ward Cunningham
 - [[wiki/实体/browser-use|browser-use]] — browser-use
 - [[wiki/实体/腾讯朱雀实验室|腾讯朱雀实验室]] — 腾讯朱雀实验室

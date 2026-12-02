@@ -122,10 +122,10 @@
 <!-- AUTO-LINK-INDEX:START -->
 - [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
 - [[wiki/学习简图/数据结构总览|数据结构总览]] — Claude Code主题关联
-- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
 - [[wiki/语雀/learning/学习路线图|学习路线图]] — Claude Code主题关联
 - [[wiki/语雀/性能测试/性能测试基础|性能测试基础]] — Claude Code主题关联
 - [[wiki/软件测试学习资料/03_Python测试开发框架设计学习资料|03_Python测试开发框架设计学习资料]] — Claude Code主题关联
 - [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
 - [[wiki/面试题/2026-07-07_阅安科技面试题整理|2026-07-07_阅安科技面试题整理]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

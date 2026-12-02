@@ -147,7 +147,7 @@ next   = sample(probs2)            # ⑥ 按概率随机抽一个
 - [[wiki/概念/Token与分词|Token与分词]] — 同目录知识群
 - [[wiki/AI相关学习资料/大模型必学基础知识|大模型必学基础知识]] — 标签关联：面试考点
 - [[wiki/AI相关学习资料/大模型核心原理|大模型核心原理]] — 标签关联：面试考点
+- [[wiki/概念/提示词注入|提示词注入]] — 标签关联：面试考点
 - [[wiki/概念/LLM-as-a-Judge|LLM-as-a-Judge]] — 同目录知识群
 - [[wiki/概念/LLM评测|LLM评测]] — 同目录知识群
-- [[wiki/概念/Reward Hacking|Reward Hacking]] — 同目录知识群
 <!-- AUTO-LINK-INDEX:END -->

@@ -8,11 +8,12 @@ updated: 2026-12-02
 # 最近上下文
 
 ## 最后更新
-2026-12-02 — 补全**概念层**：`wiki/实体/` 1→16、`wiki/概念/` 1→17（32 个新页）；全库
-**158 页**重建自动关联段，图谱配色 27 组；顺带修掉 dashboard/lint 生成器里 8 条缺前缀的硬编码链接。
+2026-12-02（第三轮）— 词频找缺口，补 5 页：Scion（实体）+ 混合检索与重排、提示词注入、代码覆盖率类型、
+pytest fixture 作用域与层级（概念）。概念层达 21 页、实体层 17 页，关联段覆盖 163/163。
 
 ## 关键事实
-- **规模**：`wiki/` 195 md、`.raw/` 202 文件、`_attachments/` 79 文件；实体 16 页 / 概念 17 页 / 自动关联段覆盖 158 页。
+- **规模**：`wiki/` 200 md（实体 17 + 概念 21）、`.raw/` 202 文件、`_attachments/` 79 文件；内容页 163，自动关联段全覆盖。
+- **选题目靠词频，不靠感觉**：统计候选术语的「覆盖页数」与「有无专页」，只补「多页反复提及但无页」的（本轮据此补 fixture 30 页、覆盖率 23 页、重排 14 页）。
 - **`check_raw_updates.py` 现在"无可藏"**：无静默排除，每个扫描到的文件都落进可见分桶（待更新 / 已同步 / 图片素材 / 未映射 / **已排除并附原因**）；**退出码非零 = 有内容未入账**。当前 `未映射 0`、`待更新 0`、退出码 `0` —— **覆盖率可证明为 100%**。
 - **`scripts/rebuild_wiki_links.py` 已可整跑**（2026-12-02 修复 5 处根因）：`wiki_target()` 改为 vault 根基准、`link_for()` 恒输出 `[[wiki/完整路径|别名]]`、`append_log()` 插到 `# 知识库日志` 之后（不再把 frontmatter 挤到文件中部）、存在性判断由 `WIKI/` 改 `ROOT/`、`update_hot()` 默认**不再覆盖** `hot.md`（需显式 `--write-hot`）。新增 `--only links,catalog,...` 分步开关与 `normalize_basename_links()`（跳过代码围栏，不会改坏语法示例）。
 - **`wiki-lock.sh` 在 Windows 上已可用**：根因是元锁依赖 Linux 专有的 `flock`（Git Bash 不带）→ 所有命令 rc=1 → PostToolUse 自动提交钩子判为"锁状态未知"→ **永远推迟提交**。已加 `mkdir` 原子互斥回退（保留 Linux flock 路径）。
@@ -23,6 +24,7 @@ updated: 2026-12-02
 - **Git 推送有两类独立故障**：① 链路不通（`Could not read from remote repository`）→ 走 `GIT_SSH_COMMAND="ssh"` / 正斜杠路径，见 [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避|SSH 路径解析页]]；② 推送成功但**贡献图不亮** → 查 `user.email` 是否为账号下已验证邮箱、私有仓库是否勾选计入贡献，见 [[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git 提交身份页]]。
 
 ## 最近变更
+- 新建（5 页，第三轮）：[[wiki/实体/Scion|Scion]]、[[wiki/概念/混合检索与重排|混合检索与重排]]、[[wiki/概念/提示词注入|提示词注入]]、[[wiki/概念/代码覆盖率类型|代码覆盖率类型]]、[[wiki/概念/pytest fixture 作用域与层级|pytest fixture 作用域与层级]]
 - 新建（32 页）：`wiki/实体/` 1 → 16（5 组织 / 2 人物 / 8 产品 / 2 工具）、`wiki/概念/` 1 → 17（原理 6 / 生成控制 2 / 检索 2 / Agent 协议 3 / 评测 3 / 元概念 1）
 - 重建：`--only related` 刷新 **158 页** `## 🔗 自动关联索引`；`--only graph` 图谱配色 **27 组**（含实体、概念）；canvas / dashboard / lint-report 同步
 - 修复：`write_dashboard()`、`write_lint_report()` 硬编码的 8 条缺 `wiki/` 前缀链接（每次生成都会注入 6 条断链）

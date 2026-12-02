@@ -69,8 +69,8 @@ OMP 全称 **Oh My Pi**，命令名 `omp`，口号 *"A coding agent with the IDE
 - [[wiki/AI相关学习资料/OMP使用手册|OMP使用手册]] — 标签关联：AI编码Agent
 - [[wiki/AI相关学习资料/OMP的设计经验|OMP的设计经验]] — 标签关联：AI编码Agent
 - [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：AI编码Agent
-- [[wiki/实体/JaCoCo|JaCoCo]] — 标签关联：产品
 - [[wiki/实体/Playwright|Playwright]] — 标签关联：产品
 - [[wiki/实体/browser-use|browser-use]] — 标签关联：产品
 - [[wiki/实体/Faiss|Faiss]] — 标签关联：产品
+- [[wiki/实体/JaCoCo|JaCoCo]] — 标签关联：产品
 <!-- AUTO-LINK-INDEX:END -->

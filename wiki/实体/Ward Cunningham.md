@@ -44,7 +44,7 @@ sources:
 - [[wiki/实体/browser-use|browser-use]] — 同目录知识群
 - [[wiki/来源/LLM Wiki模式|LLM Wiki模式]] — Claude Code主题关联
 - [[wiki/实体/Cloudflare|Cloudflare]] — 同目录知识群
-- [[wiki/实体/JaCoCo|JaCoCo]] — 同目录知识群
 - [[wiki/实体/Jev|Jev]] — 同目录知识群
 - [[wiki/实体/Langfuse|Langfuse]] — 同目录知识群
+- [[wiki/实体/OMP|OMP]] — 同目录知识群
 <!-- AUTO-LINK-INDEX:END -->

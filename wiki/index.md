@@ -244,6 +244,7 @@ Claude Code + Obsidian 实战记录：
 - [[wiki/实体/OMP|OMP]]
 - [[wiki/实体/Pi|Pi]]
 - [[wiki/实体/Playwright|Playwright]]
+- [[wiki/实体/Scion|Scion]]
 - [[wiki/实体/Ward Cunningham|Ward Cunningham]]
 - [[wiki/实体/_index|_index]]
 - [[wiki/实体/browser-use|browser-use]]
@@ -274,11 +275,15 @@ Claude Code + Obsidian 实战记录：
 - [[wiki/概念/Top-k与Top-p采样|Top-k与Top-p采样]]
 - [[wiki/概念/Transformer架构|Transformer架构]]
 - [[wiki/概念/_index|_index]]
+- [[wiki/概念/pytest fixture 作用域与层级|pytest fixture 作用域与层级]]
 - [[wiki/概念/wiki一词与Wiki知识库|wiki一词与Wiki知识库]]
+- [[wiki/概念/代码覆盖率类型|代码覆盖率类型]]
 - [[wiki/概念/大模型训练三阶段|大模型训练三阶段]]
 - [[wiki/概念/幻觉|幻觉]]
 - [[wiki/概念/提示词工程与上下文工程|提示词工程与上下文工程]]
+- [[wiki/概念/提示词注入|提示词注入]]
 - [[wiki/概念/注意力机制|注意力机制]]
+- [[wiki/概念/混合检索与重排|混合检索与重排]]
 - [[wiki/概念/词嵌入|词嵌入]]
 
 ### 测试开发相关学习资料

@@ -67,9 +67,9 @@ actionability 检查细节、Selenium 对照表、PO 分层与面试话术见 06
 - [[wiki/实体/browser-use|browser-use]] — 标签关联：产品
 - [[wiki/软件测试学习资料/16_AI_UI自动化_browser-use二次开发学习资料|16_AI_UI自动化_browser-use二次开发学习资料]] — Claude Code主题关联
 - [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — Claude Code主题关联
-- [[wiki/实体/JaCoCo|JaCoCo]] — 标签关联：产品
 - [[wiki/实体/Langfuse|Langfuse]] — 标签关联：产品
 - [[wiki/软件测试学习资料/06_UI自动化必背学习资料|06_UI自动化必背学习资料]] — UI自动化主题关联
 - [[wiki/实体/Faiss|Faiss]] — 标签关联：产品
+- [[wiki/实体/JaCoCo|JaCoCo]] — 标签关联：产品
 - [[wiki/实体/Jev|Jev]] — 标签关联：产品
 <!-- AUTO-LINK-INDEX:END -->

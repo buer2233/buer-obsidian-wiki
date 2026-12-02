@@ -61,12 +61,12 @@ sources:
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
+- [[wiki/实体/Langfuse|Langfuse]] — 标签关联：产品
 - [[wiki/实体/Playwright|Playwright]] — 标签关联：产品
 - [[wiki/实体/browser-use|browser-use]] — 标签关联：产品
-- [[wiki/实体/Faiss|Faiss]] — 标签关联：产品
-- [[wiki/实体/Jev|Jev]] — 标签关联：产品
-- [[wiki/实体/Langfuse|Langfuse]] — 标签关联：产品
-- [[wiki/实体/OMP|OMP]] — 标签关联：产品
 - [[wiki/测试开发相关学习资料/Flask-DRF与Java后端框架对照学习|Flask-DRF与Java后端框架对照学习]] — UI自动化主题关联
 - [[wiki/测试开发相关学习资料/JaCoCo代码覆盖率工具从入门到工程落地|JaCoCo代码覆盖率工具从入门到工程落地]] — 接口自动化主题关联
+- [[wiki/软件测试学习资料/05_接口自动化必背学习资料|05_接口自动化必背学习资料]] — UI自动化主题关联
+- [[wiki/实体/Faiss|Faiss]] — 标签关联：产品
+- [[wiki/实体/Jev|Jev]] — 标签关联：产品
 <!-- AUTO-LINK-INDEX:END -->

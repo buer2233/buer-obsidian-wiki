@@ -326,6 +326,6 @@ def test_prompt_injection_in_image_is_ignored():
 - [[wiki/AI相关学习资料/大模型核心原理|大模型核心原理]] — 标签关联：面试考点
 - [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：面试考点
 - [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — 接口自动化主题关联
+- [[wiki/概念/提示词注入|提示词注入]] — 标签关联：面试考点
 - [[wiki/AI相关学习资料/AI工具资源占用沟通与面试应答|AI工具资源占用沟通与面试应答]] — 标签关联：面试考点
-- [[wiki/AI相关学习资料/Cloudflare-security-audit-skill项目解析与学习报告|Cloudflare-security-audit-skill项目解析与学习报告]] — 标签关联：面试考点
 <!-- AUTO-LINK-INDEX:END -->

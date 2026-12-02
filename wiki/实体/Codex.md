@@ -73,5 +73,5 @@ Codex 由 OpenAI 官方出品，形态上分两条腿：云端是**任务制沙�
 - [[wiki/实体/DeepSeek|DeepSeek]] — 同目录知识群
 - [[wiki/实体/OMP|OMP]] — 标签关联：产品
 - [[wiki/实体/Faiss|Faiss]] — 标签关联：产品
-- [[wiki/实体/JaCoCo|JaCoCo]] — 标签关联：产品
+- [[wiki/实体/Jev|Jev]] — 标签关联：产品
 <!-- AUTO-LINK-INDEX:END -->
