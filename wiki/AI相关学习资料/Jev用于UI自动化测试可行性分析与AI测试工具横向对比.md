@@ -326,3 +326,16 @@ assert_semantic(actual={"description": "当前订阅方案"},
 ## 源文件
 
 - `.raw/AI相关学习资料/jev/Jev用于UI自动化测试可行性分析与AI测试工具横向对比.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/Jev决策模型(System One)学习参考资料|Jev决策模型(System One)学习参考资料]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/TypeSafe_Jev国内使用指南(官网导航+四条接入路径+实测连通性)|TypeSafe_Jev国内使用指南(官网导航+四条接入路径+实测连通性)]] — 标签关联：Jev
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：测试开发
+- [[wiki/软件测试学习资料/16_AI_UI自动化_browser-use二次开发学习资料|16_AI_UI自动化_browser-use二次开发学习资料]] — Claude Code主题关联
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/Langfuse开源LLM可观测平台学习资料|Langfuse开源LLM可观测平台学习资料]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/OMP使用手册|OMP使用手册]] — 标签关联：测试开发
+<!-- AUTO-LINK-INDEX:END -->

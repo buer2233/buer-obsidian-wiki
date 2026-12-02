@@ -146,3 +146,16 @@ git status -sb | head -1                                    # 推上去了没
 ## 📎 源文件
 
 - `.raw/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录.md`（2026-12-02 补充章节）
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避|Git SSH Windows路径解析错误规避]] — 同目录知识群
+- [[wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录|用Obsidian+Claude Code解决Git推送问题的实战记录]] — 标签关联：git
+- [[wiki/实体/Claude Code|Claude Code]] — Claude Code主题关联
+- [[wiki/实体/Codex|Codex]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试|OWASP-LLM-Top10-2025与大模型安全测试]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/Pi源码精读顺序清单|Pi源码精读顺序清单]] — Claude Code主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
+<!-- AUTO-LINK-INDEX:END -->

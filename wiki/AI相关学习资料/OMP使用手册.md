@@ -340,3 +340,16 @@ modelRoles:
 ## 源文件
 
 - `.raw/AI相关学习资料/pi/OMP使用手册.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/OMP的设计经验|OMP的设计经验]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/Pi的AI设计经验|Pi的AI设计经验]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — 标签关联：AI编码Agent
+- [[wiki/语雀/claude-code/Claude Code学习笔记|Claude Code学习笔记]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+- [[wiki/AI相关学习资料/Jev用于UI自动化测试可行性分析与AI测试工具横向对比|Jev用于UI自动化测试可行性分析与AI测试工具横向对比]] — 标签关联：测试开发
+<!-- AUTO-LINK-INDEX:END -->

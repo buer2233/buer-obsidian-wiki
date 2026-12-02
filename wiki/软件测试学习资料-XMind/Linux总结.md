@@ -909,12 +909,12 @@ rwxrwxrwx
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/软件测试学习资料-XMind/MySQL总结]] — 云原生与运维主题关联
-- [[wiki/语雀/云原生/Docker]] — AI测试主题关联
-- [[wiki/语雀/云原生/Jenkins全攻略]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/计算机基础总结]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/APP测试]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/接口自动化总结]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/数据库面试题]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/Python基础总结]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/MySQL总结|MySQL总结]] — 同目录知识群
+- [[wiki/语雀/云原生/Docker|Docker]] — 云原生与运维主题关联
+- [[wiki/语雀/云原生/Jenkins全攻略|Jenkins全攻略]] — 云原生与运维主题关联
+- [[wiki/软件测试学习资料-XMind/计算机基础总结|计算机基础总结]] — 标签关联：操作系统
+- [[wiki/软件测试学习资料-XMind/APP测试|APP测试]] — 同目录知识群
+- [[wiki/软件测试学习资料-XMind/接口自动化总结|接口自动化总结]] — 同目录知识群
+- [[wiki/软件测试学习资料-XMind/数据库面试题|数据库面试题]] — 同目录知识群
+- [[wiki/软件测试学习资料-XMind/Python基础总结|Python基础总结]] — 同目录知识群
 <!-- AUTO-LINK-INDEX:END -->

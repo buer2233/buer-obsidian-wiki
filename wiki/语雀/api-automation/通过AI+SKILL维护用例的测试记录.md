@@ -120,12 +120,12 @@
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/语雀/性能测试/性能测试基础]] — AI测试主题关联
-- [[wiki/软件测试学习资料/03_Python测试开发框架设计学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料]] — AI测试主题关联
-- [[wiki/面试题/2026-07-07_阅安科技面试题整理]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/learning/学习路线图]] — AI测试主题关联
-- [[wiki/软件测试学习资料/00_Python自动化AI测试面试必背八股文]] — AI测试主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
+- [[wiki/学习简图/数据结构总览|数据结构总览]] — Claude Code主题关联
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+- [[wiki/语雀/learning/学习路线图|学习路线图]] — Claude Code主题关联
+- [[wiki/语雀/性能测试/性能测试基础|性能测试基础]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/03_Python测试开发框架设计学习资料|03_Python测试开发框架设计学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
+- [[wiki/面试题/2026-07-07_阅安科技面试题整理|2026-07-07_阅安科技面试题整理]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

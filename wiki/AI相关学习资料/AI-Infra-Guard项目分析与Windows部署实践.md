@@ -317,3 +317,16 @@ docker compose -f docker-compose.images.yml down -v   # 彻底清空（连数据
 ## 📎 源文件
 
 - `.raw/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践.html`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/软件测试学习资料/17_测试平台开发学习资料|17_测试平台开发学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 标签关联：AI测试
+- [[wiki/软件测试学习资料/09_AI测试基础学习资料|09_AI测试基础学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/14_AI辅助测试工具必背学习资料|14_AI辅助测试工具必背学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试|OWASP-LLM-Top10-2025与大模型安全测试]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/REA逆向工程MCP工具学习手册|REA逆向工程MCP工具学习手册]] — 同目录知识群
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/12_LLM安全测试必背学习资料|12_LLM安全测试必背学习资料]] — Claude Code主题关联
+<!-- AUTO-LINK-INDEX:END -->

@@ -121,12 +121,12 @@
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/api-automation/capture-抓包底座使用指引]] — AI测试主题关联
-- [[wiki/语雀/api-automation/参考Java Controller源码分析草稿]] — AI测试主题关联
-- [[wiki/语雀/api-automation/通过AI+SKILL维护用例的测试记录]] — AI测试主题关联
-- [[wiki/语雀/api-automation/通过Claude Code和接口用例SKILL高效编写和维护接口自动化用例]] — AI测试主题关联
-- [[wiki/语雀/api-automation/SKILLS问题记录]] — AI测试主题关联
-- [[wiki/语雀/api-automation/接口自动化SKILL的提效记录]] — AI测试主题关联
-- [[wiki/语雀/api-automation/通过AI+SKILL编写接口用例的提效记录-表格]] — AI测试主题关联
-- [[wiki/语雀/api-automation/通过AI实现全流程的接口自动化]] — AI测试主题关联
+- [[wiki/语雀/api-automation/capture-抓包底座使用指引|capture-抓包底座使用指引]] — 同目录知识群
+- [[wiki/语雀/api-automation/参考Java Controller源码分析草稿|参考Java Controller源码分析草稿]] — 同目录知识群
+- [[wiki/语雀/api-automation/通过AI+SKILL维护用例的测试记录|通过AI+SKILL维护用例的测试记录]] — 同目录知识群
+- [[wiki/语雀/api-automation/通过Claude Code和接口用例SKILL高效编写和维护接口自动化用例|通过Claude Code和接口用例SKILL高效编写和维护接口自动化用例]] — 同目录知识群
+- [[wiki/语雀/api-automation/SKILLS问题记录|SKILLS问题记录]] — 同目录知识群
+- [[wiki/语雀/api-automation/接口自动化SKILL的提效记录|接口自动化SKILL的提效记录]] — 同目录知识群
+- [[wiki/语雀/api-automation/通过AI+SKILL编写接口用例的提效记录-表格|通过AI+SKILL编写接口用例的提效记录-表格]] — 同目录知识群
+- [[wiki/语雀/api-automation/通过AI实现全流程的接口自动化|通过AI实现全流程的接口自动化]] — 同目录知识群
 <!-- AUTO-LINK-INDEX:END -->

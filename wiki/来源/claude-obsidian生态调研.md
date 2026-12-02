@@ -100,3 +100,16 @@ related:
 ## 源文件
 
 - `.raw/claude-obsidian-ecosystem-research.md`（调研日期 2026-04-08，28 个上游链接）
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/概念/wiki一词与Wiki知识库|wiki一词与Wiki知识库]] — 标签关联：Obsidian
+- [[wiki/来源/LLM Wiki模式|LLM Wiki模式]] — 标签关联：Obsidian
+- [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — Claude Code主题关联
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/Jev用于UI自动化测试可行性分析与AI测试工具横向对比|Jev用于UI自动化测试可行性分析与AI测试工具横向对比]] — Claude Code主题关联
+<!-- AUTO-LINK-INDEX:END -->

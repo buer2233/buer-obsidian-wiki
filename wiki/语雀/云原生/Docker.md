@@ -591,12 +591,12 @@ CMD ["./main"]
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/云原生/Jenkins全攻略]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/Linux总结]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
-- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
-- [[wiki/语雀/测试平台开发/Flask学习笔记]] — AI测试主题关联
+- [[wiki/语雀/云原生/Jenkins全攻略|Jenkins全攻略]] — 标签关联：devops
+- [[wiki/软件测试学习资料-XMind/Linux总结|Linux总结]] — 云原生与运维主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值|DeepInfer推理框架深度分析与AI测试价值]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/OMP使用手册|OMP使用手册]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — UI自动化主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — UI自动化主题关联
 <!-- AUTO-LINK-INDEX:END -->

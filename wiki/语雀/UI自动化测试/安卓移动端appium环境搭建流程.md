@@ -221,12 +221,12 @@ appium --address 127.0.0.1 --port 4723
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/UI自动化测试/UI自动化测试日常问题记录]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/APP测试]] — AI测试主题关联
-- [[wiki/语雀/UI自动化测试/移动端自动化框架搭建问题点记录]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/Web自动化总结]] — AI测试主题关联
-- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/claude-code/SKILL发布L站的说明]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/APP测试|APP测试]] — 标签关联：移动端测试
+- [[wiki/语雀/UI自动化测试/移动端自动化框架搭建问题点记录|移动端自动化框架搭建问题点记录]] — 标签关联：appium
+- [[wiki/语雀/UI自动化测试/UI自动化测试日常问题记录|UI自动化测试日常问题记录]] — 标签关联：UI自动化
+- [[wiki/软件测试学习资料-XMind/Web自动化总结|Web自动化总结]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避|Git SSH Windows路径解析错误规避]] — Claude Code主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

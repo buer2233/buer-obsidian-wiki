@@ -224,14 +224,30 @@ Claude Code + Obsidian 实战记录：
 - [[wiki/元数据/lint-report-2026-07-01|lint-report-2026-07-01]]
 - [[wiki/元数据/lint-report-2026-07-08|lint-report-2026-07-08]]
 - [[wiki/元数据/lint-report-2026-08-27|lint-report-2026-08-27]]
+- [[wiki/元数据/lint-report-2026-12-02|lint-report-2026-12-02]]
 
 ### 学习简图
 - [[wiki/学习简图/_index|_index]]
 - [[wiki/学习简图/数据结构总览|数据结构总览]]
 
 ### 实体
+- [[wiki/实体/Andrej Karpathy|Andrej Karpathy]]
+- [[wiki/实体/Anthropic|Anthropic]]
+- [[wiki/实体/Claude Code|Claude Code]]
+- [[wiki/实体/Cloudflare|Cloudflare]]
+- [[wiki/实体/Codex|Codex]]
+- [[wiki/实体/DeepSeek|DeepSeek]]
+- [[wiki/实体/Faiss|Faiss]]
+- [[wiki/实体/JaCoCo|JaCoCo]]
+- [[wiki/实体/Jev|Jev]]
+- [[wiki/实体/Langfuse|Langfuse]]
+- [[wiki/实体/OMP|OMP]]
+- [[wiki/实体/Pi|Pi]]
+- [[wiki/实体/Playwright|Playwright]]
 - [[wiki/实体/Ward Cunningham|Ward Cunningham]]
 - [[wiki/实体/_index|_index]]
+- [[wiki/实体/browser-use|browser-use]]
+- [[wiki/实体/腾讯朱雀实验室|腾讯朱雀实验室]]
 
 ### 对比
 - [[wiki/对比/LLM Wiki与chunk-first RAG对比|LLM Wiki与chunk-first RAG对比]]
@@ -246,8 +262,24 @@ Claude Code + Obsidian 实战记录：
 - [[wiki/overview|overview]]
 
 ### 概念
+- [[wiki/概念/Agent Skill|Agent Skill]]
+- [[wiki/概念/Agentic Loop|Agentic Loop]]
+- [[wiki/概念/HNSW|HNSW]]
+- [[wiki/概念/LLM-as-a-Judge|LLM-as-a-Judge]]
+- [[wiki/概念/LLM评测|LLM评测]]
+- [[wiki/概念/MCP|MCP]]
+- [[wiki/概念/RAG|RAG]]
+- [[wiki/概念/Reward Hacking|Reward Hacking]]
+- [[wiki/概念/Token与分词|Token与分词]]
+- [[wiki/概念/Top-k与Top-p采样|Top-k与Top-p采样]]
+- [[wiki/概念/Transformer架构|Transformer架构]]
 - [[wiki/概念/_index|_index]]
 - [[wiki/概念/wiki一词与Wiki知识库|wiki一词与Wiki知识库]]
+- [[wiki/概念/大模型训练三阶段|大模型训练三阶段]]
+- [[wiki/概念/幻觉|幻觉]]
+- [[wiki/概念/提示词工程与上下文工程|提示词工程与上下文工程]]
+- [[wiki/概念/注意力机制|注意力机制]]
+- [[wiki/概念/词嵌入|词嵌入]]
 
 ### 测试开发相关学习资料
 - [[wiki/测试开发相关学习资料/Flask-DRF与Java后端框架对照学习|Flask-DRF与Java后端框架对照学习]]

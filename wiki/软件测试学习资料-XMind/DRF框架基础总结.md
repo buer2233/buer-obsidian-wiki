@@ -97,12 +97,12 @@ related:
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/测试平台开发/Django 学习笔记]] — UI自动化主题关联
-- [[wiki/语雀/测试平台开发/flask平台代码简介]] — UI自动化主题关联
-- [[wiki/语雀/测试平台开发/测试平台基础]] — UI自动化主题关联
-- [[wiki/软件测试学习资料-XMind/Python基础总结]] — UI自动化主题关联
-- [[wiki/软件测试学习资料-XMind/禅道与移动端测试]] — UI自动化主题关联
-- [[wiki/软件测试学习资料-XMind/Python高级总结]] — 接口自动化主题关联
-- [[wiki/软件测试学习资料-XMind/APP测试]] — UI自动化主题关联
-- [[wiki/软件测试学习资料-XMind/Web自动化总结]] — UI自动化主题关联
+- [[wiki/语雀/测试平台开发/Django 学习笔记|Django 学习笔记]] — UI自动化主题关联
+- [[wiki/语雀/测试平台开发/flask平台代码简介|flask平台代码简介]] — UI自动化主题关联
+- [[wiki/语雀/测试平台开发/测试平台基础|测试平台基础]] — UI自动化主题关联
+- [[wiki/软件测试学习资料-XMind/Python基础总结|Python基础总结]] — 标签关联：Python
+- [[wiki/软件测试学习资料-XMind/禅道与移动端测试|禅道与移动端测试]] — 同目录知识群
+- [[wiki/软件测试学习资料-XMind/Python高级总结|Python高级总结]] — 标签关联：Python
+- [[wiki/测试开发相关学习资料/Flask-DRF与Java后端框架对照学习|Flask-DRF与Java后端框架对照学习]] — 标签关联：DRF
+- [[wiki/软件测试学习资料-XMind/APP测试|APP测试]] — 同目录知识群
 <!-- AUTO-LINK-INDEX:END -->

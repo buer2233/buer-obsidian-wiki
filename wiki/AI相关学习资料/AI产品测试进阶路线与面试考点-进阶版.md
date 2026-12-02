@@ -181,12 +181,12 @@ DeepEval = 开发期评测库（pytest 风格，指标最全）；RAGAS = RAG �
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
-- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/15_AI接口自动化SKILL系统学习资料]] — AI测试主题关联
-- [[wiki/语雀/api-automation/通过AI实现全流程的接口自动化]] — AI测试主题关联
-- [[wiki/软件测试学习资料/AI Agent与Skill测评方案及落地实践]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — 同目录知识群
+- [[wiki/语雀/learning/AI产品测试|AI产品测试]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/15_AI接口自动化SKILL系统学习资料|15_AI接口自动化SKILL系统学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/Langfuse开源LLM可观测平台学习资料|Langfuse开源LLM可观测平台学习资料]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/验证才是产能-ClaudeCode验证体系精读与落地|验证才是产能-ClaudeCode验证体系精读与落地]] — 标签关联：AI测试
 <!-- AUTO-LINK-INDEX:END -->

@@ -128,12 +128,12 @@
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
-- [[wiki/软件测试学习资料/02_pytest必背学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/14_AI辅助测试工具必背学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/16_AI_UI自动化_browser-use二次开发学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/17_测试平台开发学习资料]] — AI测试主题关联
-- [[wiki/面试题/2026-7月真实面试题]] — AI测试主题关联
-- [[wiki/语雀/claude-code/SKILL发布L站的说明]] — AI测试主题关联
+- [[wiki/语雀/claude-code/Claude Agent SDK学习笔记|Claude Agent SDK学习笔记]] — 同目录知识群
+- [[wiki/语雀/claude-code/SKILL发布L站的说明|SKILL发布L站的说明]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — Claude Code主题关联
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+- [[wiki/语雀/learning/AI产品测试|AI产品测试]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/02_pytest必背学习资料|02_pytest必背学习资料]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

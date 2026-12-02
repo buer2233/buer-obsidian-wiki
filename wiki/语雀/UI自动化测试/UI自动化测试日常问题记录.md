@@ -258,12 +258,12 @@ driver.find_element(By.XPATH, "(//div[@class='item'])[3]")
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/UI自动化测试/安卓移动端appium环境搭建流程]] — AI测试主题关联
-- [[wiki/语雀/UI自动化测试/移动端自动化框架搭建问题点记录]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/Web自动化总结]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/api-automation/通过AI+SKILL维护用例的测试记录]] — AI测试主题关联
-- [[wiki/语雀/性能测试/性能测试基础]] — AI测试主题关联
-- [[wiki/软件测试学习资料/01_Python语言基础学习资料]] — AI测试主题关联
+- [[wiki/语雀/UI自动化测试/移动端自动化框架搭建问题点记录|移动端自动化框架搭建问题点记录]] — 标签关联：appium
+- [[wiki/语雀/UI自动化测试/安卓移动端appium环境搭建流程|安卓移动端appium环境搭建流程]] — 标签关联：UI自动化
+- [[wiki/软件测试学习资料-XMind/Web自动化总结|Web自动化总结]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值|DeepInfer推理框架深度分析与AI测试价值]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/OMP的设计经验|OMP的设计经验]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/Pi的AI设计经验|Pi的AI设计经验]] — UI自动化主题关联
 <!-- AUTO-LINK-INDEX:END -->

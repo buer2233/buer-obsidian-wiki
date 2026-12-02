@@ -307,3 +307,16 @@ flowchart LR
 ## 📎 源文件
 
 `.raw/AI相关学习资料/WeKnora项目调研与E9结合方案.html`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/REA逆向工程MCP工具学习手册|REA逆向工程MCP工具学习手册]] — 标签关联：MCP
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 同目录知识群
+- [[wiki/AI相关学习资料/Ontology本体工程从概念到企业流程与测试流程落地|Ontology本体工程从概念到企业流程与测试流程落地]] — 标签关联：RAG
+- [[wiki/AI相关学习资料/RAG的流程与应用|RAG的流程与应用]] — 标签关联：RAG
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — 同目录知识群
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — 同目录知识群
+- [[wiki/软件测试学习资料/10_RAG测试必背学习资料|10_RAG测试必背学习资料]] — Claude Code主题关联
+<!-- AUTO-LINK-INDEX:END -->

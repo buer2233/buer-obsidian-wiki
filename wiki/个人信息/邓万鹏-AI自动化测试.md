@@ -114,12 +114,12 @@ related:
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
-- [[wiki/软件测试学习资料/02_pytest必背学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/03_Python测试开发框架设计学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/17_测试平台开发学习资料]] — AI测试主题关联
-- [[wiki/面试题/2026-7月真实面试题]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — 标签关联：个人信息
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+- [[wiki/语雀/learning/AI产品测试|AI产品测试]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/02_pytest必背学习资料|02_pytest必背学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/03_Python测试开发框架设计学习资料|03_Python测试开发框架设计学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/17_测试平台开发学习资料|17_测试平台开发学习资料]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

@@ -483,12 +483,12 @@ SQL语句3
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/软件测试学习资料-XMind/数据库面试题]] — 云原生与运维主题关联
-- [[wiki/语雀/测试平台开发/flask平台代码简介]] — 测试平台主题关联
-- [[wiki/个人信息/个人档案]] — 云原生与运维主题关联
-- [[wiki/软件测试学习资料/08_Linux_MySQL_Docker_Jenkins学习资料]] — 云原生与运维主题关联
-- [[wiki/软件测试学习资料-XMind/Python基础总结]] — 数据结构算法主题关联
-- [[wiki/软件测试学习资料-XMind/Python高级总结]] — 数据结构算法主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — 云原生与运维主题关联
-- [[wiki/语雀/claude-code/常用SKILL总结]] — 云原生与运维主题关联
+- [[wiki/软件测试学习资料-XMind/数据库面试题|数据库面试题]] — 标签关联：MySQL
+- [[wiki/语雀/测试平台开发/flask平台代码简介|flask平台代码简介]] — 测试平台主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — 云原生与运维主题关联
+- [[wiki/实体/Langfuse|Langfuse]] — 云原生与运维主题关联
+- [[wiki/实体/browser-use|browser-use]] — 云原生与运维主题关联
+- [[wiki/软件测试学习资料/08_Linux_MySQL_Docker_Jenkins学习资料|08_Linux_MySQL_Docker_Jenkins学习资料]] — 云原生与运维主题关联
+- [[wiki/软件测试学习资料-XMind/Python基础总结|Python基础总结]] — 同目录知识群
+- [[wiki/软件测试学习资料-XMind/Python高级总结|Python高级总结]] — 同目录知识群
 <!-- AUTO-LINK-INDEX:END -->

@@ -384,3 +384,16 @@ def test_snapshot_reuse(tmp_path, app_dir):
 ## 源文件
 
 - `.raw/AI相关学习资料/REA逆向工程MCP工具学习手册.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/大模型必学基础知识|大模型必学基础知识]] — 标签关联：MCP
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 同目录知识群
+- [[wiki/软件测试学习资料/11_Agent测试必背学习资料|11_Agent测试必背学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/12_LLM安全测试必背学习资料|12_LLM安全测试必背学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/15_AI接口自动化SKILL系统学习资料|15_AI接口自动化SKILL系统学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 标签关联：AI-Agent
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 同目录知识群
+<!-- AUTO-LINK-INDEX:END -->

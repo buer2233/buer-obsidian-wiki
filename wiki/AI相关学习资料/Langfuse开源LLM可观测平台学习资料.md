@@ -348,3 +348,16 @@ def score(span, name, ok, comment=""):
 ## 📎 源文件
 
 - `.raw/AI相关学习资料/Langfuse开源LLM可观测平台学习资料.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 标签关联：AI测试
+- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/大模型必学基础知识|大模型必学基础知识]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 标签关联：AI测试
+- [[wiki/实体/Langfuse|Langfuse]] — UI自动化主题关联
+- [[wiki/软件测试学习资料/10_RAG测试必背学习资料|10_RAG测试必背学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值|DeepInfer推理框架深度分析与AI测试价值]] — 标签关联：AI测试
+<!-- AUTO-LINK-INDEX:END -->

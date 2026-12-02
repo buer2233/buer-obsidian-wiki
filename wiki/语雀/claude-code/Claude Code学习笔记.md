@@ -322,12 +322,12 @@ Anthropic 在推出 Skills 之后，发现单纯一个 .md 文件还不够用。
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/claude-code/SKILL发布L站的说明]] — AI测试主题关联
-- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/UI自动化测试/安卓移动端appium环境搭建流程]] — AI测试主题关联
+- [[wiki/语雀/claude-code/SKILL发布L站的说明|SKILL发布L站的说明]] — 同目录知识群
+- [[wiki/语雀/claude-code/常用SKILL总结|常用SKILL总结]] — 同目录知识群
+- [[wiki/语雀/claude-code/Claude Agent SDK学习笔记|Claude Agent SDK学习笔记]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/Langfuse开源LLM可观测平台学习资料|Langfuse开源LLM可观测平台学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/OMP使用手册|OMP使用手册]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

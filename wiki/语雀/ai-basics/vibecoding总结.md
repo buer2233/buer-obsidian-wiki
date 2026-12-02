@@ -37,12 +37,12 @@
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/claude-code/Claude Agent SDK学习笔记]] — AI测试主题关联
-- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
-- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
-- [[wiki/语雀/learning/AI自动化开发计划]] — AI测试主题关联
-- [[wiki/语雀/接口自动化测试/接口自动化测试日常问题记录]] — AI测试主题关联
-- [[wiki/语雀/测试平台开发/flask平台代码简介]] — AI测试主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — Claude Code主题关联
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+- [[wiki/来源/claude-obsidian生态调研|claude-obsidian生态调研]] — Claude Code主题关联
+- [[wiki/语雀/claude-code/Claude Agent SDK学习笔记|Claude Agent SDK学习笔记]] — Claude Code主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结|常用SKILL总结]] — Claude Code主题关联
+- [[wiki/语雀/learning/AI产品测试|AI产品测试]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

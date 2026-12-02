@@ -301,3 +301,16 @@ Java 后端（Spring 生态）
 ## 源文件
 
 - `.raw/测试开发相关学习资料/Flask-DRF与Java后端框架对照学习.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/测试开发相关学习资料/JaCoCo代码覆盖率工具从入门到工程落地|JaCoCo代码覆盖率工具从入门到工程落地]] — 标签关联：测试开发
+- [[wiki/实体/JaCoCo|JaCoCo]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值|DeepInfer推理框架深度分析与AI测试价值]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/OMP的设计经验|OMP的设计经验]] — UI自动化主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — UI自动化主题关联
+- [[wiki/实体/Langfuse|Langfuse]] — UI自动化主题关联
+- [[wiki/实体/Playwright|Playwright]] — UI自动化主题关联
+<!-- AUTO-LINK-INDEX:END -->

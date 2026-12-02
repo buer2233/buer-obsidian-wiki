@@ -349,3 +349,16 @@ Palantir 的核心架构被其官方定位为 **Ontology**，是目前最成熟�
 ## 源文件
 
 - `.raw/AI相关学习资料/Ontology本体工程从概念到企业流程与测试流程落地.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 标签关联：测试开发
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：RAG
+- [[wiki/AI相关学习资料/大模型必学基础知识|大模型必学基础知识]] — 标签关联：面试考点
+- [[wiki/软件测试学习资料/10_RAG测试必背学习资料|10_RAG测试必背学习资料]] — 接口自动化主题关联
+- [[wiki/软件测试学习资料/11_Agent测试必背学习资料|11_Agent测试必背学习资料]] — 接口自动化主题关联
+- [[wiki/AI相关学习资料/Super-agent设计探索与AI测试落地|Super-agent设计探索与AI测试落地]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/RAG的流程与应用|RAG的流程与应用]] — 标签关联：RAG
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+<!-- AUTO-LINK-INDEX:END -->

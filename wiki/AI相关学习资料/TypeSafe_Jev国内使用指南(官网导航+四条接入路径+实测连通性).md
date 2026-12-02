@@ -342,3 +342,16 @@ curl -s -m 15 "https://api.typesafe.ai/v1/models" -H "Authorization: Bearer $TYP
 ## 源文件
 
 - `.raw/AI相关学习资料/jev/TypeSafe_Jev国内使用指南(官网导航+四条接入路径+实测连通性).md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/Jev决策模型(System One)学习参考资料|Jev决策模型(System One)学习参考资料]] — 标签关联：Jev
+- [[wiki/AI相关学习资料/Jev用于UI自动化测试可行性分析与AI测试工具横向对比|Jev用于UI自动化测试可行性分析与AI测试工具横向对比]] — 标签关联：Jev
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 同目录知识群
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — 标签关联：测试开发
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 同目录知识群
+- [[wiki/AI相关学习资料/Cloudflare-security-audit-skill项目解析与学习报告|Cloudflare-security-audit-skill项目解析与学习报告]] — 同目录知识群
+<!-- AUTO-LINK-INDEX:END -->

@@ -350,3 +350,16 @@ describeEval("Pi smoke", { harness }, (it) => {
 ## 源文件
 
 - `.raw/AI相关学习资料/pi/Pi的AI设计经验.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/OMP的设计经验|OMP的设计经验]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/Pi源码精读顺序清单|Pi源码精读顺序清单]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 同目录知识群
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 同目录知识群
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 同目录知识群
+<!-- AUTO-LINK-INDEX:END -->

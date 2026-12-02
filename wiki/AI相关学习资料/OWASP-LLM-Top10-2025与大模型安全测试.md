@@ -391,3 +391,16 @@ related:
 ![GenAI Security Project 官方标志](../../_attachments/images/AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试/12-GenAI-Security-Project官方标志-genai.owasp.org.png)
 
 > 配图均来自 OWASP GenAI Security Project 官方资源（genai.owasp.org），官方文档采用 CC BY-SA 4.0 许可，仅用于个人学习。风险条目与测试方法以 OWASP 官方 2025 版文档为准；工具生态信息检索自各项目官方仓库，时效截至 2026-10-26。
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：AI测试
+- [[wiki/软件测试学习资料/09_AI测试基础学习资料|09_AI测试基础学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/大模型必学基础知识|大模型必学基础知识]] — 同目录知识群
+- [[wiki/AI相关学习资料/大模型核心原理|大模型核心原理]] — 同目录知识群
+- [[wiki/软件测试学习资料/07_性能测试必背学习资料|07_性能测试必背学习资料]] — 个人信息主题关联
+<!-- AUTO-LINK-INDEX:END -->

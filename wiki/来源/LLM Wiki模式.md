@@ -110,3 +110,16 @@ LLM Wiki 把**维护工作交给 LLM**：新增来源时由 AI 整合（更新�
 - [[wiki/index]] — 本 vault 主索引
 
 **本 vault 的 schema 层文件**：`WIKI.md`（vault 根目录）
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/概念/wiki一词与Wiki知识库|wiki一词与Wiki知识库]] — 标签关联：Obsidian
+- [[wiki/来源/claude-obsidian生态调研|claude-obsidian生态调研]] — 标签关联：Obsidian
+- [[wiki/实体/Andrej Karpathy|Andrej Karpathy]] — Claude Code主题关联
+- [[wiki/对比/LLM Wiki与chunk-first RAG对比|LLM Wiki与chunk-first RAG对比]] — 标签关联：LLM
+- [[wiki/笔记/2026-09-23_wiki一词与Wiki知识库|2026-09-23_wiki一词与Wiki知识库]] — 标签关联：Obsidian
+- [[wiki/问答/2026-09-23_wiki一词与Wiki知识库|2026-09-23_wiki一词与Wiki知识库]] — 标签关联：Obsidian
+- [[wiki/AI相关学习资料/WeKnora项目调研与E9结合方案|WeKnora项目调研与E9结合方案]] — Claude Code主题关联
+- [[wiki/概念/RAG|RAG]] — 内容关键词关联
+<!-- AUTO-LINK-INDEX:END -->

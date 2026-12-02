@@ -465,12 +465,12 @@ def teardown(exception):
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/测试平台开发/Django 学习笔记]] — AI测试主题关联
-- [[wiki/语雀/测试平台开发/flask平台代码简介]] — AI测试主题关联
-- [[wiki/语雀/测试平台开发/测试平台基础]] — AI测试主题关联
-- [[wiki/语雀/测试平台开发/Vue前端学习笔记]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
+- [[wiki/语雀/测试平台开发/Django 学习笔记|Django 学习笔记]] — 标签关联：python
+- [[wiki/语雀/测试平台开发/flask平台代码简介|flask平台代码简介]] — 标签关联：flask
+- [[wiki/语雀/测试平台开发/测试平台基础|测试平台基础]] — 同目录知识群
+- [[wiki/语雀/测试平台开发/Vue前端学习笔记|Vue前端学习笔记]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值|DeepInfer推理框架深度分析与AI测试价值]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/OMP使用手册|OMP使用手册]] — UI自动化主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — UI自动化主题关联
 <!-- AUTO-LINK-INDEX:END -->

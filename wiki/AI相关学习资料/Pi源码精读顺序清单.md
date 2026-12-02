@@ -139,3 +139,16 @@ npm run build                  # 构建所有包（首次较久）
 - `.raw/AI相关学习资料/pi/Pi源码精读顺序清单.html`
 
 > 注：以上目录结构为 2026-08-27 检索时点快照，仓库迭代快，若路径略有出入以 `git pull` 后的实际为准；`client`/`server` 的精确职责建议以各自包内 README 为准。仓库地址：github.com/earendil-works/pi
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/Pi的AI设计经验|Pi的AI设计经验]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/OMP的设计经验|OMP的设计经验]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — 标签关联：AI编码Agent
+- [[wiki/语雀/learning/AI产品测试|AI产品测试]] — Claude Code主题关联
+<!-- AUTO-LINK-INDEX:END -->

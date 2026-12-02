@@ -316,3 +316,16 @@ def test_prompt_injection_in_image_is_ignored():
 ## 📎 源文件
 
 `.raw/AI相关学习资料/多模态与OCR-大模型基础知识与常见误区.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/RAG的流程与应用|RAG的流程与应用]] — 标签关联：测试视角
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/大模型必学基础知识|大模型必学基础知识]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/大模型核心原理|大模型核心原理]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：面试考点
+- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — 接口自动化主题关联
+- [[wiki/AI相关学习资料/AI工具资源占用沟通与面试应答|AI工具资源占用沟通与面试应答]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/Cloudflare-security-audit-skill项目解析与学习报告|Cloudflare-security-audit-skill项目解析与学习报告]] — 标签关联：面试考点
+<!-- AUTO-LINK-INDEX:END -->

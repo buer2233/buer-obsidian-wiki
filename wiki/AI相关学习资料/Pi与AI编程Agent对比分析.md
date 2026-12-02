@@ -249,12 +249,12 @@ def test_pi_agent_produces_valid_json():
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
-- [[wiki/软件测试学习资料/16_AI_UI自动化_browser-use二次开发学习资料|16_AI_UI自动化_browser-use二次开发学习资料]] — AI测试主题关联
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — AI测试主题关联
-- [[wiki/语雀/claude-code/Claude Code学习笔记|Claude Code学习笔记]] — AI测试主题关联
-- [[wiki/语雀/learning/AI产品测试|AI产品测试]] — AI测试主题关联
-- [[wiki/软件测试学习资料/11_Agent测试必背学习资料|11_Agent测试必背学习资料]] — AI测试主题关联
-- [[wiki/个人信息/个人档案|个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 同目录知识群
+- [[wiki/软件测试学习资料/16_AI_UI自动化_browser-use二次开发学习资料|16_AI_UI自动化_browser-use二次开发学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 同目录知识群
+- [[wiki/AI相关学习资料/OMP使用手册|OMP使用手册]] — 标签关联：AI编码Agent
+- [[wiki/语雀/claude-code/Claude Code学习笔记|Claude Code学习笔记]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
 <!-- AUTO-LINK-INDEX:END -->

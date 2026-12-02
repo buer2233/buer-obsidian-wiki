@@ -316,3 +316,16 @@ flowchart TD
 ## 📎 源文件
 
 `.raw/AI相关学习资料/Cloudflare-security-audit-skill项目解析与学习报告.html`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 同目录知识群
+- [[wiki/软件测试学习资料/12_LLM安全测试必背学习资料|12_LLM安全测试必背学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/15_AI接口自动化SKILL系统学习资料|15_AI接口自动化SKILL系统学习资料]] — Claude Code主题关联
+- [[wiki/语雀/claude-code/常用SKILL总结|常用SKILL总结]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/验证才是产能-ClaudeCode验证体系精读与落地|验证才是产能-ClaudeCode验证体系精读与落地]] — 标签关联：面试考点
+- [[wiki/实体/browser-use|browser-use]] — Claude Code主题关联
+<!-- AUTO-LINK-INDEX:END -->

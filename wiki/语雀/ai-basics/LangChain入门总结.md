@@ -185,12 +185,12 @@ Agents 是 LangChain 框架中处理复杂任务的核心模块，其核心目�
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/ai-basics/AI大模型基础知识]] — AI测试主题关联
-- [[wiki/语雀/ai-basics/RAG学习笔记]] — AI测试主题关联
-- [[wiki/语雀/ai-basics/vibecoding总结]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/UI自动化测试/UI自动化测试日常问题记录]] — AI测试主题关联
-- [[wiki/语雀/UI自动化测试/移动端自动化框架搭建问题点记录]] — AI测试主题关联
+- [[wiki/实体/Anthropic|Anthropic]] — 性能测试主题关联
+- [[wiki/概念/RAG|RAG]] — 接口自动化主题关联
+- [[wiki/语雀/ai-basics/AI大模型基础知识|AI大模型基础知识]] — 同目录知识群
+- [[wiki/语雀/ai-basics/RAG学习笔记|RAG学习笔记]] — 同目录知识群
+- [[wiki/语雀/ai-basics/vibecoding总结|vibecoding总结]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 性能测试主题关联
+- [[wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值|DeepInfer推理框架深度分析与AI测试价值]] — 性能测试主题关联
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 性能测试主题关联
 <!-- AUTO-LINK-INDEX:END -->

@@ -377,10 +377,12 @@ Obsidian 不只是笔记软件，它是 **AI 的外部记忆**：
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git提交身份与GitHub贡献图]] — 本次补充内容的工程经验沉淀
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[wiki/个人信息/个人档案|个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避|Git SSH Windows路径解析错误规避]] — Claude Code主题关联
+- [[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git提交身份与GitHub贡献图]] — 标签关联：git
+- [[wiki/实体/Claude Code|Claude Code]] — Claude Code主题关联
+- [[wiki/实体/Codex|Codex]] — Claude Code主题关联
+- [[wiki/概念/MCP|MCP]] — Claude Code主题关联
+- [[wiki/语雀/云原生/Docker|Docker]] — 内容关键词关联
+- [[wiki/语雀/云原生/Jenkins全攻略|Jenkins全攻略]] — 内容关键词关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

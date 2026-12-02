@@ -79,3 +79,16 @@ sources:
 - [[wiki/概念/wiki一词与Wiki知识库]] — 概念详解
 - [[wiki/来源/LLM Wiki模式]] — 模式原始出处
 - [[wiki/问答/2026-09-23_wiki一词与Wiki知识库]] — 相关问答
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/概念/wiki一词与Wiki知识库|wiki一词与Wiki知识库]] — Claude Code主题关联
+- [[wiki/来源/LLM Wiki模式|LLM Wiki模式]] — 标签关联：LLM
+- [[wiki/问答/2026-09-23_wiki一词与Wiki知识库|2026-09-23_wiki一词与Wiki知识库]] — Claude Code主题关联
+- [[wiki/概念/RAG|RAG]] — 标签关联：RAG
+- [[wiki/笔记/2026-09-23_wiki一词与Wiki知识库|2026-09-23_wiki一词与Wiki知识库]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：RAG
+- [[wiki/AI相关学习资料/WeKnora项目调研与E9结合方案|WeKnora项目调研与E9结合方案]] — 标签关联：RAG
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+<!-- AUTO-LINK-INDEX:END -->

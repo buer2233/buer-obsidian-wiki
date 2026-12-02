@@ -278,3 +278,16 @@ AGENTS.md 专门记录了被驳回的方案（sccache、mold、dev 上 `panic="a
 ## 源文件
 
 - `.raw/AI相关学习资料/pi/OMP的设计经验.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/OMP使用手册|OMP使用手册]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/Pi的AI设计经验|Pi的AI设计经验]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 同目录知识群
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — 标签关联：AI编码Agent
+<!-- AUTO-LINK-INDEX:END -->

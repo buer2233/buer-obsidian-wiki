@@ -350,12 +350,12 @@ Agent 模式还太超前，Copilot 是当前主流。
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/ai-basics/LangChain入门总结]] — AI测试主题关联
-- [[wiki/语雀/ai-basics/RAG学习笔记]] — AI测试主题关联
-- [[wiki/语雀/ai-basics/vibecoding总结]] — AI测试主题关联
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
+- [[wiki/实体/DeepSeek|DeepSeek]] — 接口自动化主题关联
+- [[wiki/概念/RAG|RAG]] — 接口自动化主题关联
+- [[wiki/概念/幻觉|幻觉]] — 接口自动化主题关联
+- [[wiki/语雀/ai-basics/LangChain入门总结|LangChain入门总结]] — 同目录知识群
+- [[wiki/语雀/ai-basics/RAG学习笔记|RAG学习笔记]] — 同目录知识群
+- [[wiki/语雀/ai-basics/vibecoding总结|vibecoding总结]] — 同目录知识群
+- [[wiki/概念/注意力机制|注意力机制]] — 内容关键词关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 接口自动化主题关联
 <!-- AUTO-LINK-INDEX:END -->

@@ -468,3 +468,16 @@ JaCoCo 的学习曲线很短，但工程落地要点很多：从「看懂一份�
 ## 源文件
 
 - `.raw/测试开发相关学习资料/JaCoCo代码覆盖率工具从入门到工程落地.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/测试开发相关学习资料/Flask-DRF与Java后端框架对照学习|Flask-DRF与Java后端框架对照学习]] — 标签关联：测试开发
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 标签关联：测试开发
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/DeepInfer推理框架深度分析与AI测试价值|DeepInfer推理框架深度分析与AI测试价值]] — 标签关联：AI测试
+- [[wiki/软件测试学习资料/AI Agent与Skill测评方案及落地实践|AI Agent与Skill测评方案及落地实践]] — 性能测试主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — 云原生与运维主题关联
+- [[wiki/软件测试学习资料/02_pytest必背学习资料|02_pytest必背学习资料]] — 云原生与运维主题关联
+- [[wiki/软件测试学习资料/08_Linux_MySQL_Docker_Jenkins学习资料|08_Linux_MySQL_Docker_Jenkins学习资料]] — 云原生与运维主题关联
+<!-- AUTO-LINK-INDEX:END -->

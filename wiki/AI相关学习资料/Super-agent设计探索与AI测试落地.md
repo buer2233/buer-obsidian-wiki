@@ -348,3 +348,16 @@ def assert_superagent_trace(trace, budget):
 ## 📎 源文件
 
 - `.raw/AI相关学习资料/Super-agent设计探索与AI测试落地.html`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — 标签关联：AI测试
+- [[wiki/软件测试学习资料/11_Agent测试必背学习资料|11_Agent测试必背学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/AI Agent与Skill测评方案及落地实践|AI Agent与Skill测评方案及落地实践]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/OWASP-LLM-Top10-2025与大模型安全测试|OWASP-LLM-Top10-2025与大模型安全测试]] — 标签关联：AI测试
+<!-- AUTO-LINK-INDEX:END -->

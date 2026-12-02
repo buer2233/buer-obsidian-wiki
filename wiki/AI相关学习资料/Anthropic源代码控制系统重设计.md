@@ -327,3 +327,16 @@ scn 协议（点餐模式）:
 ## 源文件
 
 - `.raw/AI相关学习资料/Anthropic源代码控制系统重设计.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/AI工具资源占用沟通与面试应答|AI工具资源占用沟通与面试应答]] — 标签关联：工程效能
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 同目录知识群
+- [[wiki/语雀/claude-code/Loop Engineering（循环工程）|Loop Engineering（循环工程）]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/Langfuse开源LLM可观测平台学习资料|Langfuse开源LLM可观测平台学习资料]] — 同目录知识群
+- [[wiki/AI相关学习资料/验证才是产能-ClaudeCode验证体系精读与落地|验证才是产能-ClaudeCode验证体系精读与落地]] — 标签关联：工程效能
+- [[wiki/语雀/claude-code/Harness Engineering（驾驭工程）|Harness Engineering（驾驭工程）]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+<!-- AUTO-LINK-INDEX:END -->

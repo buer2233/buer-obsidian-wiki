@@ -742,12 +742,12 @@ else:
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/软件测试学习资料-XMind/Web自动化总结]] — AI测试主题关联
-- [[wiki/语雀/性能测试/python+locust性能测试]] — AI测试主题关联
-- [[wiki/语雀/测试平台开发/Django 学习笔记]] — AI测试主题关联
-- [[wiki/语雀/测试平台开发/Flask学习笔记]] — AI测试主题关联
-- [[wiki/软件测试学习资料-XMind/Python高级总结]] — AI测试主题关联
-- [[wiki/语雀/接口自动化测试/pytest入门总结]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/软件测试学习资料-XMind/Web自动化总结|Web自动化总结]] — 同目录知识群
+- [[wiki/语雀/性能测试/python+locust性能测试|python+locust性能测试]] — UI自动化主题关联
+- [[wiki/语雀/测试平台开发/Django 学习笔记|Django 学习笔记]] — UI自动化主题关联
+- [[wiki/语雀/测试平台开发/Flask学习笔记|Flask学习笔记]] — UI自动化主题关联
+- [[wiki/软件测试学习资料-XMind/Python高级总结|Python高级总结]] — 标签关联：Python
+- [[wiki/语雀/接口自动化测试/pytest入门总结|pytest入门总结]] — 接口自动化主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — UI自动化主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — UI自动化主题关联
 <!-- AUTO-LINK-INDEX:END -->

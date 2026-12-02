@@ -419,3 +419,16 @@ graph LR
 ## 源文件
 
 - `.raw/AI相关学习资料/Graph Engineering从概念到测试落地.md`
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/测试开发如何使用DSH|测试开发如何使用DSH]] — 标签关联：测试开发
+- [[wiki/AI相关学习资料/Pi的AI设计经验|Pi的AI设计经验]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：测试开发
+- [[wiki/软件测试学习资料/AI Agent与Skill测评方案及落地实践|AI Agent与Skill测评方案及落地实践]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/Super-agent设计探索与AI测试落地|Super-agent设计探索与AI测试落地]] — 标签关联：面试考点
+- [[wiki/AI相关学习资料/Ontology本体工程从概念到企业流程与测试流程落地|Ontology本体工程从概念到企业流程与测试流程落地]] — 标签关联：测试开发
+- [[wiki/AI相关学习资料/REA逆向工程MCP工具学习手册|REA逆向工程MCP工具学习手册]] — 标签关联：AI-Agent
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+<!-- AUTO-LINK-INDEX:END -->

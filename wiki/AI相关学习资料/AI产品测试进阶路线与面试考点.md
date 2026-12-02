@@ -110,12 +110,12 @@ status: live
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
-- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
-- [[wiki/软件测试学习资料/11_Agent测试必背学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料]] — AI测试主题关联
-- [[wiki/软件测试学习资料/10_RAG测试必背学习资料]] — AI测试主题关联
-- [[wiki/语雀/ai-basics/AI大模型基础知识]] — AI测试主题关联
-- [[wiki/语雀/ai-basics/RAG学习笔记]] — AI测试主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 标签关联：AI测试
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — 同目录知识群
+- [[wiki/软件测试学习资料/11_Agent测试必背学习资料|11_Agent测试必背学习资料]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/13_AI产品测试方法论学习资料|13_AI产品测试方法论学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/验证才是产能-ClaudeCode验证体系精读与落地|验证才是产能-ClaudeCode验证体系精读与落地]] — 标签关联：AI测试
+- [[wiki/语雀/learning/AI产品测试|AI产品测试]] — Claude Code主题关联
+- [[wiki/软件测试学习资料/10_RAG测试必背学习资料|10_RAG测试必背学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 标签关联：AI测试
 <!-- AUTO-LINK-INDEX:END -->

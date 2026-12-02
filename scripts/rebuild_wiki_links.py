@@ -299,14 +299,25 @@ def repair_dead_wikilinks(notes: list[Note], by_target: dict[str, Note], unique:
     return changed
 
 
+GENERIC_TAGS = {"概念", "实体", "AI", "知识库", "学习资料", "笔记"}
+
+
 def relation_reason(a: Note, b: Note) -> str:
-    shared_topics = sorted(a.topics & b.topics)
+    """给出更具体、可区分的关系原因。
+
+    旧实现优先用共享 topic，而 ``TOPIC_KEYWORDS`` 里「AI」几乎命中一切页面，
+    结果全库都是「AI测试主题关联」，等于没有信息量。改为按证据具体度排序：
+    特征标签 > 同目录 > topic > 兜底。
+    """
+    shared_tags = sorted(t for t in (a.tags & b.tags) if t not in GENERIC_TAGS)
+    if shared_tags:
+        return f"标签关联：{shared_tags[0]}"
+    same_folder = bool(a.folder) and a.folder == b.folder
+    shared_topics = sorted(t for t in (a.topics & b.topics) if t != "AI测试")
+    if same_folder:
+        return "同目录知识群"
     if shared_topics:
         return f"{shared_topics[0]}主题关联"
-    if a.folder and a.folder == b.folder:
-        return "同目录知识群"
-    if a.tags & b.tags:
-        return "标签关联"
     return "内容关键词关联"
 
 
@@ -537,12 +548,12 @@ TABLE type, status, updated FROM "wiki" SORT updated DESC LIMIT 15
 ```
 
 ## 自动索引入口
-- [[index|索引]]
-- [[语雀/index|语雀索引]]
-- [[软件测试学习资料/index|软件测试学习资料索引]]
-- [[软件测试学习资料-XMind/index|软件测试学习资料-XMind索引]]
-- [[面试题/index|面试题索引]]
-- [[个人信息/index|个人信息索引]]
+- [[wiki/index|索引]]
+- [[wiki/语雀/index|语雀索引]]
+- [[wiki/软件测试学习资料/index|软件测试学习资料索引]]
+- [[wiki/软件测试学习资料-XMind/index|软件测试学习资料-XMind索引]]
+- [[wiki/面试题/index|面试题索引]]
+- [[wiki/个人信息/index|个人信息索引]]
 
 ## 待复核页面
 ```dataview
@@ -590,8 +601,8 @@ status: developing
 ## Cross-Reference Work Completed
 - Added `## 🔗 自动关联索引` managed sections to content pages.
 - Added or refreshed folder-level `index.md` / `_index.md` catalogs.
-- Refreshed [[index|索引]] with a full-page catalog.
-- Updated [[元数据/dashboard]] for graph and Dataview entry points.
+- Refreshed [[wiki/index|索引]] with a full-page catalog.
+- Updated [[wiki/元数据/dashboard|dashboard]] for graph and Dataview entry points.
 """
     existing = path.read_text(encoding="utf-8-sig") if path.exists() else ""
     if text != existing:

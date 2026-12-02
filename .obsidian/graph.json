@@ -120,7 +120,7 @@
       }
     },
     {
-      "query": "path:wiki/语雀  ",
+      "query": "path:wiki/语雀",
       "color": {
         "a": 1,
         "rgb": 1241919
@@ -141,17 +141,59 @@
       }
     },
     {
-      "query": "path:wiki/测试开发相关学习资料  ",
+      "query": "path:wiki/测试开发相关学习资料",
       "color": {
         "a": 1,
         "rgb": 847225
       }
     },
     {
-      "query": "path:wiki/AI相关学习资料  ",
+      "query": "path:wiki/AI相关学习资料",
       "color": {
         "a": 1,
         "rgb": 15010549
+      }
+    },
+    {
+      "query": "path:wiki/Codex",
+      "color": {
+        "a": 1,
+        "rgb": 14432530
+      }
+    },
+    {
+      "query": "path:wiki/学习简图",
+      "color": {
+        "a": 1,
+        "rgb": 10027161
+      }
+    },
+    {
+      "query": "path:wiki/对比",
+      "color": {
+        "a": 1,
+        "rgb": 14500983
+      }
+    },
+    {
+      "query": "path:wiki/概念",
+      "color": {
+        "a": 1,
+        "rgb": 39366
+      }
+    },
+    {
+      "query": "path:wiki/笔记",
+      "color": {
+        "a": 1,
+        "rgb": 14432530
+      }
+    },
+    {
+      "query": "path:wiki/软件测试学习资料-XMind",
+      "color": {
+        "a": 1,
+        "rgb": 39366
       }
     }
   ],

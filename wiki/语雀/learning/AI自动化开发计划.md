@@ -60,12 +60,12 @@ related:
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[wiki/语雀/learning/学习计划和进度]] — AI测试主题关联
-- [[wiki/语雀/api-automation/通过AI+SKILL编写自动化测试用例记录]] — AI测试主题关联
-- [[wiki/语雀/learning/AI产品测试]] — AI测试主题关联
-- [[wiki/个人信息/邓万鹏-AI自动化测试]] — AI测试主题关联
-- [[wiki/语雀/api-automation/接口自动化SKILL的提效记录]] — AI测试主题关联
-- [[wiki/个人信息/个人档案]] — AI测试主题关联
-- [[wiki/语雀/claude-code/常用SKILL总结]] — AI测试主题关联
-- [[wiki/语雀/接口自动化测试/接口自动化测试日常问题记录]] — AI测试主题关联
+- [[wiki/语雀/learning/学习计划和进度|学习计划和进度]] — 同目录知识群
+- [[wiki/语雀/api-automation/通过AI+SKILL编写自动化测试用例记录|通过AI+SKILL编写自动化测试用例记录]] — Claude Code主题关联
+- [[wiki/语雀/learning/AI产品测试|AI产品测试]] — 同目录知识群
+- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — 标签关联：自动化测试
+- [[wiki/语雀/api-automation/接口自动化SKILL的提效记录|接口自动化SKILL的提效记录]] — Claude Code主题关联
+- [[wiki/语雀/learning/学习路线图|学习路线图]] — 同目录知识群
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — Claude Code主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — Claude Code主题关联
 <!-- AUTO-LINK-INDEX:END -->

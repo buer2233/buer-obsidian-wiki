@@ -7,6 +7,38 @@ updated: 2026-12-02
 
 # 知识库日志
 
+## [2026-12-02] 补全概念层 | 新建 32 页实体/概念 + 全库自动关联段与图谱配色重建
+
+主人指令：处理空置的 `wiki/实体/`、`wiki/概念/`，并重建自动关联段与图谱配色，完成后提交推送。
+
+### ① 实体层：1 → 16 页
+- **人物（2）**：[[wiki/实体/Ward Cunningham|Ward Cunningham]]（既有）、[[wiki/实体/Andrej Karpathy|Andrej Karpathy]]——LLM Wiki 模式提出者
+- **组织（4）**：[[wiki/实体/Anthropic|Anthropic]]、[[wiki/实体/DeepSeek|DeepSeek]]、[[wiki/实体/腾讯朱雀实验室|腾讯朱雀实验室]]、[[wiki/实体/Cloudflare|Cloudflare]]
+- **产品（8）**：[[wiki/实体/Claude Code|Claude Code]]、[[wiki/实体/Codex|Codex]]、[[wiki/实体/Pi|Pi]]、[[wiki/实体/OMP|OMP]]、[[wiki/实体/Jev|Jev]]、[[wiki/实体/Langfuse|Langfuse]]、[[wiki/实体/browser-use|browser-use]]、[[wiki/实体/Faiss|Faiss]]
+- **工具（2）**：[[wiki/实体/JaCoCo|JaCoCo]]、[[wiki/实体/Playwright|Playwright]]
+
+### ② 概念层：1 → 17 页
+- **大模型原理（6）**：[[wiki/概念/Transformer架构|Transformer 架构]]、[[wiki/概念/注意力机制|注意力机制]]、[[wiki/概念/Token与分词|Token 与分词]]、[[wiki/概念/词嵌入|词嵌入]]、[[wiki/概念/大模型训练三阶段|大模型训练三阶段]]、[[wiki/概念/幻觉|幻觉]]
+- **生成控制（2）**：[[wiki/概念/Top-k与Top-p采样|Top-k 与 Top-p 采样]]、[[wiki/概念/提示词工程与上下文工程|提示词工程与上下文工程]]
+- **检索与知识（2）**：[[wiki/概念/RAG|RAG]]、[[wiki/概念/HNSW|HNSW]]
+- **Agent 与协议（3）**：[[wiki/概念/Agentic Loop|Agentic Loop]]、[[wiki/概念/MCP|MCP]]、[[wiki/概念/Agent Skill|Agent Skill]]
+- **评测与质量（3）**：[[wiki/概念/LLM评测|LLM 评测]]、[[wiki/概念/LLM-as-a-Judge|LLM-as-a-Judge]]、[[wiki/概念/Reward Hacking|Reward Hacking]]
+- **元概念（1）**：[[wiki/概念/wiki一词与Wiki知识库|wiki 一词与 Wiki 知识库]]（既有）
+
+分层原则：实体页只回答「是什么 / 谁在做 / 在库里出现在哪」；概念页只做「定义 / 原理 / 误区」。深度内容一律外链到既有长页，**不复述**。`status: seed` 表示定义已成型、细节待补。
+
+### ③ 自动关联段与图谱配色
+- `rebuild_wiki_links.py --only related` → **158 个页面**重建 `## 🔗 自动关联索引` 托管段
+- `--only graph` → 图谱 `colorGroups` **27 组**，新增 `path:wiki/实体`、`path:wiki/概念` 配色
+- `--only canvas,dashboard,lint` → overview canvas、仪表盘、`lint-report-2026-12-02` 一并重生
+- `--only catalog` → 2 个目录索引 + 主索引 AUTO 段重排，32 个新页全部纳入
+
+### ④ 顺带修掉两处脚本根因
+`write_dashboard()` 与 `write_lint_report()` 里**硬编码了 8 条缺 `wiki/` 前缀的链接**（`[[index|索引]]`、`[[语雀/index|…]]`、`[[元数据/dashboard]]` 等），每次生成都会往全库注入 6 条断链。已改为全路径写法，重生后断链回到基线。
+
+- 验证：`wiki-linkcheck.py scan` **断链 19 / 歧义 7**（均为代码围栏示例与规划目录，非真实故障）；`check_raw_updates.py` 待更新 0 / 未映射 0；32 页逐篇校验 frontmatter + 链接 + sources 全部通过。
+- 关键洞察：**概念层不是「再写一遍长笔记」**，而是把散落在多处、每次都要临时解释的术语，收敛成可被引用一次的最小定义单元。判断标准不是「有多少内容可写」，而是「有没有 ≥2 个页面在重复解释它」。
+
 ## [2026-12-02] ingest + fix | 摄入 9 篇 AI 资料；修复链接重建脚本；歧义 73→7
 
 主人三条指令：① `.raw/AI相关学习资料` 全部更新到 wiki；② 修 `scripts/rebuild_wiki_links.py`；③ 说清并处理 73 处 basename 歧义。

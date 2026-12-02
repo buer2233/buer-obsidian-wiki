@@ -8,11 +8,11 @@ updated: 2026-12-02
 # 最近上下文
 
 ## 最后更新
-2026-12-02 — 摄入 **9 篇 AI 资料**（Langfuse / 验证才是产能 / 多模态与OCR / WeKnora / Super-agent / Cloudflare security-audit / AI-Infra-Guard / OWASP LLM Top10 / DeepInfer）；
-**修复 `scripts/rebuild_wiki_links.py`**（现在可整跑）；`.raw/` 加入 `userIgnoreFilters`；全库 **歧义 73→7、断链 81→27**。
+2026-12-02 — 补全**概念层**：`wiki/实体/` 1→16、`wiki/概念/` 1→17（32 个新页）；全库
+**158 页**重建自动关联段，图谱配色 27 组；顺带修掉 dashboard/lint 生成器里 8 条缺前缀的硬编码链接。
 
 ## 关键事实
-- **规模**：`wiki/` 163 md、`.raw/` 202 文件、`_attachments/` 79 文件。
+- **规模**：`wiki/` 195 md、`.raw/` 202 文件、`_attachments/` 79 文件；实体 16 页 / 概念 17 页 / 自动关联段覆盖 158 页。
 - **`check_raw_updates.py` 现在"无可藏"**：无静默排除，每个扫描到的文件都落进可见分桶（待更新 / 已同步 / 图片素材 / 未映射 / **已排除并附原因**）；**退出码非零 = 有内容未入账**。当前 `未映射 0`、`待更新 0`、退出码 `0` —— **覆盖率可证明为 100%**。
 - **`scripts/rebuild_wiki_links.py` 已可整跑**（2026-12-02 修复 5 处根因）：`wiki_target()` 改为 vault 根基准、`link_for()` 恒输出 `[[wiki/完整路径|别名]]`、`append_log()` 插到 `# 知识库日志` 之后（不再把 frontmatter 挤到文件中部）、存在性判断由 `WIKI/` 改 `ROOT/`、`update_hot()` 默认**不再覆盖** `hot.md`（需显式 `--write-hot`）。新增 `--only links,catalog,...` 分步开关与 `normalize_basename_links()`（跳过代码围栏，不会改坏语法示例）。
 - **`wiki-lock.sh` 在 Windows 上已可用**：根因是元锁依赖 Linux 专有的 `flock`（Git Bash 不带）→ 所有命令 rc=1 → PostToolUse 自动提交钩子判为"锁状态未知"→ **永远推迟提交**。已加 `mkdir` 原子互斥回退（保留 Linux flock 路径）。
@@ -23,10 +23,13 @@ updated: 2026-12-02
 - **Git 推送有两类独立故障**：① 链路不通（`Could not read from remote repository`）→ 走 `GIT_SSH_COMMAND="ssh"` / 正斜杠路径，见 [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避|SSH 路径解析页]]；② 推送成功但**贡献图不亮** → 查 `user.email` 是否为账号下已验证邮箱、私有仓库是否勾选计入贡献，见 [[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git 提交身份页]]。
 
 ## 最近变更
-- 新建（9 篇）：`wiki/AI相关学习资料/` 下 Langfuse、验证才是产能、多模态与OCR、WeKnora、Super-agent、Cloudflare-security-audit-skill、AI-Infra-Guard、OWASP-LLM-Top10、DeepInfer
+- 新建（32 页）：`wiki/实体/` 1 → 16（5 组织 / 2 人物 / 8 产品 / 2 工具）、`wiki/概念/` 1 → 17（原理 6 / 生成控制 2 / 检索 2 / Agent 协议 3 / 评测 3 / 元概念 1）
+- 重建：`--only related` 刷新 **158 页** `## 🔗 自动关联索引`；`--only graph` 图谱配色 **27 组**（含实体、概念）；canvas / dashboard / lint-report 同步
+- 修复：`write_dashboard()`、`write_lint_report()` 硬编码的 8 条缺 `wiki/` 前缀链接（每次生成都会注入 6 条断链）
+- 新建（9 篇，同日上一轮）：`wiki/AI相关学习资料/` 下 Langfuse、验证才是产能、多模态与OCR、WeKnora、Super-agent、Cloudflare-security-audit-skill、AI-Infra-Guard、OWASP-LLM-Top10、DeepInfer
 - 配图：18 张复制到 `_attachments/images/AI相关学习资料/{AI-Infra-Guard…,OWASP-LLM-Top10…,验证才是产能}/`
 - 修复：`scripts/rebuild_wiki_links.py`（5 处根因 + 2 项新能力）；`.obsidian/app.json` 加 `.raw/`
-- 批量改写：`--only links` 归一化 105 个文件 + 修 4 个死链文件；`--only catalog` 重建 23 个目录索引与主索引（孤儿页 9→0）
+- 批量改写：`--only links` 归一化 105 个文件 + 修 4 个死链文件；`--only catalog` 重建目录索引与主索引（孤儿页 9→0）
 - 更新：`wiki/index.md`、`wiki/AI相关学习资料/index.md`（新增「AI 安全测试」「可观测与推理基础设施」等分组）、`wiki/log.md`、`wiki/hot.md`、`.raw/.manifest.json`（sources 52，`last_sync=2026-12-02`）
 - 修正：`大模型核心原理` 面试考点薪酬区间 17-22K → 18-22K
 - 历史（2026-10-16）：`.raw/` 去重 + 覆盖面补齐 100%，修掉检查器静默排除与 `wiki-lock` 在 Windows 上整体失效两个根因
@@ -45,9 +48,9 @@ updated: 2026-12-02
 - **改一个旧页就顺手修它的链接**：老页面普遍使用裸 basename（Docker、Jenkins全攻略 这类），与 `.raw` 同名必然歧义；改页时一并换成「`wiki/` 完整路径 + 别名」的双竖线写法，成本极低——或者直接跑 `rebuild_wiki_links.py --only links` 批量归一化。
 
 ## 活跃线程
-- 当前任务：本轮 ingest 已完成（9 篇新页 + 18 张配图 + 脚本修复 + 歧义治理 + 索引/日志/清单同步）。
+- 当前任务：概念层补全 + 全量重建已完成（32 个实体/概念页、158 页自动关联段、27 组图谱配色、dashboard/lint 重生）。
 - **待主人决策**：
-  1. **`wiki/实体/`、`wiki/概念/` 仍未扩充**：多次 ingest 累计约 30 个候选实体/概念页（Jev、browser-use、Scion、FAISS、HNSW、TBox/ABox、changeset、Langfuse、DeepInfer…），均未新建。
-  2. **是否跑全量重建**：`rebuild_wiki_links.py --only related,graph,canvas,dashboard,lint` 可重新生成本轮未触碰的 120 页 AUTO-LINK-INDEX、图谱配色、overview canvas 与仪表盘/ lint 报告（脚本已修好，可安全整跑；本轮只跑了 `links` 与 `catalog`）。
-  3. **GitHub 侧两个开关需人工确认**：Settings → Emails 是否已验证提交邮箱、Contribution settings 是否已勾选 Include private contributions——脚本无法读取也无法代改。
-- 已知残留（非阻塞）：`wiki-linkcheck.py` 报 断链 27 / 歧义 7，其中绝大多数是 **代码围栏内的语法示例**与历史 lint 报告正文（Obsidian 不渲染为链接），非真实故障。
+  1. **`Scion` / `TBox/ABox` / `changeset` 等仍无独立概念页**：它们目前只在长笔记内部解释，尚未达到「≥2 个页面反复解释」的建页阈值，可后续视需要补。
+  2. **GitHub 侧两个开关需人工确认**：Settings → Emails 是否已验证提交邮箱、Contribution settings 是否已勾选 Include private contributions——脚本无法读取也无法代改。
+  3. **概念页 `status: seed` 待升级**：17 页中多数可再补一两个实测数据或案例后转 `developing`。
+- 已知残留（非阻塞）：`wiki-linkcheck.py` 报 断链 19 / 歧义 7，其中绝大多数是 **代码围栏内的语法示例**、`.raw` 自身文件与「学习 / 人脉」两个未建目录（Obsidian 不渲染为链接），非真实故障。

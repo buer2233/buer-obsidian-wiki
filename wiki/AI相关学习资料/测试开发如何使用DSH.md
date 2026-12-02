@@ -399,3 +399,16 @@ def dsh():
 - `.raw/AI相关学习资料/测试开发如何使用DSH.md`
 
 > 说明：DSH 处于开发者预览阶段，迭代极快，命令与配置以 2026-09-02 的 0.1.0-rc.x 基线为准；社区插件为第三方维护，安装前请自行审查源码。
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/AI相关学习资料/OMP使用手册|OMP使用手册]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI编码Agent五工具对比分析报告|AI编码Agent五工具对比分析报告]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/Pi的AI设计经验|Pi的AI设计经验]] — 标签关联：AI编码Agent
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — 同目录知识群
+- [[wiki/AI相关学习资料/Graph Engineering从概念到测试落地|Graph Engineering从概念到测试落地]] — 标签关联：测试开发
+- [[wiki/软件测试学习资料/16_AI_UI自动化_browser-use二次开发学习资料|16_AI_UI自动化_browser-use二次开发学习资料]] — Claude Code主题关联
+- [[wiki/AI相关学习资料/AI-Infra-Guard项目分析与Windows部署实践|AI-Infra-Guard项目分析与Windows部署实践]] — 同目录知识群
+<!-- AUTO-LINK-INDEX:END -->

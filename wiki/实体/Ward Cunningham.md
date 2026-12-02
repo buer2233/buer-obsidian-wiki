@@ -35,3 +35,16 @@ sources:
 
 - [[wiki/概念/wiki一词与Wiki知识库]] — 概念详解
 - [[wiki/来源/LLM Wiki模式]] — 该概念在 2026 年的 LLM 化演进
+
+## 🔗 自动关联索引
+
+<!-- AUTO-LINK-INDEX:START -->
+- [[wiki/概念/wiki一词与Wiki知识库|wiki一词与Wiki知识库]] — 标签关联：wiki
+- [[wiki/实体/Faiss|Faiss]] — 同目录知识群
+- [[wiki/实体/browser-use|browser-use]] — 同目录知识群
+- [[wiki/来源/LLM Wiki模式|LLM Wiki模式]] — Claude Code主题关联
+- [[wiki/实体/Cloudflare|Cloudflare]] — 同目录知识群
+- [[wiki/实体/JaCoCo|JaCoCo]] — 同目录知识群
+- [[wiki/实体/Jev|Jev]] — 同目录知识群
+- [[wiki/实体/Langfuse|Langfuse]] — 同目录知识群
+<!-- AUTO-LINK-INDEX:END -->
