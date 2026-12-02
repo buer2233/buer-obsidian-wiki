@@ -136,6 +136,79 @@ To github.com:buer2233/learn-everyday-loop.git
 
 ---
 
+## ⚠️ 补充（2026-12-02）：推送成功 ≠ 贡献被记录
+
+原文写到"推送成功"就结束了，但这只完成了 80%。
+真正的终点是：**这次提交出现在 buer2233 的 contributions 图上**。
+
+### 踩坑实录
+
+推送成功的那次，提交者身份是：
+
+```bash
+$ git config --show-origin --get-regexp '^user\.'
+file:C:/Users/admin/.gitconfig	user.name 邓万鹏
+file:C:/Users/admin/.gitconfig	user.email dengwanpeng
+```
+
+`user.email` 是 `dengwanpeng`——**连合法邮箱格式都不是**。
+GitHub 按邮箱匹配提交归属，匹配不上就只显示灰色头像，贡献图一格都不亮。
+
+### 根因：Git 身份有「三层」，全局层会静默接管
+
+| 层级 | 位置 | 生效范围 | 优先级 |
+|---|---|---|---|
+| system | `Git安装目录/etc/gitconfig` | 整台机器 | 最低 |
+| **global** | `C:/Users/admin/.gitconfig` | 当前用户**所有仓库** | 中 |
+| **local** | `<仓库>/.git/config` | **仅当前仓库** | **最高** |
+
+排查命令（`--show-origin` 是关键，它会告诉你是哪个文件在生效）：
+
+```bash
+git config --show-origin --get-regexp '^user\.'
+```
+
+### 正确做法
+
+**① 给仓库设本地身份**（推荐，不污染公司工作仓库）
+
+```bash
+cd "你的项目目录"
+git config user.name  "buer2233"
+git config user.email "dwanpeng@gmail.com"
+```
+
+**② 改写已有的提交**
+
+```bash
+git commit --amend --reset-author --no-edit
+git push --force-with-lease origin main
+```
+
+> - `--reset-author` 把 **author 和 committer 一起**重置；只写 `--author="..."` 则 committer 仍是旧的。
+> - 改写后 **SHA 会变**（作者信息参与哈希），所以必须强制推送。
+> - 用 `--force-with-lease` 而非 `--force`：它先检查远端是否有别人的新提交，有就拒绝，防止冲掉他人工作。
+
+**③ GitHub 侧的两个开关**（脚本改不了）
+
+- **Settings → Emails**：加入 `dwanpeng@gmail.com` 并**完成邮件验证**
+- **Contribution settings**：勾选 **"Include private contributions on my profile"**
+  （私有仓库默认不计入贡献图！）
+
+### 交付前自检
+
+```bash
+cd "你的项目目录"
+git config --get user.name && git config --get user.email   # 身份对不对
+git log -1 --format='%an <%ae>'                             # 提交里写的是什么
+git status -sb | head -1                                    # 推上去了没
+```
+
+> **核心结论：`user.name` 只是显示名，`user.email` 才决定归属。
+> 推送到远端 ≠ 计入贡献——中间隔着「邮箱验证」和「私有仓库开关」两道关。**
+
+---
+
 ## 为什么 Obsidian 在这里发挥了关键作用
 
 ### 1. 知识沉淀，不是一次性的

@@ -2,7 +2,7 @@
 type: meta
 title: "知识库索引"
 created: 2026-07-01
-updated: 2026-09-23
+updated: 2026-12-02
 ---
 
 # 知识库索引
@@ -142,18 +142,19 @@ AI 产品测试与 AI 编码 Agent 的进阶学习资料（源自 `.raw/AI相关
 
 ## Codex工程经验（2026-07-03新增）
 使用Codex/Claude Code过程中积累的工程经验：
-- [[Codex/工程经验/Git SSH Windows路径解析错误规避]] — Git SSH配置、Windows路径解析问题
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避|Git SSH Windows路径解析错误规避]] — Git SSH配置、Windows路径解析问题（推送「连不上」）
+- [[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git提交身份与GitHub贡献图]] — 身份三层 / `--reset-author` / 邮箱验证 / 私有仓库贡献开关（推送「连上了但不归属」）
 
 ## 实战笔记（2026-07-03新增）
 Claude Code + Obsidian 实战记录：
-- [[笔记/用Obsidian+Claude Code解决Git推送问题的实战记录]] — 知识库检索解决问题的真实案例
+- [[wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录|用Obsidian+Claude Code解决Git推送问题的实战记录]] — 知识库检索解决问题的真实案例（2026-12-02 补充贡献图归属问题）
 
 ## 元数据
 - [[元数据/dashboard]] — 知识库仪表盘
 - [[元数据/lint-report-2026-07-01]] — 最新 lint 报告
 
 ## 博客与经验分享
-- [[笔记/用Obsidian+Claude Code解决Git推送问题的实战记录|Obsidian实战：AI从知识库检索方案解决问题]] — Claude Code + Obsidian 的真实使用案例
+- [[wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录|Obsidian实战：AI从知识库检索方案解决问题]] — Claude Code + Obsidian 的真实使用案例
 
 ## wiki 概念与 LLM Wiki 模式（2026-09-23 新增）
 从「wiki 一词的三层含义」出发，厘清 wiki 概念、本 vault 所属的 Karpathy LLM Wiki 模式，及其与 chunk-first RAG 的取舍：
@@ -205,8 +206,9 @@ Claude Code + Obsidian 实战记录：
 - [[wiki/测试开发相关学习资料/index|index]]
 
 ### Codex/工程经验
-- [[Git SSH Windows路径解析错误规避]]
-- [[Codex/工程经验/index|index]]
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避|Git SSH Windows路径解析错误规避]]
+- [[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git提交身份与GitHub贡献图]]
+- [[wiki/Codex/工程经验/index|index]]
 
 ### 个人信息
 - [[个人信息/index|index]]
@@ -246,10 +248,10 @@ Claude Code + Obsidian 实战记录：
 - [[目标/_index|_index]]
 
 ### 笔记
-- [[笔记/index|index]]
+- [[wiki/笔记/index|index]]
 - [[wiki/笔记/2026-09-23_wiki一词与Wiki知识库|2026-09-23_wiki一词与Wiki知识库]]
 - [[image-example-wiki-map-view.png]]
-- [[用Obsidian+Claude Code解决Git推送问题的实战记录]]
+- [[wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录|用Obsidian+Claude Code解决Git推送问题的实战记录]]
 
 ### 语雀
 - [[语雀/index|index]]

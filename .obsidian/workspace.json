@@ -219,8 +219,10 @@
       "obsidian-excalidraw-plugin:新建绘图文件": false
     }
   },
-  "active": "03f59cc7d4fa5459",
+  "active": "5565f1231fe95c42",
   "lastOpenFiles": [
+    "wiki/sedTM2gx6",
+    "wiki/Codex/工程经验/Git提交身份与GitHub贡献图.md",
     "wiki/log.md.tmp.51740.343c3270837a",
     "scripts/wiki-lock.sh.tmp.51740.411de9a576e6",
     "wiki/index.md.tmp.51740.75f014f877bf",
@@ -232,7 +234,6 @@
     "scripts/check_raw_updates.py.tmp.26364.fb0021561f13",
     "scripts/check_raw_updates.py.tmp.26364.f01bc29fd1a9",
     "scripts/check_raw_updates.py.tmp.26364.6407ea2d97b2",
-    "wiki/index.md.tmp.26364.c14ace56893b",
     "wiki/AI相关学习资料/REA逆向工程MCP工具学习手册.md",
     "wiki/学习简图/_index.md",
     "wiki/学习简图/数据结构总览.md",
@@ -266,7 +267,6 @@
     "_bak_20260923_archive/wiki_对比__index.md",
     "_bak_20260923_archive/wiki_实体__index.md",
     "_bak_20260923_archive/wiki_问答__index.md",
-    "_bak_20260923_archive/wiki_index.md",
     "wiki/元数据/overview.canvas",
     "wiki/Wiki Map.canvas",
     "未命名 1.canvas",

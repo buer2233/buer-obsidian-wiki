@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created": "2026-04-23",
-  "last_sync": "2026-10-16",
+  "last_sync": "2026-12-02",
   "description": "Ingest delta tracker and address map for the claude-obsidian vault. Do not hand-edit; wiki-ingest maintains this.",
   "sources": {
     "yuque/AI自动化开发计划.md": {
@@ -203,6 +203,12 @@
       "ingested": "2026-10-16",
       "status": "created",
       "wiki_path": "wiki/来源/claude-obsidian生态调研.md"
+    },
+    "笔记/用Obsidian+Claude Code解决Git推送问题的实战记录.md": {
+      "ingested": "2026-12-02",
+      "status": "updated",
+      "wiki_path": "wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录.md",
+      "note": "补充「推送成功 ≠ 贡献被记录」章节；通用命令抽为派生页 wiki/Codex/工程经验/Git提交身份与GitHub贡献图.md"
     }
   },
   "address_map": {

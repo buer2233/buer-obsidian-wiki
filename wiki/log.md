@@ -2,10 +2,19 @@
 type: meta
 title: "知识库日志"
 created: 2026-07-01
-updated: 2026-10-16
+updated: 2026-12-02
 ---
 
 # 知识库日志
+
+## [2026-12-02] ingest | 补录「推送成功 ≠ 贡献被记录」，抽出 Git 身份工程经验页
+
+- 来源：`.raw/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录.md`（主人 2026-12-02 14:43 追加一章；`check_raw_updates.py` 报 `待更新 1`）
+- **更新页**：[[wiki/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录]] —— 原文写到 `git push` 成功即收尾，实际只走了 80%；新增 §补充（2026-12-02）：提交者邮箱为 `dengwanpeng`（非合法邮箱格式）→ GitHub 匹配不上账号 → 头像灰、贡献图不亮。补入「Git 身份三层（system < global < **local**）」、`--show-origin` 排查法、三件修复动作、GitHub 侧两个开关（Emails 验证 + Include private contributions）。时间线补一行，启发补第 5 条「『成功』要定义到终态」。
+- **新建派生页**：[[wiki/Codex/工程经验/Git提交身份与GitHub贡献图]] —— 把可复用的部分独立成 reference 页（现象 / 三层根因 / 三件修复 / 命令速查 / 交付前自检 / 五条常见误区），与既有的 [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避]] 构成「推送连不上 → 推送连上了但不归属」的前后两段。
+- **顺带修链接**：该笔记页原有 断链 1 / 歧义 7 —— `Codex/工程经验/…` 缺 `wiki/` 前缀导致断链；Docker、Jenkins全攻略、Git SSH …、个人档案、AI产品测试…-进阶版 这五处因 `.raw` 同名而歧义。全部改为「`wiki/` 完整路径 + 别名」的双竖线写法；`wiki/Codex/工程经验/index.md`、`wiki/笔记/index.md`、`wiki/index.md` 中的裸链接同步修正。
+- 更新：[[wiki/index]]、[[wiki/笔记/index]]、[[wiki/Codex/工程经验/index]]、`wiki/hot.md`、`.raw/.manifest.json`（登记 `status: updated`，`last_sync=2026-12-02`）。
+- 关键洞察：**「命令成功」和「结果生效」之间常隔着非技术关卡**。`git push` 的返回码、SSH 认证、网络连通全都正常，卡住的是「邮箱是否已验证」「私有仓库是否勾选计入贡献」这两项只有网页端能改的设置——自动化能验证到边界，**边界之外必须给出人工自检清单**。
 
 ## [2026-10-16] fix | 去重 `.raw/`、补全覆盖面、修两个静默故障的根因
 

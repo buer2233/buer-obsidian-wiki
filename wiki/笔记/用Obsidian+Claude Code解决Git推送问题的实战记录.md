@@ -1,7 +1,23 @@
+---
+type: note
+title: "用 Obsidian + Claude Code 解决 Git 推送问题的实战记录"
+source: ".raw/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录.md"
+created: 2026-07-03
+updated: 2026-12-02
+tags:
+  - git
+  - ssh
+  - obsidian
+  - 实战记录
+related:
+  - "[[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避]]"
+  - "[[wiki/Codex/工程经验/Git提交身份与GitHub贡献图]]"
+---
+
 # 用 Obsidian + Claude Code 解决 Git 推送问题的实战记录
 
 来源：.raw/笔记/
-日期：2026-07-03
+日期：2026-07-03（2026-12-02 补充「推送成功 ≠ 贡献被记录」）
 
 > 一次真实的经历：AI 遇到问题 → 从知识库检索方案 → 30秒解决问题。这就是 Obsidian 作为 AI 第二大脑的价值。
 
@@ -139,6 +155,51 @@ To github.com:buer2233/learn-everyday-loop.git
 
 ---
 
+## ⚠️ 补充（2026-12-02）：推送成功 ≠ 贡献被记录
+
+原文写到"推送成功"就结束了，但这只走完了 80%。真正的终点是：**这次提交出现在 buer2233 的 contributions 图上**。
+
+### 现象
+
+推送成功的那次，提交者身份是：
+
+```bash
+$ git config --show-origin --get-regexp '^user\.'
+file:C:/Users/admin/.gitconfig	user.name 邓万鹏
+file:C:/Users/admin/.gitconfig	user.email dengwanpeng
+```
+
+`user.email` 是 `dengwanpeng`——**连合法邮箱格式都不是**。GitHub 按邮箱匹配提交归属，匹配不上就只显示灰色头像，贡献图一格都不亮。
+
+### 根因：Git 身份有「三层」，全局层会静默接管
+
+| 层级 | 位置 | 生效范围 | 优先级 |
+|---|---|---|---|
+| system | `Git安装目录/etc/gitconfig` | 整台机器 | 最低 |
+| **global** | `C:/Users/admin/.gitconfig` | 当前用户**所有仓库** | 中 |
+| **local** | `<仓库>/.git/config` | **仅当前仓库** | **最高** |
+
+排查命令（`--show-origin` 是关键，它告诉你是哪个文件在生效）：
+
+```bash
+git config --show-origin --get-regexp '^user\.'
+```
+
+### 三件事一起做才算修完
+
+| # | 动作 | 命令 / 位置 |
+|---|---|---|
+| ① | 给仓库设**本地**身份（不污染公司工作仓库） | `git config user.name "buer2233"` / `git config user.email "dwanpeng@gmail.com"` |
+| ② | 改写已有提交 | `git commit --amend --reset-author --no-edit` → `git push --force-with-lease origin main` |
+| ③ | GitHub 侧两个开关（脚本改不了） | Settings → Emails 加邮箱并**验证**；Contribution settings 勾选 **Include private contributions**（私有仓库默认不计入） |
+
+> **核心结论：`user.name` 只是显示名，`user.email` 才决定归属。
+> 推送到远端 ≠ 计入贡献——中间隔着「邮箱验证」和「私有仓库开关」两道关。**
+
+完整命令、误区辨析与交付前自检清单已抽成工程经验页：[[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git 提交身份与 GitHub 贡献图]]。
+
+---
+
 ## 为什么 Obsidian 在这里发挥了关键作用
 
 ### 1. 知识沉淀，不是一次性的
@@ -246,6 +307,7 @@ ingest 我的笔记.md
 | +30秒 | 让 Claude Code 搜索 Obsidian 知识库 |
 | +1分钟 | 找到文档，按方案执行，推送成功 |
 | +2分钟 | 配置好定时任务，所有工作完成 |
+| 2026-12-02 | 发现「推送成功但贡献图不亮」，补记 Git 身份三层与 GitHub 两个开关 |
 
 **如果没有 Obsidian 知识库**，这个过程可能需要：
 - 10-30分钟重新排查问题
@@ -282,14 +344,16 @@ Obsidian 不只是笔记软件，它是 **AI 的外部记忆**：
 2. **解决方案要沉淀** — 不只是在对话中解决，还要写入 Obsidian
 3. **AI + 知识库 > AI alone** — 没有知识库的 AI 只能靠训练数据，有知识库的 AI 能用你的经验
 4. **工程经验特别值得记录** — 环境配置、路径问题、版本兼容性，这些"小坑"最容易重复踩
+5. **「成功」要定义到终态** — `git push` 成功只说明链路通了；贡献是否入账还卡在「邮箱验证 + 仓库可见性」两道外部关卡，不在脚本控制范围内
 
 ---
 
 ## 🔗 关联文档
 
-- [[Codex/工程经验/Git SSH Windows路径解析错误规避]] — 本次事件的原始解决方案文档
-- [[Docker]] — Docker使用经验
-- [[Jenkins全攻略]] — Jenkins配置经验
+- [[wiki/Codex/工程经验/Git SSH Windows路径解析错误规避|Git SSH Windows 路径解析错误规避]] — 本次事件的原始解决方案文档
+- [[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git 提交身份与 GitHub 贡献图]] — 2026-12-02 补充部分的完整命令与自检清单
+- [[wiki/语雀/云原生/Docker|Docker]] — Docker 使用经验
+- [[wiki/语雀/云原生/Jenkins全攻略|Jenkins全攻略]] — Jenkins 配置经验
 
 ---
 
@@ -300,17 +364,23 @@ Obsidian 不只是笔记软件，它是 **AI 的外部记忆**：
 
 ---
 
-*写于 2026-07-03，一次 Claude Code + Obsidian 的真实实战体验。*
+*写于 2026-07-03，一次 Claude Code + Obsidian 的真实实战体验。2026-12-02 补充「推送成功 ≠ 贡献被记录」。*
+
+---
+
+## 📎 源文件
+
+- `.raw/笔记/用Obsidian+Claude Code解决Git推送问题的实战记录.md`
+
+---
 
 ## 🔗 自动关联索引
 
 <!-- AUTO-LINK-INDEX:START -->
-- [[Git SSH Windows路径解析错误规避]] — AI测试主题关联
-- [[Docker]] — AI测试主题关联
-- [[Jenkins全攻略]] — AI测试主题关联
-- [[AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
-- [[AI产品测试进阶路线与面试考点]] — AI测试主题关联
-- [[Pi与AI编程Agent对比分析]] — AI测试主题关联
-- [[个人档案]] — AI测试主题关联
-- [[邓万鹏-AI自动化测试]] — AI测试主题关联
+- [[wiki/Codex/工程经验/Git提交身份与GitHub贡献图|Git提交身份与GitHub贡献图]] — 本次补充内容的工程经验沉淀
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点-进阶版|AI产品测试进阶路线与面试考点-进阶版]] — AI测试主题关联
+- [[wiki/AI相关学习资料/AI产品测试进阶路线与面试考点|AI产品测试进阶路线与面试考点]] — AI测试主题关联
+- [[wiki/AI相关学习资料/Pi与AI编程Agent对比分析|Pi与AI编程Agent对比分析]] — AI测试主题关联
+- [[wiki/个人信息/个人档案|个人档案]] — AI测试主题关联
+- [[wiki/个人信息/邓万鹏-AI自动化测试|邓万鹏-AI自动化测试]] — AI测试主题关联
 <!-- AUTO-LINK-INDEX:END -->
